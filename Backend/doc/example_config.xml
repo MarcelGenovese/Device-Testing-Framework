@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<config>
+    <core>
+        <!-- Application title displayed in frontend -->
+        <application>Device Testing Framework</application>
+    </core>
+
+    <frontend>
+        <!-- Interface to listen for connections
+             requested by frontend applications -->
+        <iface>127.0.0.1</iface>
+
+        <!-- Port to listen to -->
+        <port>10008</port>
+
+        <!-- Driver used to communicate to frontends -->
+        <ssl>false</ssl>
+
+        <!-- Specifies when a session will expire in seconds -->
+        <sessionTimeout>120</sessionTimeout>
+
+        <!-- Time in seconds backend will ping frontend for availability -->
+        <ping>10</ping>
+    </frontend>
+
+    <devices>
+        <!-- Device 1 - Used to control DCU4 Units -->
+        <dcu4>
+            <!-- Hostname or IP-Adress of DCU4 Unit -->
+            <host>192.168.137.186</host>
+            <!-- Port of DCU4 Unit -->
+            <port>22</port>
+            <!-- SSH-Login credentials of DCU4 Unit -->
+            <user>root</user>
+            <pass>dcu4</pass>
+            <!-- Driver used to communiacte to DCU4 Unit -->
+            <driver>dcu4</driver>
+        </dcu4>
+
+        <!-- Device 2 - Used to evaluate signals of DCU4 Interfaces -->
+        <mb1>
+            <!-- Hostname or IP-Adress of ModbusTCP Slave device -->
+            <host>10.1.254.10</host>
+            <!-- Port of ModbusTCP Slave device -->
+            <port>502</port>
+            <!-- Driver used to communicate to device -->
+            <driver>modbustcp</driver>
+        </mb1>
+    </devices>
+
+    <!-- Database connection parameters -->
+    <database>
+        <driver>mysql</driver>
+        <host>127.0.0.1</host>
+        <port>3306</port>
+        <user>test</user>
+        <pass>test</pass>
+        <db>willich_pruefung</db>
+        <!-- Time of the garbage collector that will
+             cleanup the database in seconds -->
+        <gc>300</gc>
+    </database>
+
+    <logging>
+        <db>
+          <driver>database</driver>
+        </db>
+    </logging>
+</config>

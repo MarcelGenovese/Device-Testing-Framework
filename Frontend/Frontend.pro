@@ -12,9 +12,12 @@ TARGET = Frontend
 TEMPLATE = app
 
 
-SOURCES += main.cpp
+SOURCES += \
+    src/Core.cpp \
+    src/main.cpp
 
-HEADERS  +=
+HEADERS  += \
+    src/Core.hpp
 
 include(../Model/Model.pri)
 include(../Request/Request.pri)

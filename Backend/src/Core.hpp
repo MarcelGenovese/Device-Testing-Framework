@@ -1,0 +1,41 @@
+#ifndef CORE_HPP
+#define CORE_HPP
+
+#include <QObject>
+
+#include "Data.hpp"
+#include "Log.hpp"
+#include "Console.hpp"
+#include "Config.hpp"
+#include "Frontend.hpp"
+
+namespace DTF
+{
+
+class Core
+    : public QObject
+{
+  Q_OBJECT
+public:
+  explicit Core(QObject *parent = 0);
+
+  Data &data();
+  Log &log();
+  Console &console();
+  Frontend &frontend();
+
+private:
+  Data m_data;
+  Log  m_log;
+  Console m_console;
+  Frontend m_frontend;
+
+public slots:
+  void bootstrap();
+  void quit();
+  void exit(int returnCode);
+};
+
+} // Namespace DTF
+
+#endif // CORE_HPP
