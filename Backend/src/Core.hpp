@@ -13,29 +13,35 @@ namespace DTF
 {
 
 class Core
-    : public QObject
+        : public QObject
 {
-  Q_OBJECT
+    Q_OBJECT
 public:
-  explicit Core(QObject *parent = 0);
+    explicit Core(QObject *parent = 0);
 
-  Data &data();
-  Log &log();
-  Console &console();
-  Frontend &frontend();
+    IDataDriver &data();
+    Config &config();
+    Log &log();
+    Console &console();
+    Frontend &frontend();
+
+    static Core *instance;
 
 private:
-  Data m_data;
-  Log  m_log;
-  Console m_console;
-  Frontend m_frontend;
+    Config m_config;
+    Data m_data;
+    Log  m_log;
+    Console m_console;
+    Frontend m_frontend;
 
 public slots:
-  void bootstrap();
-  void quit();
-  void exit(int returnCode);
+    void bootstrap();
+    void quit();
+    void exit(int returnCode);
 };
 
 } // Namespace DTF
+
+#define CORE DTF::Core::instance
 
 #endif // CORE_HPP

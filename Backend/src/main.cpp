@@ -9,7 +9,8 @@ int main(int argc, char *argv[])
   QCoreApplication a(argc, argv);
 
   Core core;
-  QTimer::singleShot(0, &core, &Core::bootstrap);
+  core.bootstrap();
+  //QTimer::singleShot(0, &core, &Core::bootstrap);
 
   return a.exec();
 }

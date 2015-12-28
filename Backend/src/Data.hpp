@@ -1,13 +1,35 @@
 #ifndef DTF_DATA_HPP
 #define DTF_DATA_HPP
 
+#include <QObject>
+#include <QTimer>
+
+#include "ConfigChild.hpp"
+#include "IDataDriver.hpp"
 
 namespace DTF {
 
 class Data
+        : public QObject
 {
+    Q_OBJECT
 public:
-  Data();
+    explicit Data(QObject *parent = 0);
+    ~Data();
+    void loadDriver(ConfigChild driverConfigChild);
+
+    IDataDriver &db();
+
+private slots:
+    void gc();
+
+private:
+    void registerDriver(QString type, IDataDriver::pCreateDataDriver pCreate);
+    std::map<QString, IDataDriver::pCreateDataDriver> driverCreateFunctions;
+
+    IDataDriver *m_driver = 0;
+
+    QTimer  m_gc;
 };
 
 } // namespace DTF

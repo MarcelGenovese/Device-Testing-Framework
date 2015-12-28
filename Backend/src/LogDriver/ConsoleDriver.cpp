@@ -4,56 +4,56 @@
 #include <iostream>
 
 namespace DTF {
-namespace LogDriver {
+  namespace LogDriver {
 
-ConsoleDriver::ConsoleDriver(const ConfigChild& config)
-{
-  Q_UNUSED(config)
-}
+    ConsoleDriver::ConsoleDriver(const ConfigChild& config)
+    {
+      Q_UNUSED(config)
+    }
 
-void ConsoleDriver::destroy()
-{
-  delete this;
-}
+    void ConsoleDriver::destroy()
+    {
+      delete this;
+    }
 
-bool ConsoleDriver::log(const QString &msg, ILogDriver::MessagePriority priority,
-         const QMap<QString, QVariant> &params)
-{
-  Q_UNUSED(params)
+    bool ConsoleDriver::log(const QString &msg, ILogDriver::MessagePriority priority,
+                            const QMap<QString, QVariant> &params)
+    {
+      Q_UNUSED(params)
 
-  QString date;
-  date = QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss");
+      QString date;
+      date = QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss");
 
-  switch(priority) {
-  case ILogDriver::DEBUG:
-      std::cout << "[" << date.toStdString() << "] DEBUG: "
-           << msg.toStdString() << std::endl;
-      break;
+      switch(priority) {
+        case ILogDriver::DEBUG:
+          std::cout << "[" << date.toStdString() << "] DEBUG: "
+                    << msg.toStdString() << std::endl;
+          break;
 
-  case ILogDriver::INFO:
-      std::cout << "[" << date.toStdString() << "] INFO: "
-           << msg.toStdString() << std::endl;
-      break;
+        case ILogDriver::INFO:
+          std::cout << "[" << date.toStdString() << "] INFO: "
+                    << msg.toStdString() << std::endl;
+          break;
 
-  case ILogDriver::WARNING:
-      std::cout << "[" << date.toStdString() << "] WARN: "
-           << msg.toStdString() << std::endl;
-      break;
+        case ILogDriver::WARNING:
+          std::cout << "[" << date.toStdString() << "] WARN: "
+                    << msg.toStdString() << std::endl;
+          break;
 
-  case ILogDriver::ERROR:
-      std::cerr << "[" << date.toStdString() << "] ERR: "
-           << msg.toStdString() << std::endl;
-      break;
+        case ILogDriver::ERROR:
+          std::cerr << "[" << date.toStdString() << "] ERR: "
+                    << msg.toStdString() << std::endl;
+          break;
 
-  case ILogDriver::FATAL:
-      std::cerr << "[" << date.toStdString() << "] FATAL: "
-           << msg.toStdString() << std::endl;
-      break;
-  }
+        case ILogDriver::FATAL:
+          std::cerr << "[" << date.toStdString() << "] FATAL: "
+                    << msg.toStdString() << std::endl;
+          break;
+        }
 
-  return true;
-}
+      return true;
+    }
 
-} // namespace LogDriver
+  } // namespace LogDriver
 } // namespace DTF
 

@@ -5,15 +5,17 @@
 #-------------------------------------------------
 
 QT       += core
-
+QT       += sql
 QT       -= gui
 
 TARGET = Backend
 CONFIG   += console
 CONFIG   -= app_bundle
+CONFIG += c++11
 
 TEMPLATE = app
 
+DEFINES += BACKEND
 
 SOURCES += \
     src/Core.cpp \
@@ -24,7 +26,9 @@ SOURCES += \
     src/Frontend.cpp \
     src/Data.cpp \
     src/ConfigChild.cpp \
-    src/LogDriver/ConsoleDriver.cpp
+    src/LogDriver/ConsoleDriver.cpp \
+    src/ConfigDriver/XMLDriver.cpp \
+    src/DataDriver/MySQLDriver.cpp
 
 include(../Model/Model.pri)
 include(../Request/Request.pri)
@@ -38,7 +42,11 @@ HEADERS += \
     src/Data.hpp \
     src/ConfigChild.hpp \
     src/ILogDriver.hpp \
-    src/LogDriver/ConsoleDriver.hpp
+    src/LogDriver/ConsoleDriver.hpp \
+    src/IConfigDriver.hpp \
+    src/ConfigDriver/XMLDriver.hpp \
+    src/DataDriver/MySQLDriver.hpp \
+    src/IDataDriver.hpp
 
 DISTFILES += \
     doc/example_config.xml

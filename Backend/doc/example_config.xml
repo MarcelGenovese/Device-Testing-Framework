@@ -49,7 +49,7 @@
     </devices>
 
     <!-- Database connection parameters -->
-    <database>
+    <data>
         <driver>mysql</driver>
         <host>127.0.0.1</host>
         <port>3306</port>
@@ -59,7 +59,7 @@
         <!-- Time of the garbage collector that will
              cleanup the database in seconds -->
         <gc>300</gc>
-    </database>
+    </data>
 
     <logging>
         <db>

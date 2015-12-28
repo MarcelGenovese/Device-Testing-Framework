@@ -10,7 +10,9 @@ greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
 TARGET = Frontend
 TEMPLATE = app
+CONFIG += c++11
 
+DEFINES += FRONTEND
 
 SOURCES += \
     src/Core.cpp \
