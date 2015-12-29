@@ -39,7 +39,7 @@
 
         <!-- Device 2 - Used to evaluate signals of DCU4 Interfaces -->
         <mb1>
-            <!-- Hostname or IP-Adress of ModbusTCP Slave device -->
+            <!-- Hostname or IP-Address of ModbusTCP Slave device -->
             <host>10.1.254.10</host>
             <!-- Port of ModbusTCP Slave device -->
             <port>502</port>
@@ -52,13 +52,15 @@
     <data>
         <driver>mysql</driver>
         <host>127.0.0.1</host>
-        <port>3306</port>
-        <user>test</user>
+        <port>3311</port>
+        <user>root</user>
         <pass>test</pass>
-        <db>willich_pruefung</db>
+        <db>test</db>
         <!-- Time of the garbage collector that will
              cleanup the database in seconds -->
         <gc>300</gc>
+        <!-- Time to reconnect in seconds to database if connection lost -->
+        <reconnect>5</reconnect>
     </data>
 
     <logging>

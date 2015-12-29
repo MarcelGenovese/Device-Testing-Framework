@@ -35,9 +35,9 @@ private:
     Frontend m_frontend;
 
 public slots:
-    void bootstrap();
+    bool bootstrap();
     void quit();
-    void exit(int returnCode);
+    bool exit(int returnCode);
 };
 
 } // Namespace DTF

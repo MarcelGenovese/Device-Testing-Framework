@@ -19,7 +19,7 @@ Core::Core(QObject *parent)
 
 
 
-void Core::bootstrap()
+bool Core::bootstrap()
 {
     log() << "[CORE] Starting application";
 
@@ -41,19 +41,26 @@ void Core::bootstrap()
     // Load initial configuration
     log() << "[CORE] Loading configuration file";
     if(!m_config.loadConfig(Config::XML)) {
-        log().fatal("[CORE] " + m_config.lastError());
-        quit();
+        log().fatal("[CONFIG] " + m_config.lastError());
+        return exit(EXIT_FAILURE);
     }
 
     // Initialize database
-    m_data.loadDriver(config().get("data"));
+    log() << "[CORE] Loading data connection";
+    m_data.init();
+    if(!m_data.loadDriver(config().get("data"))) {
+        log().fatal("[DATA] " + m_data.lastError());
+        return exit(EXIT_FAILURE);
+    }
     if(!data().getConnection()) {
-        log().fatal("[CORE] Error connecting to database " + data().lastError());
+        log().fatal("[DATA] " + data().lastError());
+        return exit(EXIT_FAILURE);
     }
 
     // Initalize log objects
 
 
+    return true;
 }
 
 
@@ -65,9 +72,10 @@ void Core::quit()
 
 
 
-void Core::exit(int returnCode)
+bool Core::exit(int returnCode)
 {
     qApp->exit(returnCode);
+    return false;
 }
 
 

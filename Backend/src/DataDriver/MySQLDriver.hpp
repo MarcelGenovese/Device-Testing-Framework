@@ -5,14 +5,15 @@
 
 #include <QSqlDatabase>
 #include <QMutex>
+#include <QObject>
 
 namespace DTF {
 namespace DataDriver {
 
 class MySQLDriver
-        : public IDataDriver
+        : public QObject, public IDataDriver
 {
-
+  Q_OBJECT
 public:
     explicit MySQLDriver(ConfigChild &config);
     virtual ~MySQLDriver() {}
@@ -30,6 +31,7 @@ private:
     QSqlDatabase m_db;
     QString m_lastError;
     QMutex m_mutex;
+    void reconnect();
 
     // IDataDriver interface
 public:

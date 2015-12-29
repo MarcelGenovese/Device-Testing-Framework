@@ -9,9 +9,6 @@ namespace DTF {
 Data::Data(QObject *parent) : QObject(parent)
 {
     registerDriver("mysql", DataDriver::MySQLDriver::create);
-
-    connect(&m_gc, &QTimer::timeout, this, &Data::gc);
-    QTimer::singleShot(0, this, &Data::gc);
 }
 
 
@@ -24,16 +21,42 @@ Data::~Data()
 
 
 
-void Data::loadDriver(ConfigChild config)
+bool Data::loadDriver(ConfigChild config)
 {
     QString type = config["driver"].value().toString();
+
+    if(type.isEmpty() || !driverExists(type)) {
+      m_lastError = "Error loading data driver " + type;
+      return false;
+    }
 
     if(m_driver) {
         m_driver->destroy();
         m_driver = 0;
     }
 
-    m_driver = driverCreateFunctions[type](config);
+    m_driver = m_driverCreateFunctions[type](config);
+
+    if(m_driver)
+      return true;
+
+    return false;
+}
+
+
+
+bool Data::init()
+{
+  connect(&m_gc, &QTimer::timeout, this, &Data::gc);
+  QTimer::singleShot(0, this, &Data::gc);
+
+  return true;
+}
+
+bool Data::driverExists(const QString driver)
+{
+  return
+      (m_driverCreateFunctions.find(driver) != m_driverCreateFunctions.end());
 }
 
 
@@ -48,14 +71,19 @@ IDataDriver &Data::db()
 void Data::registerDriver(QString type,
                               IDataDriver::pCreateDataDriver pCreate)
 {
-    driverCreateFunctions[type] = pCreate;
+    m_driverCreateFunctions[type] = pCreate;
 }
+QString Data::lastError() const
+{
+  return m_lastError;
+}
+
 
 
 
 void Data::gc()
 {
-    if(!m_gc.isActive()) { // Init timer first time
+  if(!m_gc.isActive()) { // Init timer first time
         m_gc.setInterval(CORE->config().get("data")
                          .findChildByKey("gc")->value().toUInt() * 1000);
         m_gc.start();
@@ -63,6 +91,8 @@ void Data::gc()
 #ifdef QT_DEBUG
     CORE->log().debug("[DATA] Database gc called.");
 #endif
+    db().getConnection(); // "touch" MySQL Database connection to reconnect
+                          // if an error occurred.
     //db()->deleteExpiredSessions();
 }
 
