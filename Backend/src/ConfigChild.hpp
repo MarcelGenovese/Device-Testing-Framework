@@ -30,7 +30,7 @@ public:
 
     //hasChild();
 
-    ConfigChild* addChild(ConfigChild settings);
+    ConfigChild* addChild(ConfigChild config);
     void addChilds(QList<ConfigChild> childs);
     void clear();
 

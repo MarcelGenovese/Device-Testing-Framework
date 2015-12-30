@@ -26,7 +26,7 @@ public:
 
 private:
     QMap<Config::DRIVER,
-    IConfigDriver::pCreateConfigDriver> driverCreateFunctions;
+    IConfigDriver::pCreateConfigDriver> m_driverCreateFunctions;
 
     void registerDriver(Config::DRIVER,
                         IConfigDriver::pCreateConfigDriver pCreate);

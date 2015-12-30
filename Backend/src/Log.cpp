@@ -59,12 +59,12 @@ void Log::log(const QString &msg, ILogDriver::MessagePriority priority,
 }
 
 
-
+#ifdef QT_DEBUG
 void Log::debug(const QString &msg, const QMap<QString, QVariant> *params)
 {
     log(msg, ILogDriver::DEBUG, params);
 }
-
+#endif
 
 
 void Log::info(const QString &msg, const QMap<QString, QVariant> *params)

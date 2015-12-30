@@ -12,15 +12,15 @@ Config::Config()
 
 
 
-bool Config::loadConfig(Config::DRIVER type, ConfigChild &settings)
+bool Config::loadConfig(Config::DRIVER type, ConfigChild &config)
 {  
-  IConfigDriver *driver = createDriver(type, settings);
+  IConfigDriver *driver = createDriver(type, config);
   if(!driver->load()) {
     m_lastError = driver->lastError();
     return false;
   }
-  ConfigChild config = driver->getConfig();
-  ConfigChild::merge(m_data, config);
+  ConfigChild driverConfig = driver->getConfig();
+  ConfigChild::merge(m_data, driverConfig);
 
   driver->destroy();
 
@@ -54,15 +54,15 @@ QList<ConfigChild> Config::getDevices()
 void Config::registerDriver(Config::DRIVER type,
     IConfigDriver::pCreateConfigDriver pCreate)
 {
-  driverCreateFunctions[type] = pCreate;
+  m_driverCreateFunctions[type] = pCreate;
 }
 
 
 
 IConfigDriver *Config::createDriver(Config::DRIVER type,
-    ConfigChild settings)
+    ConfigChild config)
 {
-  return driverCreateFunctions[type](settings);
+  return m_driverCreateFunctions[type](config);
 }
 
 QString Config::lastError() const

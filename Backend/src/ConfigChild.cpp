@@ -80,10 +80,10 @@ ConfigChild *ConfigChild::findChildByKey(QString key)
     return &m_childs.last();
 }
 
-ConfigChild* ConfigChild::addChild(ConfigChild settings)
+ConfigChild* ConfigChild::addChild(ConfigChild config)
 {
-    settings.setParent(this);
-    m_childs.append(settings);
+    config.setParent(this);
+    m_childs.append(config);
 
     return &m_childs.last();
 }

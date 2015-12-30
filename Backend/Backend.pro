@@ -7,6 +7,8 @@
 QT       += core
 QT       += sql
 QT       -= gui
+QT       += websockets
+QT       += network
 
 TARGET = Backend
 CONFIG   += console
@@ -28,10 +30,16 @@ SOURCES += \
     src/ConfigChild.cpp \
     src/LogDriver/ConsoleDriver.cpp \
     src/ConfigDriver/XMLDriver.cpp \
-    src/DataDriver/MySQLDriver.cpp
+    src/DataDriver/MySQLDriver.cpp \
+    src/Devices.cpp \
+    src/Device.cpp \
+    src/DeviceDriver/Dcu4Driver.cpp \
+    src/DeviceDriver/ModbusTcpDriver.cpp
 
 include(../Model/Model.pri)
 include(../Request/Request.pri)
+
+INCLUDEPATH += ../
 
 HEADERS += \
     src/Core.hpp \
@@ -46,7 +54,12 @@ HEADERS += \
     src/IConfigDriver.hpp \
     src/ConfigDriver/XMLDriver.hpp \
     src/DataDriver/MySQLDriver.hpp \
-    src/IDataDriver.hpp
+    src/IDataDriver.hpp \
+    src/Devices.hpp \
+    src/Device.hpp \
+    src/IDeviceDriver.hpp \
+    src/DeviceDriver/Dcu4Driver.hpp \
+    src/DeviceDriver/ModbusTcpDriver.hpp
 
 DISTFILES += \
     doc/example_config.xml

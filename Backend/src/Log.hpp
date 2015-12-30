@@ -25,8 +25,9 @@ public:
     void log(const QString &msg,
              ILogDriver::MessagePriority priority = ILogDriver::INFO,
              const QMap<QString, QVariant> *params = 0);
-
+#ifdef QT_DEBUG
     void debug(const QString &msg, const QMap<QString, QVariant> *params = 0);
+#endif
     void info(const QString &msg, const QMap<QString, QVariant> *params = 0);
     void warning(const QString &msg, const QMap<QString, QVariant> *params = 0);
     void error(const QString &msg, const QMap<QString, QVariant> *params = 0);

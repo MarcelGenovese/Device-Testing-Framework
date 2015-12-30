@@ -8,6 +8,7 @@
 #include "Console.hpp"
 #include "Config.hpp"
 #include "Frontend.hpp"
+#include "Devices.hpp"
 
 namespace DTF
 {
@@ -24,8 +25,13 @@ public:
     Log &log();
     Console &console();
     Frontend &frontend();
+    Devices &devices();
 
     static Core *instance;
+
+signals:
+    void onShutdown();
+    void postBootstrap();
 
 private:
     Config m_config;
@@ -33,6 +39,7 @@ private:
     Log  m_log;
     Console m_console;
     Frontend m_frontend;
+    Devices m_devices;
 
 public slots:
     bool bootstrap();

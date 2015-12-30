@@ -57,8 +57,19 @@ bool Core::bootstrap()
         return exit(EXIT_FAILURE);
     }
 
-    // Initalize log objects
+    // Initialize log objects
+    // @TODO Log into data backend (i.e. MySQL) via IDataDriver
 
+    // Initialize devices
+    m_devices.loadDevices(m_config.getDevices());
+
+    // Initialize frontend
+    if(!frontend().load(config().get("frontend"))) {
+        return exit(EXIT_FAILURE);
+    }
+
+
+    emit postBootstrap();
 
     return true;
 }
@@ -67,6 +78,9 @@ bool Core::bootstrap()
 
 void Core::quit()
 {
+    emit onShutdown();
+    devices().shutdown();
+
     qApp->quit();
 }
 
@@ -74,6 +88,9 @@ void Core::quit()
 
 bool Core::exit(int returnCode)
 {
+    emit onShutdown();
+    devices().shutdown();
+
     qApp->exit(returnCode);
     return false;
 }
@@ -109,6 +126,11 @@ Console &Core::console()
 Frontend &Core::frontend()
 {
     return m_frontend;
+}
+
+Devices &Core::devices()
+{
+    return m_devices;
 }
 
 

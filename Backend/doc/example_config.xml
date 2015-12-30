@@ -13,7 +13,7 @@
         <!-- Port to listen to -->
         <port>10008</port>
 
-        <!-- Driver used to communicate to frontends -->
+        <!-- Tells if SSL used beetwen frontend and backend -->
         <ssl>false</ssl>
 
         <!-- Specifies when a session will expire in seconds -->

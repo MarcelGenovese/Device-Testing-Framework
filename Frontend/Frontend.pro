@@ -23,3 +23,5 @@ HEADERS  += \
 
 include(../Model/Model.pri)
 include(../Request/Request.pri)
+
+INCLUDEPATH += ../
