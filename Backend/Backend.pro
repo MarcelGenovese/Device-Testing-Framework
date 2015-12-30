@@ -36,11 +36,6 @@ SOURCES += \
     src/DeviceDriver/Dcu4Driver.cpp \
     src/DeviceDriver/ModbusTcpDriver.cpp
 
-include(../Model/Model.pri)
-include(../Request/Request.pri)
-
-INCLUDEPATH += ../
-
 HEADERS += \
     src/Core.hpp \
     src/Config.hpp \
@@ -63,3 +58,8 @@ HEADERS += \
 
 DISTFILES += \
     doc/example_config.xml
+
+include(../Model/Model.pri)
+include(../Request/Request.pri)
+
+INCLUDEPATH += ../

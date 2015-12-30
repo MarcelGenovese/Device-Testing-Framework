@@ -1,7 +1,7 @@
 HEADERS += \
     $$PWD/Model.hpp \
-    $$PWD/Account.hpp
+    $$PWD/AccountModel.hpp
 
 SOURCES += \
     $$PWD/Model.cpp \
-    $$PWD/Account.cpp
+    $$PWD/AccountModel.cpp

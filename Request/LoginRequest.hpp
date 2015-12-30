@@ -8,11 +8,11 @@
 namespace DTF {
 namespace Request {
 
-class Login
+class LoginRequest
         : public Request
 {
 public:
-    Login(QString username, QString password);
+    LoginRequest(QString username, QString password);
 };
 
 } // namespace Request

@@ -30,7 +30,7 @@
             <host>192.168.137.186</host>
             <!-- Port of DCU4 Unit -->
             <port>22</port>
-            <!-- SSH-Login credentials of DCU4 Unit -->
+            <!-- SSH-LoginRequest credentials of DCU4 Unit -->
             <user>root</user>
             <pass>dcu4</pass>
             <!-- Driver used to communiacte to DCU4 Unit -->
@@ -52,10 +52,10 @@
     <data>
         <driver>mysql</driver>
         <host>127.0.0.1</host>
-        <port>3311</port>
-        <user>root</user>
+        <port>3306</port>
+        <user>test</user>
         <pass>test</pass>
-        <db>test</db>
+        <db>willich_pruefung</db>
         <!-- Time of the garbage collector that will
              cleanup the database in seconds -->
         <gc>300</gc>

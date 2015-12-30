@@ -6,7 +6,7 @@
 #include <QVariant>
 #include <QByteArray>
 
-#include "Model.hpp"
+#include "Model/Model.hpp"
 
 namespace DTF {
 namespace Request {

@@ -1,7 +1,7 @@
 HEADERS += \
     $$PWD/Request.hpp \
-    $$PWD/Login.hpp
+    $$PWD/LoginRequest.hpp
 
 SOURCES += \
     $$PWD/Request.cpp \
-    $$PWD/Login.cpp
+    $$PWD/LoginRequest.cpp

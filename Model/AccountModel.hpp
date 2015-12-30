@@ -9,11 +9,11 @@
 namespace DTF {
 namespace Model {
 
-class Account
+class AccountModelModel
         : public Model
 {
 public:
-    Account();
+    AccountModel();
 
     quint32 id();
     void setId(const quint32 &value);
