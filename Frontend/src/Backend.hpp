@@ -50,14 +50,17 @@ signals:
     void queueNotEmpty();
     void requestCompleted(Request::Request request);
     void requestSend(Request::Request* request);
+    void socketError(QString error);
+
 public slots:
+    void            disconnect();
 
 private slots:
-    void            disconnect();
     void            connect();
     void            requestWatchdog();
     void            processQueue();
     void            onBinaryMessageReceived(QByteArray message);
+    void socketTimeout();
 
 private:
     QStateMachine m_state;

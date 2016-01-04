@@ -70,8 +70,10 @@ void Overlay::setText2(QString text)
 void Overlay::message(QString textRow1, QString textRow2, QString icon)
 {
     if(m_active) {
-        m_text1->setText(textRow1);
-        m_text2->setText(textRow2);
+        if(!textRow1.isEmpty())
+            m_text1->setText(textRow1);
+        if(!textRow2.isEmpty())
+            m_text2->setText(textRow2);
     } else {
         show(textRow1, textRow2, false);
     }
@@ -137,6 +139,8 @@ void Overlay::generateUi()
     m_svg->setFixedSize(120, 120);
     m_text1 = new QLabel();
     m_text2 = new QLabel();
+    m_text1->setStyleSheet("font-size: 19px;");
+    m_text2->setStyleSheet("font-size: 14px;");
 
     layoutMain->addWidget(m_text1);
     layoutMain->addWidget(m_text2);

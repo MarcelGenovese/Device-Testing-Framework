@@ -5,7 +5,7 @@ namespace MG {
 namespace Qt {
 
 SvgAnimation::SvgAnimation(QString fileName, QWidget *parent)
-    : QWidget(parent), m_painter(this)
+    : QWidget(parent)
 {
     setSvg(fileName);
 }

@@ -11,6 +11,8 @@
 #include <QProcess>
 #include <QState>
 #include "../Model/HostModel.hpp"
+#include "Request/LoginRequest.hpp"
+#include "Request/AccountsRequest.hpp"
 #include "../Core.hpp"
 
 namespace DTF {
@@ -68,6 +70,12 @@ LoginForm::LoginForm(QWidget *parent) :
 
     connect(CORE->backend(), &Backend::disconnected,
             this, &LoginForm::disconnected);
+
+    connect(CORE->backend(), &Backend::socketError,
+            this, &LoginForm::socketError);
+
+    connect(CORE->backend(), &Backend::requestCompleted,
+            this, &LoginForm::requestCompleted);
 }
 
 void LoginForm::languageChanged(QString lang)
@@ -99,6 +107,33 @@ void LoginForm::changeLanguage()
     }
 }
 
+void LoginForm::socketError(QString error)
+{
+    m_overlay.message(tr("Error"), error, ":/img/warning.png");
+    disconnect();
+}
+
+void LoginForm::requestCompleted(Request::Request request)
+{
+    switch(request.type()) {
+        case Request::Request::getRequestType("LoginRequest"):
+        if(!request.success())
+            m_overlay.message(tr("Login error"),
+                              request.lastError(), ":/img/warning.png");
+        else
+            m_overlay.hide();
+        break;
+
+    case Request::Request::getRequestType("AccountsRequest"):
+    if(!request.success())
+        m_overlay.message(tr("Accounts error"),
+                          request.lastError(), ":/img/warning.png");
+    else
+        m_overlay.hide();
+    break;
+    }
+}
+
 void LoginForm::resizeEvent(QResizeEvent *event)
 {
     QDialog::resizeEvent(event);
@@ -114,10 +149,7 @@ LoginForm::~LoginForm()
     delete m_ui;
 }
 
-} // namespace Form
-} // namespace DTF
-
-void DTF::Form::LoginForm::on_btnSave_clicked()
+void LoginForm::on_btnSave_clicked()
 {
     QString selectedHost;
     if(m_ui->btnSave->text() == tr("Add")) {
@@ -138,7 +170,7 @@ void DTF::Form::LoginForm::on_btnSave_clicked()
     m_ui->tabContent->setCurrentIndex(0);
 }
 
-void DTF::Form::LoginForm::loadHosts()
+void LoginForm::loadHosts()
 {
     m_ui->lstHosts->clear();
     foreach(Model::HostModel model, CORE->getHosts()) {
@@ -148,7 +180,7 @@ void DTF::Form::LoginForm::loadHosts()
     }
 }
 
-void DTF::Form::LoginForm::saveHosts()
+void LoginForm::saveHosts()
 {
     QList<Model::HostModel> hosts;
     for(int i; i < m_ui->lstHosts->count(); i++) {
@@ -158,7 +190,7 @@ void DTF::Form::LoginForm::saveHosts()
     CORE->setHosts(hosts);
 }
 
-void DTF::Form::LoginForm::checkForm()
+void LoginForm::checkForm()
 {
     if(m_ui->txtConnectionHost->text().trimmed().isEmpty() ||
             m_ui->txtConnectionName->text().trimmed().isEmpty() ||
@@ -184,7 +216,7 @@ void DTF::Form::LoginForm::checkForm()
     }
 }
 
-void DTF::Form::LoginForm::on_btnAddHost_clicked()
+void LoginForm::on_btnAddHost_clicked()
 {
     m_ui->txtConnectionHost->clear();
 
@@ -208,7 +240,7 @@ void DTF::Form::LoginForm::on_btnAddHost_clicked()
     m_ui->txtConnectionName->setFocus();
 }
 
-void DTF::Form::LoginForm::on_btnRemoveHost_clicked()
+void LoginForm::on_btnRemoveHost_clicked()
 {
     int retVal = QMessageBox::question(this, tr("Delete host"),
                           tr("Are you sure you want to delete this host?"));
@@ -221,8 +253,9 @@ void DTF::Form::LoginForm::on_btnRemoveHost_clicked()
     }
 }
 
-void DTF::Form::LoginForm::on_lstHosts_currentTextChanged(const QString &arg1)
+void LoginForm::on_lstHosts_currentTextChanged(const QString &arg1)
 {
+    CORE->backend()->disconnect();
     if(arg1.length()) {
         Model::HostModel host =
                 m_ui->lstHosts->currentData().value<Model::HostModel>();
@@ -249,67 +282,55 @@ void DTF::Form::LoginForm::on_lstHosts_currentTextChanged(const QString &arg1)
     m_ui->lstAccounts->setFocus();
 }
 
-void DTF::Form::LoginForm::on_lstAccounts_currentTextChanged(const QString &arg1)
+void LoginForm::on_lstAccounts_currentTextChanged(const QString &arg1)
 {
     Q_UNUSED(arg1);
     checkForm();
 }
 
-void DTF::Form::LoginForm::on_txtPassword_textChanged(const QString &arg1)
+void LoginForm::on_txtPassword_textChanged(const QString &arg1)
 {
     Q_UNUSED(arg1);
     checkForm();
 }
 
-void DTF::Form::LoginForm::on_txtConnectionName_textChanged(const QString &arg1)
+void LoginForm::on_txtConnectionName_textChanged(const QString &arg1)
 {
     Q_UNUSED(arg1);
     checkForm();
 }
 
-void DTF::Form::LoginForm::on_txtConnectionHost_textChanged(const QString &arg1)
+void LoginForm::on_txtConnectionHost_textChanged(const QString &arg1)
 {
     Q_UNUSED(arg1);
     checkForm();
 }
 
-void DTF::Form::LoginForm::on_txtConnectionPort_textChanged(const QString &arg1)
+void LoginForm::on_txtConnectionPort_textChanged(const QString &arg1)
 {
     Q_UNUSED(arg1);
     checkForm();
 }
 
-void DTF::Form::LoginForm::on_btnLogin_clicked()
+void LoginForm::on_btnLogin_clicked()
 {
-    m_overlay.show("Login please wait", "...");
+    m_overlay.show("Login please wait", "Sending request");
 
-    QVariant hash = m_ui->lstAccounts->currentText() +
-            m_ui->txtPassword->text();
-
-    hash = QCryptographicHash::hash(hash.toByteArray(),
-                                    QCryptographicHash::Sha3_512);
-
-    /**SessionRequest *request = new SessionRequest();
-    AccountModel account =
-            qvariant_cast<AccountModel>(m_ui->lstAccounts->currentData());
-    account.setUsername(m_ui->lstAccounts->currentText());
-    account.setPassword(hash.toByteArray().toHex());
-    SessionModel session;
-    session.setAccount(account);
-    request->setSession(session);*/
+    QString password = m_ui->txtPassword->text();
+    QString username = m_ui->lstAccounts->currentText();
 
     if(!CORE->backend()->state()->configuration().contains(
                 CORE->backend()->stateOnline())) {
         QMetaObject::invokeMethod(CORE->backend(), "connect");
     }
 
-    CORE->backend()->request(new Request::Request(1234));
+    CORE->backend()->request(new Request::LoginRequest(username, password));
 
     m_ui->txtPassword->clear();
 
 }
 
-void DTF::Form::LoginForm::on_btnLoadAccounts_clicked()
+void LoginForm::on_btnLoadAccounts_clicked()
 {
     m_overlay.show(tr("Loading accounts"), "...");
     m_ui->txtPassword->clear();
@@ -320,10 +341,10 @@ void DTF::Form::LoginForm::on_btnLoadAccounts_clicked()
         QMetaObject::invokeMethod(CORE->backend(), "connect");
     }
 
-    CORE->backend()->request(new Request::Request(123));
+    CORE->backend()->request(new Request::AccountsRequest);
 }
 
-void DTF::Form::LoginForm::connecting()
+void LoginForm::connecting()
 {
     m_overlay.setText2(tr("Connecting"));
     m_statusConnection.setText(tr("Connecting"));
@@ -331,7 +352,7 @@ void DTF::Form::LoginForm::connecting()
                 QPixmap::fromImage(QImage(":/img/offline_16x16.png")));
 }
 
-void DTF::Form::LoginForm::connected()
+void LoginForm::connected()
 {
     m_overlay.setText2("Connected");
     m_statusConnection.setText(tr("Connected"));
@@ -339,9 +360,14 @@ void DTF::Form::LoginForm::connected()
                 QPixmap::fromImage(QImage(":/img/online_16x16.png")));
 }
 
-void DTF::Form::LoginForm::disconnected()
+void LoginForm::disconnected()
 {
     m_statusConnection.setText(tr("Disconnected"));
     m_statusIcon.setPixmap(
                 QPixmap::fromImage(QImage(":/img/offline_16x16.png")));
 }
+
+} // namespace Form
+} // namespace DTF
+
+

@@ -63,7 +63,7 @@ Backend::Backend(QObject *parent)
 
     // Make connections
     QObject::connect(&m_connectTimeout, &QTimer::timeout,
-                     this, &Backend::disconnect);
+                     this, &Backend::socketTimeout);
 
     QObject::connect(stateConnecting(), &QState::exited,
                      &m_connectTimeout, &QTimer::stop);
@@ -228,6 +228,9 @@ void Backend::disconnect()
     m_queue_idle.clear();
     m_queue_wait.clear();
     emit disconnected(error);
+
+    if(!error.isEmpty())
+        emit socketError(error);
 }
 
 void Backend::connect()
@@ -267,6 +270,12 @@ void Backend::onBinaryMessageReceived(QByteArray message)
     qDebug() << "Invalid request data received.";
 #endif
     emit requestFinish();
+}
+
+void Backend::socketTimeout()
+{
+    disconnect();
+    emit socketError(tr("Socket timeout"));
 }
 
 Model::HostModel *Backend::currentHost()

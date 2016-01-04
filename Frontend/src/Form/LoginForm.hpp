@@ -6,6 +6,7 @@
 #include <QToolButton>
 
 #include "MG/Qt/Overlay.hpp"
+#include "Request/Request.hpp"
 
 namespace DTF {
 namespace Form {
@@ -34,6 +35,8 @@ private slots:
     void on_lstHosts_currentTextChanged(const QString &arg1);
     void languageChanged(QString lang);
     void changeLanguage();
+    void socketError(QString error);
+    void requestCompleted(Request::Request request);
 
     void on_lstAccounts_currentTextChanged(const QString &arg1);
 
