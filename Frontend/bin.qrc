@@ -1,0 +1,9 @@
+<RCC>
+    <qresource prefix="/">
+        <file>bin/BebasNeue.otf</file>
+        <file>bin/steelfish.ttf</file>
+        <file>bin/minimal.otf</file>
+        <file>bin/Cantarell-Bold.ttf</file>
+        <file>bin/Cantarell-Regular.ttf</file>
+    </qresource>
+</RCC>

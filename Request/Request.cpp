@@ -5,11 +5,37 @@ namespace DTF {
 namespace Request {
 
 
+QMap<quint32, bool> Request::m_blockedIds;
 
-Request::Request(quint32 requestId)
-    : m_id(requestId), m_model("")
+
+Request::Request(quint32 requestType)
+    : m_type(requestType),
+      m_id(getFreeId()),
+      m_model(""),
+      m_created(m_dateTime.currentDateTime().toTime_t())
 {
 
+}
+
+quint32 Request::getFreeId()
+{
+    quint32 id = 1;
+
+    while(m_blockedIds[id]) {
+        id++;
+
+        // Skip zero id. its reserved for master / server requests to clients
+        if(id == 0) id++;
+    }
+
+    m_blockedIds[id] = true;
+
+    return id;
+}
+
+void Request::setTimeout(const quint32 &timeout)
+{
+    m_timeout = timeout;
 }
 
 Request::Request(QByteArray &data)
@@ -20,6 +46,8 @@ Request::Request(QByteArray &data)
     in.setVersion(QDataStream::Qt_5_4);
 
     in >> m_id >>
+          m_type >>
+          m_created >>
           m_lastError >>
           m_error >>
           m_success >>
@@ -126,9 +154,9 @@ void Request::setSuccess()
  * @brief Request::modelId
  * @return
  */
-quint32 Request::id()
+quint32 Request::type()
 {
-    return m_id;
+    return m_type;
 }
 
 
@@ -154,6 +182,8 @@ QByteArray Request::data()
     out.setVersion(QDataStream::Qt_5_4);
 
     out << m_id <<
+           m_type <<
+           m_created <<
            m_lastError <<
            m_error <<
            m_success <<
@@ -175,6 +205,26 @@ void Request::setModels(QList<Model::Model> &models)
     foreach(model, models) {
         m_models << model;
     }
+}
+
+quint32 Request::id() const
+{
+    return m_id;
+}
+
+void Request::setId(const quint32 &id)
+{
+    m_id = id;
+}
+
+quint32 Request::lifetime()
+{
+    return m_dateTime.currentDateTime().toTime_t () - m_created;
+}
+
+bool Request::timedout()
+{
+    return lifetime() >= m_timeout;
 }
 
 

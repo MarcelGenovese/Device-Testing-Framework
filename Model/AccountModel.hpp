@@ -1,15 +1,16 @@
-#ifndef DTF_MODEL_ACCOUNT_HPP
-#define DTF_MODEL_ACCOUNT_HPP
+#ifndef DTF_MODEL_ACCOUNTMODEL_HPP
+#define DTF_MODEL_ACCOUNTMODEL_HPP
 
 #include <QString>
 #include <QDateTime>
+#include <QMetaType>
 
 #include "Model.hpp"
 
 namespace DTF {
 namespace Model {
 
-class AccountModelModel
+class AccountModel
         : public Model
 {
 public:
@@ -60,4 +61,6 @@ private:
 } // namespace Model
 } // namespace DTF
 
-#endif // DTF_MODEL_ACCOUNT_HPP
+Q_DECLARE_METATYPE(DTF::Model::AccountModel)
+
+#endif // DTF_MODEL_ACCOUNTMODEL_HPP

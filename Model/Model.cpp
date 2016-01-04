@@ -110,6 +110,20 @@ void Model::setData(const QMap<quint8, QVariant> &data)
     m_data = data;
 }
 
+QDataStream &operator<<(QDataStream &out, const Model &model)
+{
+    out << model.data();
+    return out;
+}
+
+QDataStream &operator>>(QDataStream &in, Model &model)
+{
+    QMap<quint8, QVariant> data;
+    in >> data;
+    model.setData(data);
+    return in;
+}
+
 
 
 } // namespace Model

@@ -4,7 +4,7 @@
 #
 #-------------------------------------------------
 
-QT       += core gui
+QT       += core gui websockets
 
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
@@ -16,12 +16,34 @@ DEFINES += FRONTEND
 
 SOURCES += \
     src/Core.cpp \
-    src/main.cpp
+    src/main.cpp \
+    src/Form/LoginForm.cpp \
+    src/Form/SplashForm.cpp \
+    src/Backend.cpp \
+    src/Model/HostModel.cpp
 
 HEADERS  += \
-    src/Core.hpp
+    src/Core.hpp \
+    src/Form/LoginForm.hpp \
+    src/Form/SplashForm.hpp \
+    src/Backend.hpp \
+    src/Model/HostModel.hpp
 
 include(../Model/Model.pri)
 include(../Request/Request.pri)
+include(lib/MG/MG.pri)
 
 INCLUDEPATH += ../
+
+TRANSLATIONS = i18n/de_DE.ts
+
+FORMS += \
+    src/Form/LoginForm.ui
+
+RESOURCES += \
+    img.qrc \
+    bin.qrc \
+    i18n.qrc
+
+DISTFILES += \
+    i18n/de_DE.ts

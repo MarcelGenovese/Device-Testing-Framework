@@ -4,7 +4,7 @@
 #include <QString>
 #include <QMap>
 #include <QVariant>
-
+#include <QDataStream>
 
 
 namespace DTF {
@@ -40,7 +40,8 @@ private:
     quint8 m_empty = 253;
 };
 
-
+QDataStream &operator<<(QDataStream &out, const Model &Model);
+QDataStream &operator>>(QDataStream &in, Model &model);
 
 } // namespace Model
 } // namespace DTF

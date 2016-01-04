@@ -1,0 +1,347 @@
+#include "LoginForm.hpp"
+#include "ui_LoginForm.h"
+
+#ifdef QT_DEBUG
+#include <QDebug>
+#endif
+#include <QDesktopWidget>
+#include <QSettings>
+#include <QInputDialog>
+#include <QMessageBox>
+#include <QProcess>
+#include <QState>
+#include "../Model/HostModel.hpp"
+#include "../Core.hpp"
+
+namespace DTF {
+namespace Form {
+
+LoginForm::LoginForm(QWidget *parent) :
+    QDialog(parent),
+    m_ui(new Ui::LoginForm),
+    m_overlay(this)
+{
+    QSettings settings;
+    m_ui->setupUi(this);
+
+    // Init status bar
+    m_bar = new QStatusBar(this);
+    m_bar->setContentsMargins(QMargins(7, 0, 0, 0));
+    this->layout()->addWidget(m_bar);
+    m_bar->addWidget(&m_statusInfoIcon);
+    m_bar->addWidget(&m_statusLangIcon);
+    m_bar->addWidget(&m_statusIcon);
+    m_bar->addWidget(&m_statusConnection);
+    m_statusInfoIcon.setIcon(QIcon(":/img/info_16x16.png"));
+
+    m_ui->btnSave->setIconSize(QSize(21, 21));
+
+    // Set fixed window size
+    setFixedSize(this->size());
+
+    // Center window to desktop
+    this->move(QApplication::desktop()->availableGeometry().center()
+                 - this->rect().center());
+
+    m_ui->txtConnectionPort->setValidator(new QIntValidator(1, 65535, this));
+
+    loadHosts();
+    checkForm();
+    languageChanged(settings.value("lang").toString());
+    disconnected();
+
+    m_ui->chkAutoLoad->setChecked(settings.value("connection/auto").toBool());
+    m_ui->lstHosts->setCurrentText(
+                settings.value("connection/last").toString());
+
+    connect(&m_statusLangIcon, &QToolButton::clicked,
+            this, &LoginForm::changeLanguage);
+
+    connect(CORE->backend(), &Backend::connecting,
+            this, &LoginForm::connecting);
+
+    connect(CORE->backend()->stateOnline(), &QState::entered,
+            this, &LoginForm::connected);
+
+    connect(CORE->backend()->stateOffline(), &QState::entered,
+            this, &LoginForm::disconnected);
+
+    connect(CORE->backend(), &Backend::disconnected,
+            this, &LoginForm::disconnected);
+}
+
+void LoginForm::languageChanged(QString lang)
+{
+    m_statusLangIcon.setIcon(QIcon(":/i18n/img/" + lang + ".png"));
+    m_statusLangIcon.resize(16, 16);
+}
+
+void LoginForm::changeLanguage()
+{
+    QMap<QString, QString> languages;
+    languages["English"] = "en_GB";
+    languages["Deutsch"] = "de_DE";
+    languages["中国"] = "cn_CN";
+
+    QSettings settings;
+    QList<QString> langs;
+    langs << "English" << "Deutsch" << "中国";
+    bool result = false;
+    QString lang = QInputDialog::getItem(this, tr("Select language"),
+                                         tr("Languages:"), langs,
+                                         0, false, &result);
+
+    if(result) {
+        languageChanged(lang);
+        settings.setValue("lang", languages[lang]);
+        qApp->quit();
+        QProcess::startDetached(qApp->arguments()[0], qApp->arguments());
+    }
+}
+
+void LoginForm::resizeEvent(QResizeEvent *event)
+{
+    QDialog::resizeEvent(event);
+    m_overlay.resizeEvent(event);
+}
+
+LoginForm::~LoginForm()
+{
+    QSettings settings;
+    settings.setValue("connection/auto", m_ui->chkAutoLoad->isChecked());
+    settings.setValue("connection/last", m_ui->lstHosts->currentText());
+
+    delete m_ui;
+}
+
+} // namespace Form
+} // namespace DTF
+
+void DTF::Form::LoginForm::on_btnSave_clicked()
+{
+    QString selectedHost;
+    if(m_ui->btnSave->text() == tr("Add")) {
+        selectedHost = m_ui->txtConnectionName->text();
+    } else {
+        selectedHost = m_ui->lstHosts->currentText();
+        CORE->deleteHostByName(selectedHost);
+    }
+
+    Model::HostModel host;
+    host.setName(m_ui->txtConnectionName->text());
+    host.setHost(m_ui->txtConnectionHost->text());
+    host.setPort(m_ui->txtConnectionPort->text().toUInt());
+
+    CORE->addHost(host);
+    loadHosts();
+    m_ui->lstHosts->setCurrentText(selectedHost);
+    m_ui->tabContent->setCurrentIndex(0);
+}
+
+void DTF::Form::LoginForm::loadHosts()
+{
+    m_ui->lstHosts->clear();
+    foreach(Model::HostModel model, CORE->getHosts()) {
+        QVariant data;
+        data.setValue(model);
+        m_ui->lstHosts->addItem(model.name(), data);
+    }
+}
+
+void DTF::Form::LoginForm::saveHosts()
+{
+    QList<Model::HostModel> hosts;
+    for(int i; i < m_ui->lstHosts->count(); i++) {
+        hosts << m_ui->lstHosts->itemData(i).value<Model::HostModel>();
+    }
+
+    CORE->setHosts(hosts);
+}
+
+void DTF::Form::LoginForm::checkForm()
+{
+    if(m_ui->txtConnectionHost->text().trimmed().isEmpty() ||
+            m_ui->txtConnectionName->text().trimmed().isEmpty() ||
+            m_ui->txtConnectionPort->text().trimmed().isEmpty()) {
+        m_ui->btnSave->setEnabled(false);
+    } else
+        m_ui->btnSave->setEnabled(true);
+
+    if(m_ui->txtConnectionHost->text().trimmed().isEmpty() ||
+            m_ui->txtPassword->text().trimmed().isEmpty() ||
+            m_ui->lstAccounts->currentText().trimmed().isEmpty()) {
+        m_ui->btnLogin->setEnabled(false);
+    } else
+        m_ui->btnLogin->setEnabled(true);
+
+    QString hostName = m_ui->txtConnectionName->text();
+    if(hostName.length() && CORE->hostExists(hostName)) {
+        m_ui->btnSave->setText(tr("Save"));
+        m_ui->btnSave->setIcon(QIcon(":/img/save_16x16.png"));
+    } else {
+        m_ui->btnSave->setText(tr("Add"));
+        m_ui->btnSave->setIcon(QIcon(":/img/add_16x16.png"));
+    }
+}
+
+void DTF::Form::LoginForm::on_btnAddHost_clicked()
+{
+    m_ui->txtConnectionHost->clear();
+
+    m_ui->txtConnectionHost->setText("127.0.0.1");
+    m_ui->txtConnectionPort->setText("10001");
+
+    qint32 i = 1;
+    QString hostName = tr("New Host");
+
+    while(m_ui->lstHosts->findText(hostName) != -1) {
+      hostName = tr("New Host") + " (" + QString::number(i) + ")";
+      i++;
+
+      if(i == 99) {
+        break;
+      }
+    }
+
+    m_ui->txtConnectionName->setText(hostName);
+    m_ui->tabContent->setCurrentIndex(1);
+    m_ui->txtConnectionName->setFocus();
+}
+
+void DTF::Form::LoginForm::on_btnRemoveHost_clicked()
+{
+    int retVal = QMessageBox::question(this, tr("Delete host"),
+                          tr("Are you sure you want to delete this host?"));
+
+    if(retVal == QMessageBox::Yes) {
+        m_ui->lstAccounts->clear();
+        CORE->deleteHostByName(m_ui->lstHosts->currentText());
+
+        loadHosts();
+    }
+}
+
+void DTF::Form::LoginForm::on_lstHosts_currentTextChanged(const QString &arg1)
+{
+    if(arg1.length()) {
+        Model::HostModel host =
+                m_ui->lstHosts->currentData().value<Model::HostModel>();
+        m_ui->txtConnectionName->setText(host.name());
+        m_ui->txtConnectionHost->setText(host.host());
+        m_ui->txtConnectionPort->setText(QString::number(host.port()));
+
+        m_ui->btnRemoveHost->setEnabled(true);
+        m_ui->tabLogin->setEnabled(true);
+        CORE->backend()->setCurrentHost(host);
+    } else {
+        m_ui->btnRemoveHost->setEnabled(false);
+        m_ui->txtConnectionName->clear();
+        m_ui->txtConnectionHost->clear();
+        m_ui->txtConnectionPort->clear();
+        m_ui->txtPassword->clear();
+        m_ui->lstAccounts->clear();
+        m_ui->tabLogin->setEnabled(false);
+    }
+
+
+    checkForm();
+    m_ui->tabContent->setCurrentIndex(0);
+    m_ui->lstAccounts->setFocus();
+}
+
+void DTF::Form::LoginForm::on_lstAccounts_currentTextChanged(const QString &arg1)
+{
+    Q_UNUSED(arg1);
+    checkForm();
+}
+
+void DTF::Form::LoginForm::on_txtPassword_textChanged(const QString &arg1)
+{
+    Q_UNUSED(arg1);
+    checkForm();
+}
+
+void DTF::Form::LoginForm::on_txtConnectionName_textChanged(const QString &arg1)
+{
+    Q_UNUSED(arg1);
+    checkForm();
+}
+
+void DTF::Form::LoginForm::on_txtConnectionHost_textChanged(const QString &arg1)
+{
+    Q_UNUSED(arg1);
+    checkForm();
+}
+
+void DTF::Form::LoginForm::on_txtConnectionPort_textChanged(const QString &arg1)
+{
+    Q_UNUSED(arg1);
+    checkForm();
+}
+
+void DTF::Form::LoginForm::on_btnLogin_clicked()
+{
+    m_overlay.show("Login please wait", "...");
+
+    QVariant hash = m_ui->lstAccounts->currentText() +
+            m_ui->txtPassword->text();
+
+    hash = QCryptographicHash::hash(hash.toByteArray(),
+                                    QCryptographicHash::Sha3_512);
+
+    /**SessionRequest *request = new SessionRequest();
+    AccountModel account =
+            qvariant_cast<AccountModel>(m_ui->lstAccounts->currentData());
+    account.setUsername(m_ui->lstAccounts->currentText());
+    account.setPassword(hash.toByteArray().toHex());
+    SessionModel session;
+    session.setAccount(account);
+    request->setSession(session);*/
+
+    if(!CORE->backend()->state()->configuration().contains(
+                CORE->backend()->stateOnline())) {
+        QMetaObject::invokeMethod(CORE->backend(), "connect");
+    }
+
+    CORE->backend()->request(new Request::Request(1234));
+
+    m_ui->txtPassword->clear();
+
+}
+
+void DTF::Form::LoginForm::on_btnLoadAccounts_clicked()
+{
+    m_overlay.show(tr("Loading accounts"), "...");
+    m_ui->txtPassword->clear();
+    m_ui->lstAccounts->clear();
+
+    if(!CORE->backend()->state()->configuration().contains(
+                CORE->backend()->stateOnline())) {
+        QMetaObject::invokeMethod(CORE->backend(), "connect");
+    }
+
+    CORE->backend()->request(new Request::Request(123));
+}
+
+void DTF::Form::LoginForm::connecting()
+{
+    m_overlay.setText2(tr("Connecting"));
+    m_statusConnection.setText(tr("Connecting"));
+    m_statusIcon.setPixmap(
+                QPixmap::fromImage(QImage(":/img/offline_16x16.png")));
+}
+
+void DTF::Form::LoginForm::connected()
+{
+    m_overlay.setText2("Connected");
+    m_statusConnection.setText(tr("Connected"));
+    m_statusIcon.setPixmap(
+                QPixmap::fromImage(QImage(":/img/online_16x16.png")));
+}
+
+void DTF::Form::LoginForm::disconnected()
+{
+    m_statusConnection.setText(tr("Disconnected"));
+    m_statusIcon.setPixmap(
+                QPixmap::fromImage(QImage(":/img/offline_16x16.png")));
+}

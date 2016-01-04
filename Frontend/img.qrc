@@ -1,0 +1,28 @@
+<RCC>
+    <qresource prefix="/">
+        <file>img/loading.svg</file>
+        <file>img/warning.png</file>
+        <file>img/accounts_32x32.png</file>
+        <file>img/add_16x16.png</file>
+        <file>img/disconnect_32x32.png</file>
+        <file>img/exit_32x32.png</file>
+        <file>img/info_16x16.png</file>
+        <file>img/info_32x32.png</file>
+        <file>img/log_32x32.png</file>
+        <file>img/login_16x16.png</file>
+        <file>img/logout_32x32.png</file>
+        <file>img/mg_bg.png</file>
+        <file>img/module_32x32.png</file>
+        <file>img/offline_16x16.png</file>
+        <file>img/online_16x16.png</file>
+        <file>img/pause_32x32.png</file>
+        <file>img/program_32x32.png</file>
+        <file>img/refresh_16x16.png</file>
+        <file>img/remove_16x16.png</file>
+        <file>img/report_32x32.png</file>
+        <file>img/save_16x16.png</file>
+        <file>img/splash.png</file>
+        <file>img/start_32x32.png</file>
+        <file>img/stop_32x32.png</file>
+    </qresource>
+</RCC>

@@ -1,0 +1,283 @@
+#include "Backend.hpp"
+
+namespace DTF {
+
+Backend::Backend(QObject *parent)
+    : QObject(parent),
+      m_stateSessionValid(&m_stateOnline),
+      m_stateSessionInvalid(&m_stateOnline),
+      m_stateDisconnected(&m_stateOffline),
+      m_stateConnecting(&m_stateOffline),
+      m_stateQueue(&m_stateSessionValid),
+      m_stateIdle(&m_stateSessionValid),
+      m_stateRequest(&m_stateSessionValid)
+{
+    state()->addState(stateOffline());
+    state()->addState(stateOnline());
+
+    stateSessionValid()->setInitialState(stateQueue());
+    stateOnline()->setInitialState(stateSessionInvalid());
+    stateOffline()->setInitialState(stateDisconnected());
+    state()->setInitialState(stateOffline());
+
+    // Set transitions
+    stateOffline()->addTransition(socket(), &QWebSocket::connected,
+                                  stateOnline());
+
+    stateOnline()->addTransition(socket(), &QWebSocket::disconnected,
+                                 stateOffline());
+
+    stateConnecting()->addTransition(socket(), &QWebSocket::disconnected,
+                                 stateDisconnected());
+
+    stateConnecting()->addTransition(this, &Backend::disconnected,
+                                 stateDisconnected());
+
+    stateOnline()->addTransition(this, &Backend::disconnected,
+                                 stateOffline());
+
+    stateDisconnected()->addTransition(this, &Backend::connecting,
+                                       stateConnecting());
+
+    stateIdle()->addTransition(this, &Backend::queueProcess,
+                               stateQueue());
+
+    stateIdle()->addTransition(this, &Backend::requestProcess,
+                               stateRequest());
+
+    stateRequest()->addTransition(stateRequest(), &QState::exited,
+                                  stateIdle());
+
+    stateQueue()->addTransition(stateQueue(), &QState::exited,
+                                stateIdle());
+
+    stateSessionValid()->addTransition(this, &Backend::sessionInvalid,
+                                       stateSessionInvalid());
+
+    stateSessionInvalid()->addTransition(this, &Backend::sessionValid,
+                                         stateSessionValid());
+
+    stateSessionValid()->addTransition(stateOnline(), &QState::exited,
+                                       stateSessionInvalid());
+
+
+    // Make connections
+    QObject::connect(&m_connectTimeout, &QTimer::timeout,
+                     this, &Backend::disconnect);
+
+    QObject::connect(stateConnecting(), &QState::exited,
+                     &m_connectTimeout, &QTimer::stop);
+
+    QObject::connect(stateOffline(), &QState::exited,
+                     &m_connectTimeout, &QTimer::stop);
+
+    QObject::connect(&m_requestWatchdog, &QTimer::timeout,
+                     this, &Backend::requestWatchdog);
+
+    QObject::connect(stateOnline(), &QState::entered,
+                     this, &Backend::processQueue);
+
+    QObject::connect(this, &Backend::queueNotEmpty,
+                     this, &Backend::processQueue);
+
+    QObject::connect(socket(), &QWebSocket::binaryMessageReceived,
+                     this, &Backend::onBinaryMessageReceived);
+
+    QObject::connect(stateDisconnected(), &QState::entered,
+                     this, &Backend::disconnect);
+
+
+#ifdef QT_DEBUG
+    QTimer *timer = new QTimer(this);
+    QObject::connect(timer, &QTimer::timeout, this, &Backend::showState);
+    timer->start(1000);
+#endif
+
+    // Start Request watchdog
+    m_requestWatchdog.start(REQUEST_WATCHDOG*1000);
+
+    // Start state machine
+    state()->start();
+}
+
+void Backend::requestWatchdog()
+{
+    Request::Request* request;
+
+    foreach(request, m_queue_idle) {
+        if(request->timedout()) {
+#ifdef QT_DEBUG
+            qDebug() << "Request with id " <<
+                        request->id() << " and type " <<
+                        request->type() << " timedout in idle state";
+#endif
+            request->setLastError("Request queue timeout");
+            emit requestCompleted(*request);
+            m_queue_idle.removeAll(request);
+            delete request;
+        }
+    }
+
+    foreach(request, m_queue_wait) {
+        if(request->timedout()) {
+#ifdef QT_DEBUG
+            qDebug() << "Request with id " <<
+                        request->id() << " and type " <<
+                        request->type() << " timedout in wait state";
+#endif
+            request->setLastError("Request wait timeout");
+            emit requestCompleted(*request);
+            m_queue_wait.remove(request->id());
+            delete request;
+        }
+    }
+}
+
+void Backend::request(Request::Request *req)
+{
+    m_queue_idle << req;
+    emit queueNotEmpty();
+}
+
+
+void Backend::processQueue()
+{
+
+    if(!state()->configuration().contains(stateOnline()))
+        return;
+
+    if(m_queue_idle.empty())
+        return;
+
+    emit queueProcess();
+
+
+    Request::Request *request = m_queue_idle.first();
+
+    m_queue_wait[request->id()] =  request;
+    m_queue_idle.removeAll(request);
+
+    socket()->sendBinaryMessage(request->data());
+
+    emit queueFinish();
+    emit requestSend(request);
+    emit processQueue();
+}
+
+QState *Backend::stateOnline()
+{
+    return &m_stateOnline;
+}
+
+QState *Backend::stateOffline()
+{
+    return &m_stateOffline;
+}
+
+QState *Backend::stateSessionValid()
+{
+    return &m_stateSessionValid;
+}
+
+QState *Backend::stateSessionInvalid()
+{
+    return &m_stateSessionInvalid;
+}
+
+QState *Backend::stateDisconnected()
+{
+    return &m_stateDisconnected;
+}
+
+QState *Backend::stateConnecting()
+{
+    return &m_stateConnecting;
+}
+
+QStateMachine *Backend::state()
+{
+    return &m_state;
+}
+
+QWebSocket *Backend::socket()
+{
+    return &m_socket;
+}
+
+QState *Backend::stateQueue()
+{
+    return &m_stateQueue;
+}
+
+QState *Backend::stateIdle()
+{
+    return &m_stateIdle;
+}
+
+QState *Backend::stateRequest()
+{
+    return &m_stateRequest;
+}
+
+void Backend::disconnect()
+{
+    QString error = socket()->errorString();
+    socket()->close();
+    qDeleteAll(m_queue_idle);
+    qDeleteAll(m_queue_wait);
+    m_queue_idle.clear();
+    m_queue_wait.clear();
+    emit disconnected(error);
+}
+
+void Backend::connect()
+{
+    emit connecting();
+
+    m_connectTimeout.start(CONNECTION_TIMEOUT*1000);
+
+    QUrl url("ws://" + currentHost()->host() +
+             ":" + QString::number(currentHost()->port()));
+#ifdef QT_DEBUG
+    qDebug() << "Connecting to " << url;
+#endif
+    socket()->open(url);
+}
+
+void Backend::onBinaryMessageReceived(QByteArray message)
+{
+    emit requestProcess();
+    Request::Request request(message);
+
+    if(request.id() == 0) {
+        // THIS IS A REQUEST FROM SERVER TO CLIENTS
+        return;
+    }
+
+    if(m_queue_wait.find(request.id()) != m_queue_wait.end()) {
+        delete m_queue_wait[request.id()];
+        m_queue_wait.remove(request.id());
+        emit requestCompleted(request);
+        emit requestFinish();
+
+        return;
+    }
+
+#ifdef QT_DEBUG
+    qDebug() << "Invalid request data received.";
+#endif
+    emit requestFinish();
+}
+
+Model::HostModel *Backend::currentHost()
+{
+    return &m_currentHost;
+}
+
+void Backend::setCurrentHost(const Model::HostModel &currentHost)
+{
+    m_currentHost = currentHost;
+}
+
+} // namespace DTF
+

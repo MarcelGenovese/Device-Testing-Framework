@@ -1,0 +1,7 @@
+<RCC>
+    <qresource prefix="/">
+        <file>i18n/img/de_DE.png</file>
+        <file>i18n/img/en_GB.png</file>
+        <file>i18n/de_DE.qm</file>
+    </qresource>
+</RCC>

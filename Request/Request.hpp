@@ -5,8 +5,11 @@
 #include <QMap>
 #include <QVariant>
 #include <QByteArray>
+#include <QDateTime>
 
 #include "Model/Model.hpp"
+
+#define REQUEST_DEFAULT_TIMEOUT 10
 
 namespace DTF {
 namespace Request {
@@ -14,11 +17,13 @@ namespace Request {
 class Request
 {
 public:
-    explicit Request(quint32 requestId);
+    explicit Request(quint32 requestType);
     explicit Request(QByteArray &data);
     Request(Model::Model model);
     Request(QList<Model::Model> models);
-    virtual ~Request() {}
+    virtual ~Request() {
+        m_blockedIds.remove(id());
+    }
 
     QString &lastError();
     void setLastError(const QString &lastError);
@@ -26,7 +31,9 @@ public:
     bool error() const;
     bool success() const;
     void setSuccess();
-    quint32 id();
+    quint32 type();
+    bool timedout();
+    quint32 lifetime();
 
     /**
      * @brief Generate integer value for request string
@@ -38,11 +45,11 @@ public:
      * the type of Request objects in a switch statement
      * without compare a string.
      */
-    constexpr static quint32 getRequestId(const char* request,
+    constexpr static quint32 getRequestType(const char* request,
                                           quint32 value = 0)
     {
         return (*request == '\0') ?
-                    value : getRequestId((request + 1), (*request + value));
+                    value : getRequestType((request + 1), (*request + value));
     }
 
     Model::Model getModel() const;
@@ -77,13 +84,24 @@ public:
 
     void setModels(QList<Model::Model> &models);
 
+    quint32 id() const;
+    void setId(const quint32 &id);
+
+    void setTimeout(const quint32 &timeout);
+
 private:
     QString m_lastError;
     quint8 m_error = false;
     quint8 m_success = false;
-    quint32 m_id;
+    quint32 m_type;
+    quint32 m_id = 0;
     Model::Model m_model;
     QList<Model::Model> m_models;
+    quint32 m_created;
+    QDateTime m_dateTime;
+    static QMap<quint32, bool> m_blockedIds;
+    static quint32 getFreeId();
+    quint32 m_timeout = REQUEST_DEFAULT_TIMEOUT;
 };
 
 } // namespace Request
