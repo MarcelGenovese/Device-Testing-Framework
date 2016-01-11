@@ -57,7 +57,8 @@ HEADERS += \
     src/DeviceDriver/ModbusTcpDriver.hpp
 
 DISTFILES += \
-    doc/example_config.xml
+    doc/example_config.xml \
+    doc/data.sql
 
 include(../Model/Model.pri)
 include(../Request/Request.pri)

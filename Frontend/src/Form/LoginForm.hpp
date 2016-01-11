@@ -25,6 +25,9 @@ public:
     void resizeEvent(QResizeEvent *);
     ~LoginForm();
 
+public slots:
+    void disconnect();
+
 private slots:
 
     void on_btnSave_clicked();
@@ -56,7 +59,6 @@ private slots:
     void connecting();
     void connected();
     void disconnected();
-    void disconnect();
     void connect();
 
 private:

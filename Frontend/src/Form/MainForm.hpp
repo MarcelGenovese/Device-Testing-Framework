@@ -26,8 +26,14 @@ private slots:
     void sessionInvalid();
     void sessionValid();
 
+    void on_actionExit_triggered();
+
+    void on_actionDisconnect_triggered();
+
+    void on_actionLogout_triggered();
+
 private:
-    Ui::MainForm *ui;
+    Ui::MainForm *m_ui;
     MG::Qt::Overlay m_overlay;
 };
 

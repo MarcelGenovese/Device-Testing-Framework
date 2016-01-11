@@ -160,6 +160,7 @@ void LoginForm::requestCompleted(Request::Request request)
                     data.setValue(account);
                     m_ui->lstAccounts->addItem(account.username(), data);
                 }
+                m_ui->txtPassword->setFocus();
 
                 m_overlay.hide();
             }

@@ -58,6 +58,7 @@ signals:
 
 public slots:
     void            disconnect();
+    void setSessionInvalid();
 
 private slots:
     void            connect();
@@ -65,7 +66,6 @@ private slots:
     void            processQueue();
     void            onBinaryMessageReceived(QByteArray message);
     void socketTimeout();
-    void setSessionInvalid();
 
 private:
     QStateMachine m_state;
