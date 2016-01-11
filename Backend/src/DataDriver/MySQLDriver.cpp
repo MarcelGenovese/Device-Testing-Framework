@@ -73,9 +73,426 @@ void MySQLDriver::destroy()
   delete this;
 }
 
+Model::AccountModel MySQLDriver::findAccountById(quint32 id)
+{
+    QMutexLocker lock(&m_mutex);
+    Model::AccountModel model;
+
+    QSqlQuery sql;
+    sql.prepare(QString("SELECT id,") +
+                "username," +
+                "password," +
+                "salt," +
+                "created," +
+                "last_login," +
+                "first_name,"+
+                "last_name,"+
+                "initials "+
+                "FROM account " +
+                "WHERE `id` = :id;");
+
+    sql.bindValue(":id", id);
+    if(!sql.exec()) {
+        model.setLastError(sql.lastError().text());
+        return model;
+    }
+
+    while(sql.next()) {
+        model.setId(sql.value(0).toUInt());
+        model.setUsername(sql.value(1).toString());
+        model.setPassword(sql.value(2).toString());
+        model.setSalt(sql.value(3).toString());
+        model.setCreated(sql.value(4).toDateTime());
+        model.setLastLogin(sql.value(5).toDateTime());
+        model.setFirstName(sql.value(6).toString());
+        model.setLastName(sql.value(7).toString());
+        model.setInitials(sql.value(8).toString());
+    }
+
+    return model;
+}
+
+
+
+Model::AccountModel MySQLDriver::findAccountByUsername(QString username)
+{
+    QMutexLocker lock(&m_mutex);
+    Model::AccountModel model;
+
+    QSqlQuery sql;
+    sql.prepare(QString("SELECT id,") +
+                "username," +
+                "password," +
+                "salt," +
+                "created," +
+                "last_login," +
+                "first_name,"+
+                "last_name,"+
+                "initials "+
+                "FROM account " +
+                "WHERE `username` = :username;");
+
+    sql.bindValue(":username", username);
+    if(!sql.exec()) {
+        model.setLastError(sql.lastError().text());
+        m_lastError = sql.lastError().text();
+        return model;
+    }
+
+    while(sql.next()) {
+        model.setId(sql.value(0).toUInt());
+        model.setUsername(sql.value(1).toString());
+        model.setPassword(sql.value(2).toString());
+        model.setSalt(sql.value(3).toString());
+        model.setCreated(sql.value(4).toDateTime());
+        model.setLastLogin(sql.value(5).toDateTime());
+        model.setFirstName(sql.value(6).toString());
+        model.setLastName(sql.value(7).toString());
+        model.setInitials(sql.value(8).toString());
+    }
+
+    return model;
+}
+
+QList<Model::AccountModel> MySQLDriver::findAllAccounts()
+{
+    QMutexLocker lock(&m_mutex);
+    QList<Model::AccountModel> result;
+
+    QSqlQuery sql;
+    sql.prepare(QString("SELECT id,") +
+                "username," +
+                "password," +
+                "salt," +
+                "created," +
+                "last_login," +
+                "first_name,"+
+                "last_name,"+
+                "initials "+
+                "FROM account;");
+
+    if(!sql.exec()) {
+        m_lastError = sql.lastError().text();
+        return result;
+    }
+
+    while(sql.next()) {
+        Model::AccountModel model;
+        model.setId(sql.value(0).toUInt());
+        model.setUsername(sql.value(1).toString());
+        model.setPassword(sql.value(2).toString());
+        model.setSalt(sql.value(3).toString());
+        model.setCreated(sql.value(4).toDateTime());
+        model.setLastLogin(sql.value(5).toDateTime());
+        model.setFirstName(sql.value(6).toString());
+        model.setLastName(sql.value(7).toString());
+        model.setInitials(sql.value(8).toString());
+
+        result << model;
+    }
+
+    return result;
+}
+
+
+bool MySQLDriver::deleteAccount(Model::AccountModel &account)
+{
+    QMutexLocker lock(&m_mutex);
+    Model::AccountModel model;
+
+    QSqlQuery sql;
+    sql.prepare(QString("DELETE FROM account ") +
+                "WHERE `id` = :id;");
+
+    sql.bindValue(":id", account.id());
+    if(!sql.exec()) {
+        model.setLastError(sql.lastError().text());
+        return false;
+    }
+
+    account = Model::AccountModel();
+    return true;
+}
+
+bool MySQLDriver::saveAccount(Model::AccountModel &account)
+{
+    Q_UNUSED(account)
+    QMutexLocker lock(&m_mutex);
+    // TODO Save account
+    return false;
+}
+
 QString MySQLDriver::lastError()
 {
-  return m_lastError;
+    QString error = m_lastError;
+    m_lastError = "";
+
+    return m_lastError;
+}
+
+bool MySQLDriver::updateAccountLastLogin(Model::AccountModel &account)
+{
+    QMutexLocker lock(&m_mutex);
+
+    QSqlQuery sql;
+    sql.prepare(QString("UPDATE account SET last_login = ") +
+                        "CURRENT_TIMESTAMP WHERE id = :id;");
+
+    sql.bindValue(":id", account.id());
+
+    if(!sql.exec()) {
+        m_lastError = sql.lastError().text();
+        return false;
+    }
+
+    return true;
+}
+
+void MySQLDriver::getSaltForAccount(Model::AccountModel &account)
+{
+    QMutexLocker lock(&m_mutex);
+
+    QSqlQuery sql;
+    sql.prepare(QString("SELECT salt ") +
+                "FROM account " +
+                "WHERE username = :username;");
+
+    sql.bindValue(":username", account.username());
+    if(!sql.exec()) {
+        m_lastError = sql.lastError().text();
+        account.setLastError(m_lastError);
+        return;
+    }
+
+    if(!sql.size()) {
+        account.setLastError(tr("Login invalid"));
+        return;
+    }
+
+    while(sql.next())
+        account.setSalt(sql.value(0).toString());
+}
+
+Model::SessionModel MySQLDriver::createMasterSession(Model::AccountModel &account)
+{
+    Model::SessionModel session;
+    QMutexLocker lock(&m_mutex);
+
+    quint32 sessionTimeout = CORE->config().get("frontend")
+            .findChildByKey("sessionTimeout")->value().toInt();
+
+    session.setToken(QUuid::createUuid().toString());
+    session.setAccount(account);
+    session.setMaster();
+    //session.setExpire(); // Calculated via sql query
+
+    QSqlQuery sql;
+    sql.prepare(QString("INSERT INTO session (token, account, expire, master) ") +
+                        "VALUES (:token, :id, " +
+                        "DATE_ADD(NOW(), INTERVAL :expire second)" +
+                        ", :master);");
+
+    sql.bindValue(":token",  session.token());
+    sql.bindValue(":id",     session.account().id());
+    sql.bindValue(":expire", sessionTimeout);
+    sql.bindValue(":master", session.isMaster());
+
+    if(!sql.exec()) {
+        m_lastError = sql.lastError().text();
+        return Model::SessionModel();
+    }
+
+    lock.unlock();
+    session = findValidSessionByToken(session.token());
+    lock.relock();
+    if(session.token().isEmpty()) // Error ocured ...
+        return Model::SessionModel();
+
+    return session;
+}
+
+Model::SessionModel MySQLDriver::createSession(Model::AccountModel &account)
+{
+    Model::SessionModel session;
+    QMutexLocker lock(&m_mutex);
+
+    quint32 sessionTimeout = CORE->config().get("frontend")
+            .findChildByKey("sessionTimeout")->value().toInt();
+
+    session.setToken(QUuid::createUuid().toString());
+    session.setAccount(account);
+    //session.setExpire(); // Calculated via sql query
+
+    QSqlQuery sql;
+    sql.prepare(QString("INSERT INTO session (token, account, expire, master) ") +
+                        "VALUES (:token, :id, " +
+                        "DATE_ADD(NOW(), INTERVAL :expire second)" +
+                        ", :master);");
+
+    sql.bindValue(":token",  session.token());
+    sql.bindValue(":id",     session.account().id());
+    sql.bindValue(":expire", sessionTimeout);
+    sql.bindValue(":master", session.isMaster());
+
+    if(!sql.exec()) {
+        m_lastError = sql.lastError().text();
+        return Model::SessionModel();
+    }
+
+    lock.unlock();
+    session = findValidSessionByToken(session.token());
+    lock.relock();
+    if(session.token().isEmpty()) // Error ocured ...
+        return Model::SessionModel();
+
+    return session;
+}
+
+Model::SessionModel MySQLDriver::findValidSessionByAccount(Model::AccountModel &account)
+{
+    QMutexLocker lock(&m_mutex);
+    Model::SessionModel model;
+
+    QSqlQuery sql;
+    sql.prepare(QString("SELECT token, account, expire, master FROM session ") +
+                        "WHERE account = :id AND expire >= NOW() " +
+                        "ORDER BY expire DESC LIMIT 1;");
+
+    sql.bindValue(":id", account.id());
+    if(!sql.exec()) {
+        m_lastError = sql.lastError().text();
+        return model;
+    }
+
+    while(sql.next()) {
+        model.setToken(sql.value(0).toString());
+        model.setExpire(sql.value(2).toDateTime());
+        if(sql.value(3).toBool())
+            model.setMaster();
+    }
+
+    if(!model.token().isEmpty()) model.setAccount(account);
+
+    return model;
+}
+
+Model::SessionModel MySQLDriver::findValidSessionByToken(QString token)
+{
+    QMutexLocker lock(&m_mutex);
+    Model::SessionModel model;
+
+    QSqlQuery sql;
+    sql.prepare(QString("SELECT token, account, expire, master FROM session ") +
+                        "WHERE token = :token AND expire >= NOW() " +
+                        "ORDER BY expire DESC LIMIT 1;");
+
+    sql.bindValue(":token", token);
+    if(!sql.exec()) {
+        m_lastError = sql.lastError().text();
+        return model;
+    }
+
+    quint32 accountId;
+    while(sql.next()) {
+        model.setToken(sql.value(0).toString());
+        accountId = sql.value(1).toUInt();
+        model.setExpire(sql.value(2).toDateTime());
+        if(sql.value(3).toBool())
+            model.setMaster();
+    }
+
+    lock.unlock();
+    model.setAccount(findAccountById(accountId));
+    lock.relock();
+    if(!model.account().id()) // Session user not valid
+        return Model::SessionModel();
+
+    return model;
+}
+
+void MySQLDriver::deleteExpiredSessions()
+{
+    QMutexLocker lock(&m_mutex);
+
+    QSqlQuery sql;
+    sql.prepare(QString("DELETE from session WHERE expire < NOW();"));
+    sql.exec();
+}
+
+Model::SessionModel MySQLDriver::findValidMasterSession()
+{
+    QMutexLocker lock(&m_mutex);
+    Model::SessionModel model;
+
+    QSqlQuery sql;
+    sql.prepare(QString("SELECT token, account, expire, master FROM session ") +
+                        "WHERE master = 1 AND expire >= NOW() " +
+                        "ORDER BY expire DESC LIMIT 1;");
+
+    if(!sql.exec()) {
+        m_lastError = sql.lastError().text();
+        return model;
+    }
+
+    quint32 accountId;
+    while(sql.next()) {
+        model.setToken(sql.value(0).toString());
+        accountId = sql.value(1).toUInt();
+        model.setExpire(sql.value(2).toDateTime());
+        if(sql.value(3).toBool())
+            model.setMaster();
+    }
+
+    if(!model.token().isEmpty()) {
+        lock.unlock();
+        model.setAccount(findAccountById(accountId));
+        lock.relock();
+        if(!model.account().id()) // Session user not valid
+            return Model::SessionModel();
+    } else
+        return Model::SessionModel();
+
+    return model;
+}
+
+bool MySQLDriver::deleteSessionByToken(QString token)
+{
+    QMutexLocker lock(&m_mutex);
+
+    QSqlQuery sql;
+    sql.prepare(QString("DELETE FROM session ") +
+                "WHERE `token` = :token;");
+
+    sql.bindValue(":token", token);
+    if(!sql.exec()) {
+        m_lastError = sql.lastError().text();
+        return false;
+    }
+
+    return true;
+}
+
+bool MySQLDriver::updateSession(QString token)
+{
+    QMutexLocker lock(&m_mutex);
+
+    quint32 sessionTimeout = CORE->config().get("frontend")
+            .findChildByKey("sessionTimeout")->value().toInt();
+
+    QSqlQuery sql;
+    sql.prepare(QString("UPDATE session SET expire = ") +
+                        "DATE_ADD(NOW(), INTERVAL :expire second) " +
+                        "WHERE token = :token;");
+
+    sql.bindValue(":token", token);
+    sql.bindValue(":expire", sessionTimeout);
+
+    if(!sql.exec()) {
+        m_lastError = sql.lastError().text();
+        return false;
+    }
+
+    return true;
 }
 
 } // namespace DataDriver

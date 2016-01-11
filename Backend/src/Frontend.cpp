@@ -1,7 +1,9 @@
 #include "Frontend.hpp"
 #include "Core.hpp"
 #include "ConfigChild.hpp"
-
+#include "Request/AccountsRequest.hpp"
+#include "Request/LoginRequest.hpp"
+#include "Request/SessionCreatedRequest.hpp"
 #include <QTimer>
 
 namespace DTF {
@@ -96,12 +98,82 @@ void Frontend::processTextMessage(QString message)
 
 
 
+void Frontend::response(Request::Request &request, QWebSocket *client)
+{
+    client->sendBinaryMessage(request.data());
+}
+
+void Frontend::requestAccounts(Request::Request &request)
+{
+    request.setModels(CORE->data().findAllAccounts());
+    request.setSuccess();
+}
+
+void Frontend::requestLogin(Request::Request &request, QWebSocket *client)
+{
+    auto account = request.getModel<Model::AccountModel>();
+
+    QString username = account.username();
+    QString hash     = account.password();
+
+    account = CORE->data().findAccountByUsername(username);
+    if(account.isEmpty()) {
+        request.setLastError(tr("Account not found"));
+        return;
+    }
+
+    if(!account.hashMatchPassword(hash)) {
+        request.setLastError(tr("Login invalid"));
+        return;
+    }
+
+    // LOGIN OK CREATE SESSION HERE
+    Model::SessionModel session;
+    CORE->data().updateAccountLastLogin(account);
+    if(CORE->data().findValidMasterSession().isMaster()) {
+        session = CORE->data().createSession(account);
+    } else {
+        session = CORE->data().createMasterSession(account);
+    }
+
+    QVariant sessionProperty;
+    sessionProperty.setValue(session);
+    client->setProperty("SessionModel", sessionProperty);
+
+    // Send session to frontend here ....
+    Request::SessionCreatedRequest response(session);
+    QVariant sessionObj;
+    sessionObj.setValue(session);
+    client->setProperty("session", sessionObj);
+    this->response(response, client);
+
+    request.setSuccess();
+}
+
+
+
 void Frontend::processBinaryMessage(QByteArray message)
 {
 #ifdef QT_DEBUG
     CORE->log().debug("[IFACE] Frontend processBinaryMessage() called");
 #endif
     QWebSocket *client = qobject_cast<QWebSocket *>(sender());
+
+    Request::Request request(message);
+
+    switch(request.type()) {
+        case Request::Request::getRequestType("AccountsRequest"):
+            requestAccounts(request); break;
+
+        case Request::Request::getRequestType("LoginRequest"):
+            requestLogin(request, client); break;
+
+        default:
+            CORE->log().debug("Invalid request received with type: " +
+                              QString::number(request.type()));
+    }
+
+    response(request, client);
 }
 
 
@@ -137,6 +209,11 @@ void Frontend::pong()
     CORE->log().debug("[IFACE] PONG received");
 #endif
     QWebSocket *client = qobject_cast<QWebSocket *>(sender());
+    Model::SessionModel session =
+            client->property("session").value<Model::SessionModel>();
+
+    if(!session.token().isEmpty())
+        CORE->data().updateSession(session.token());
 }
 
 } // namespace DTF

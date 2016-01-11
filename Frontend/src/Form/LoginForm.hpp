@@ -7,6 +7,7 @@
 
 #include "MG/Qt/Overlay.hpp"
 #include "Request/Request.hpp"
+#include "MainForm.hpp"
 
 namespace DTF {
 namespace Form {
@@ -55,6 +56,8 @@ private slots:
     void connecting();
     void connected();
     void disconnected();
+    void disconnect();
+    void connect();
 
 private:
     Ui::LoginForm *m_ui;
@@ -65,6 +68,12 @@ private:
     QLabel          m_statusIcon;
     QToolButton     m_statusLangIcon;
     QToolButton     m_statusInfoIcon;
+
+    bool            m_init = true;
+
+    MainForm        m_mainForm;
+
+    void on_frmLogin_finished(int result);
 };
 
 

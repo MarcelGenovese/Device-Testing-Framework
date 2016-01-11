@@ -6,6 +6,7 @@
 #include <QSqlDatabase>
 #include <QMutex>
 #include <QObject>
+#include "Model/AccountModel.hpp"
 
 namespace DTF {
 namespace DataDriver {
@@ -26,6 +27,7 @@ public:
 
     QSqlDatabase &getDb();
 
+
 private:
     ConfigChild m_config;
     QSqlDatabase m_db;
@@ -37,6 +39,22 @@ private:
 public:
     void destroy();
     QString lastError();
+
+    Model::AccountModel findAccountById(quint32 id);
+    Model::AccountModel findAccountByUsername(QString username);
+    QList<Model::AccountModel> findAllAccounts();
+    bool deleteAccount(Model::AccountModel &account);
+    bool saveAccount(Model::AccountModel &account);
+    bool updateAccountLastLogin(Model::AccountModel &account);
+    void getSaltForAccount(Model::AccountModel &account);
+    Model::SessionModel createMasterSession(Model::AccountModel &account);
+    Model::SessionModel createSession(Model::AccountModel &account);
+    Model::SessionModel findValidSessionByAccount(Model::AccountModel &account);
+    Model::SessionModel findValidSessionByToken(QString token);
+    void deleteExpiredSessions();
+    Model::SessionModel findValidMasterSession();
+    bool deleteSessionByToken(QString token);
+    bool updateSession(QString token);
 };
 
 } // namespace DataDriver

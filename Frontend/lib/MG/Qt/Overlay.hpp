@@ -25,7 +25,7 @@ public:
     void setText1(QString text);
     void setText2(QString text);
     void message(QString textRow1 = "", QString textRow2 = "",
-                 QString icon = "");
+                 QString icon = "", bool lockScreen = false);
 
     void setOpacity(qreal opacity);
 

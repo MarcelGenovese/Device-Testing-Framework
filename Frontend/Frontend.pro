@@ -20,14 +20,16 @@ SOURCES += \
     src/Form/LoginForm.cpp \
     src/Form/SplashForm.cpp \
     src/Backend.cpp \
-    src/Model/HostModel.cpp
+    src/Model/HostModel.cpp \
+    src/Form/MainForm.cpp
 
 HEADERS  += \
     src/Core.hpp \
     src/Form/LoginForm.hpp \
     src/Form/SplashForm.hpp \
     src/Backend.hpp \
-    src/Model/HostModel.hpp
+    src/Model/HostModel.hpp \
+    src/Form/MainForm.hpp
 
 include(../Model/Model.pri)
 include(../Request/Request.pri)
@@ -38,7 +40,8 @@ INCLUDEPATH += ../
 TRANSLATIONS = i18n/de_DE.ts
 
 FORMS += \
-    src/Form/LoginForm.ui
+    src/Form/LoginForm.ui \
+    src/Form/MainForm.ui
 
 RESOURCES += \
     img.qrc \

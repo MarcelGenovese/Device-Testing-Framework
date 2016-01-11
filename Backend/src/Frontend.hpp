@@ -9,6 +9,7 @@
 #include <QTimer>
 #include "ConfigChild.hpp"
 
+#include "Request/Request.hpp"
 
 
 namespace DTF {
@@ -36,6 +37,12 @@ private:
     QList<QWebSocket*> m_clients;
 
     QTimer      m_ping;
+
+    void response(Request::Request &request, QWebSocket *client);
+
+    void requestAccounts(Request::Request &request);
+    void requestLogin(Request::Request &request, QWebSocket *client);
+    void requestSalt(Request::Request &request);
 
 private slots:
     void ping();

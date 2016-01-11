@@ -1,4 +1,9 @@
 #include "AccountModel.hpp"
+#include <QCryptographicHash>
+
+#ifdef QT_DEBUG
+#include <QDebug>
+#endif
 
 namespace DTF {
 namespace Model {
@@ -36,6 +41,28 @@ QString AccountModel::password()
 void AccountModel::setPassword(const QString &value)
 {
     setValue(PASSWORD, value);
+}
+
+void AccountModel::setPasswordByCleartext(const QString &value)
+{
+    QVariant password = this->value(USERNAME).toString() + value;
+    password = QCryptographicHash::hash(password.toByteArray(),
+                                    QCryptographicHash::Sha3_512);
+
+    setValue(PASSWORD, password.toByteArray().toHex());
+}
+
+bool AccountModel::hashMatchPassword(const QString &hash)
+{
+    QVariant password = hash + this->value(SALT).toString();
+    password = QCryptographicHash::hash(password.toByteArray(),
+                                    QCryptographicHash::Sha3_512);
+
+    if(password.toByteArray().toHex() == this->password()) {
+        return true;
+    }
+
+    return false;
 }
 
 
@@ -92,6 +119,36 @@ QString AccountModel::loginIp()
 void AccountModel::setLoginIp(const QString &value)
 {
     setValue(LOGINIP, value);
+}
+
+quint8 AccountModel::role()
+{
+    return value(ROLE).toUInt();
+}
+
+void AccountModel::setRole(quint8 role)
+{
+    setValue(ROLE, role);
+}
+
+QString AccountModel::salt()
+{
+    return value(SALT).toString();
+}
+
+void AccountModel::setSalt(const QString &value)
+{
+    setValue(SALT, value);
+}
+
+QString AccountModel::firstName()
+{
+    return value(FIRSTNAME).toString();
+}
+
+void AccountModel::setFirstName(const QString &value)
+{
+    setValue(FIRSTNAME, value);
 }
 
 } // namespace Model

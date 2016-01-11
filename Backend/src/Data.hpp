@@ -23,7 +23,7 @@ public:
 
     IDataDriver &db();
 
-    QString lastError() const;
+    QString lastError();
 
 private slots:
     void gc();

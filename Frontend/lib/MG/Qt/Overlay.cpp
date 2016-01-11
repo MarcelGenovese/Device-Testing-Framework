@@ -67,7 +67,8 @@ void Overlay::setText2(QString text)
     m_text2->setText(text);
 }
 
-void Overlay::message(QString textRow1, QString textRow2, QString icon)
+void Overlay::message(QString textRow1, QString textRow2, QString icon,
+                      bool lockScreen)
 {
     if(m_active) {
         if(!textRow1.isEmpty())
@@ -78,7 +79,8 @@ void Overlay::message(QString textRow1, QString textRow2, QString icon)
         show(textRow1, textRow2, false);
     }
 
-    installEventFilter(this);
+    if(!lockScreen)
+        installEventFilter(this);
     m_image->setImage(icon);
     m_image->show();
     m_svg->hide();

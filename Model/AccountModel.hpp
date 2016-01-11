@@ -24,6 +24,14 @@ public:
 
     QString password();
     void setPassword(const QString &value);
+    void setPasswordByCleartext(const QString &value);
+    bool hashMatchPassword(const QString &hash);
+
+    QString salt();
+    void setSalt(const QString &value);
+
+    QString firstName();
+    void setFirstName(const QString &value);
 
     QString lastName();
     void setLastName(const QString &value);
@@ -43,11 +51,15 @@ public:
     QString loginIp();
     void setLoginIp(const QString &value);
 
+    quint8 role();
+    void setRole(quint8 role);
+
 private:
     enum {
         ID,
         USERNAME,
         PASSWORD,
+        SALT,
         FIRSTNAME,
         LASTNAME,
         INITIALS,
@@ -55,6 +67,7 @@ private:
         MODIFIED,
         LASTLOGIN,
         LOGINIP,
+        ROLE
     };
 };
 

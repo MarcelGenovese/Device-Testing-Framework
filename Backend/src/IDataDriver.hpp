@@ -4,6 +4,8 @@
 #include <QString>
 
 #include "ConfigChild.hpp"
+#include "Model/AccountModel.hpp"
+#include "Model/SessionModel.hpp"
 
 namespace DTF {
 
@@ -17,6 +19,22 @@ public:
     virtual void destroy() = 0;
 
     virtual QString lastError() = 0;
+
+    virtual Model::AccountModel findAccountById(quint32 id) = 0;
+    virtual Model::AccountModel findAccountByUsername(QString username) = 0;
+    virtual QList<Model::AccountModel> findAllAccounts() = 0;
+    virtual bool deleteAccount(Model::AccountModel &account) = 0;
+    virtual bool saveAccount(Model::AccountModel &account) = 0;
+    virtual bool updateAccountLastLogin(Model::AccountModel &account) = 0;
+    virtual void getSaltForAccount(Model::AccountModel &account) = 0;
+    virtual void deleteExpiredSessions() = 0;
+    virtual Model::SessionModel createMasterSession(Model::AccountModel &account) = 0;
+    virtual Model::SessionModel createSession(Model::AccountModel &account) = 0;
+    virtual Model::SessionModel findValidSessionByAccount(Model::AccountModel &account) = 0;
+    virtual Model::SessionModel findValidSessionByToken(QString token) = 0;
+    virtual Model::SessionModel findValidMasterSession() = 0;
+    virtual bool deleteSessionByToken(QString token) = 0;
+    virtual bool updateSession(QString token) = 0;
 };
 
 } // namsepace DTF

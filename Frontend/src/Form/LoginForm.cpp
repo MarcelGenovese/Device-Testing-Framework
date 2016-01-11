@@ -13,6 +13,7 @@
 #include "../Model/HostModel.hpp"
 #include "Request/LoginRequest.hpp"
 #include "Request/AccountsRequest.hpp"
+#include "Model/AccountModel.hpp"
 #include "../Core.hpp"
 
 namespace DTF {
@@ -56,26 +57,43 @@ LoginForm::LoginForm(QWidget *parent) :
     m_ui->lstHosts->setCurrentText(
                 settings.value("connection/last").toString());
 
-    connect(&m_statusLangIcon, &QToolButton::clicked,
+    QObject::connect(&m_statusLangIcon, &QToolButton::clicked,
             this, &LoginForm::changeLanguage);
 
-    connect(CORE->backend(), &Backend::connecting,
+    QObject::connect(CORE->backend(), &Backend::connecting,
             this, &LoginForm::connecting);
 
-    connect(CORE->backend()->stateOnline(), &QState::entered,
+    QObject::connect(CORE->backend()->stateOnline(), &QState::entered,
             this, &LoginForm::connected);
 
-    connect(CORE->backend()->stateOffline(), &QState::entered,
+    QObject::connect(CORE->backend()->stateOffline(), &QState::entered,
             this, &LoginForm::disconnected);
 
-    connect(CORE->backend(), &Backend::disconnected,
+    QObject::connect(CORE->backend(), &Backend::disconnected,
             this, &LoginForm::disconnected);
 
-    connect(CORE->backend(), &Backend::socketError,
+    QObject::connect(CORE->backend(), &Backend::socketError,
             this, &LoginForm::socketError);
 
-    connect(CORE->backend(), &Backend::requestCompleted,
+    QObject::connect(CORE->backend(), &Backend::requestCompleted,
             this, &LoginForm::requestCompleted);
+
+    QObject::connect(CORE->backend()->stateSessionValid(), &QState::entered,
+                     this, &LoginForm::hide);
+
+    QObject::connect(CORE->backend()->stateSessionValid(), &QState::exited,
+                     this, &LoginForm::show);
+
+    QObject::connect(CORE->backend()->stateSessionValid(), &QState::entered,
+                     &m_mainForm, &MainForm::show);
+
+    QObject::connect(this, &LoginForm::finished,
+                     this, &LoginForm::on_frmLogin_finished);
+
+    //if(m_ui->chkAutoLoad->isChecked())
+      //  on_btnLoadAccounts_clicked();
+
+
 }
 
 void LoginForm::languageChanged(QString lang)
@@ -110,11 +128,17 @@ void LoginForm::changeLanguage()
 void LoginForm::socketError(QString error)
 {
     m_overlay.message(tr("Error"), error, ":/img/warning.png");
-    disconnect();
+    //disconnect();
 }
 
 void LoginForm::requestCompleted(Request::Request request)
 {
+    QString password = m_ui->txtPassword->text();
+    QString username =
+            request.getModel<Model::AccountModel>().username();
+    QString salt = request.getModel<Model::AccountModel>().salt();
+
+
     switch(request.type()) {
         case Request::Request::getRequestType("LoginRequest"):
         if(!request.success())
@@ -124,13 +148,22 @@ void LoginForm::requestCompleted(Request::Request request)
             m_overlay.hide();
         break;
 
-    case Request::Request::getRequestType("AccountsRequest"):
-    if(!request.success())
-        m_overlay.message(tr("Accounts error"),
-                          request.lastError(), ":/img/warning.png");
-    else
-        m_overlay.hide();
-    break;
+        case Request::Request::getRequestType("AccountsRequest"):
+            if(!request.success())
+                m_overlay.message(tr("Accounts error"),
+                                  request.lastError(), ":/img/warning.png");
+            else {
+                QList<Model::AccountModel> accounts =
+                        request.getModels<Model::AccountModel>();
+                foreach(auto account, accounts) {
+                    QVariant data;
+                    data.setValue(account);
+                    m_ui->lstAccounts->addItem(account.username(), data);
+                }
+
+                m_overlay.hide();
+            }
+        break;
     }
 }
 
@@ -142,6 +175,7 @@ void LoginForm::resizeEvent(QResizeEvent *event)
 
 LoginForm::~LoginForm()
 {
+    disconnect();
     QSettings settings;
     settings.setValue("connection/auto", m_ui->chkAutoLoad->isChecked());
     settings.setValue("connection/last", m_ui->lstHosts->currentText());
@@ -172,12 +206,16 @@ void LoginForm::on_btnSave_clicked()
 
 void LoginForm::loadHosts()
 {
+    m_init = true;
     m_ui->lstHosts->clear();
     foreach(Model::HostModel model, CORE->getHosts()) {
         QVariant data;
         data.setValue(model);
         m_ui->lstHosts->addItem(model.name(), data);
     }
+    m_init = false;
+
+    //on_lstHosts_currentTextChanged(m_ui->lstHosts->currentText());
 }
 
 void LoginForm::saveHosts()
@@ -255,7 +293,11 @@ void LoginForm::on_btnRemoveHost_clicked()
 
 void LoginForm::on_lstHosts_currentTextChanged(const QString &arg1)
 {
-    CORE->backend()->disconnect();
+    if(m_init) {
+        return;
+    }
+
+    disconnect();
     if(arg1.length()) {
         Model::HostModel host =
                 m_ui->lstHosts->currentData().value<Model::HostModel>();
@@ -266,6 +308,9 @@ void LoginForm::on_lstHosts_currentTextChanged(const QString &arg1)
         m_ui->btnRemoveHost->setEnabled(true);
         m_ui->tabLogin->setEnabled(true);
         CORE->backend()->setCurrentHost(host);
+        if(m_ui->chkAutoLoad->isChecked()) {
+            on_btnLoadAccounts_clicked();
+        }
     } else {
         m_ui->btnRemoveHost->setEnabled(false);
         m_ui->txtConnectionName->clear();
@@ -316,13 +361,10 @@ void LoginForm::on_btnLogin_clicked()
 {
     m_overlay.show("Login please wait", "Sending request");
 
-    QString password = m_ui->txtPassword->text();
     QString username = m_ui->lstAccounts->currentText();
+    QString password = m_ui->txtPassword->text();
 
-    if(!CORE->backend()->state()->configuration().contains(
-                CORE->backend()->stateOnline())) {
-        QMetaObject::invokeMethod(CORE->backend(), "connect");
-    }
+    connect();
 
     CORE->backend()->request(new Request::LoginRequest(username, password));
 
@@ -332,14 +374,11 @@ void LoginForm::on_btnLogin_clicked()
 
 void LoginForm::on_btnLoadAccounts_clicked()
 {
-    m_overlay.show(tr("Loading accounts"), "...");
+    m_overlay.show(tr("Loading accounts"), "Please wait");
     m_ui->txtPassword->clear();
     m_ui->lstAccounts->clear();
 
-    if(!CORE->backend()->state()->configuration().contains(
-                CORE->backend()->stateOnline())) {
-        QMetaObject::invokeMethod(CORE->backend(), "connect");
-    }
+    connect();
 
     CORE->backend()->request(new Request::AccountsRequest);
 }
@@ -367,7 +406,29 @@ void LoginForm::disconnected()
                 QPixmap::fromImage(QImage(":/img/offline_16x16.png")));
 }
 
+void LoginForm::disconnect()
+{
+    QObject::disconnect(CORE->backend(), &Backend::socketError,
+            this, &LoginForm::socketError);
+
+    CORE->backend()->socket()->close();
+}
+
+void LoginForm::connect()
+{
+    if(!CORE->backend()->state()->configuration().contains(
+                CORE->backend()->stateOnline())) {
+        QObject::connect(CORE->backend(), &Backend::socketError,
+                this, &LoginForm::socketError);
+        QMetaObject::invokeMethod(CORE->backend(), "connect");
+    }
+}
+
+void LoginForm::on_frmLogin_finished(int result)
+{
+    Q_UNUSED(result);
+    m_mainForm.close();
+}
+
 } // namespace Form
 } // namespace DTF
-
-

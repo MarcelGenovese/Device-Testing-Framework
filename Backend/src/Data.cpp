@@ -73,9 +73,19 @@ void Data::registerDriver(QString type,
 {
     m_driverCreateFunctions[type] = pCreate;
 }
-QString Data::lastError() const
+
+
+
+
+QString Data::lastError()
 {
-  return m_lastError;
+  QString error = m_lastError;
+  m_lastError = "";
+
+  if(error.isEmpty())
+      error = db().lastError();
+
+  return error;
 }
 
 
@@ -93,7 +103,7 @@ void Data::gc()
 #endif
     db().getConnection(); // "touch" MySQL Database connection to reconnect
                           // if an error occurred.
-    //db()->deleteExpiredSessions();
+    db().deleteExpiredSessions();
 }
 
 

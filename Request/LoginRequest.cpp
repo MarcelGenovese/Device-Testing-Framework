@@ -10,7 +10,8 @@ LoginRequest::LoginRequest(QString username, QString password)
 {
     Model::AccountModel account;
     account.setUsername(username);
-    account.setPassword(password);
+    account.setPasswordByCleartext(password);
+    setModel(account);
 }
 
 } // namespace Request

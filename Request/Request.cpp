@@ -10,7 +10,9 @@ QMap<quint32, bool> Request::m_blockedIds;
 
 Request::Request(quint32 requestType)
     : m_type(requestType),
+      #ifdef FRONTEND
       m_id(getFreeId()),
+      #endif
       m_model(""),
       m_created(m_dateTime.currentDateTime().toTime_t())
 {
@@ -197,15 +199,6 @@ QByteArray Request::data()
     return data;
 }
 
-
-
-void Request::setModels(QList<Model::Model> &models)
-{
-    Model::Model model;
-    foreach(model, models) {
-        m_models << model;
-    }
-}
 
 quint32 Request::id() const
 {

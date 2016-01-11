@@ -52,7 +52,7 @@ public:
                     value : getRequestType((request + 1), (*request + value));
     }
 
-    Model::Model getModel() const;
+    Model ::Model getModel() const;
 
     template<typename T>
     T getModel() const
@@ -82,7 +82,13 @@ public:
         return models;
     }
 
-    void setModels(QList<Model::Model> &models);
+    template<typename T>
+    void setModels(QList<T> models)
+    {
+        foreach(T model, models) {
+            m_models << model;
+        }
+    }
 
     quint32 id() const;
     void setId(const quint32 &id);

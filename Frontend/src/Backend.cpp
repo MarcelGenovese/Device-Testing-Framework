@@ -1,5 +1,6 @@
 #include "Backend.hpp"
 
+
 namespace DTF {
 
 Backend::Backend(QObject *parent)
@@ -15,7 +16,7 @@ Backend::Backend(QObject *parent)
     state()->addState(stateOffline());
     state()->addState(stateOnline());
 
-    stateSessionValid()->setInitialState(stateQueue());
+    stateSessionValid()->setInitialState(stateIdle());
     stateOnline()->setInitialState(stateSessionInvalid());
     stateOffline()->setInitialState(stateDisconnected());
     state()->setInitialState(stateOffline());
@@ -45,10 +46,10 @@ Backend::Backend(QObject *parent)
     stateIdle()->addTransition(this, &Backend::requestProcess,
                                stateRequest());
 
-    stateRequest()->addTransition(stateRequest(), &QState::exited,
+    stateRequest()->addTransition(this, &Backend::requestFinish,
                                   stateIdle());
 
-    stateQueue()->addTransition(stateQueue(), &QState::exited,
+    stateQueue()->addTransition(this, &Backend::queueFinish,
                                 stateIdle());
 
     stateSessionValid()->addTransition(this, &Backend::sessionInvalid,
@@ -86,6 +87,8 @@ Backend::Backend(QObject *parent)
     QObject::connect(stateDisconnected(), &QState::entered,
                      this, &Backend::disconnect);
 
+    QObject::connect(stateOnline(), &QState::exited,
+                     this, &Backend::setSessionInvalid);
 
 #ifdef QT_DEBUG
     QTimer *timer = new QTimer(this);
@@ -135,6 +138,7 @@ void Backend::requestWatchdog()
 
 void Backend::request(Request::Request *req)
 {
+
     m_queue_idle << req;
     emit queueNotEmpty();
 }
@@ -150,7 +154,6 @@ void Backend::processQueue()
         return;
 
     emit queueProcess();
-
 
     Request::Request *request = m_queue_idle.first();
 
@@ -252,11 +255,29 @@ void Backend::onBinaryMessageReceived(QByteArray message)
     emit requestProcess();
     Request::Request request(message);
 
+    // THIS IS A REQUEST FROM SERVER TO CLIENTS
     if(request.id() == 0) {
-        // THIS IS A REQUEST FROM SERVER TO CLIENTS
+        switch(request.type()) {
+            case Request::Request::getRequestType("SessionCreatedRequest"):
+                m_session = request.getModel<Model::SessionModel>();
+                #ifdef QT_DEBUG
+                qDebug() << "Session stored with token " +
+                            m_session.token() + " and account " +
+                            m_session.account().username() + " is master: " +
+                            m_session.isMaster();
+                #endif
+                emit sessionValid();
+            break;
+
+        case Request::Request::getRequestType("SessionDestroyedRequest"):
+            setSessionInvalid();
+        break;
+        }
+
         return;
     }
 
+    // THIS IS A RESPONSE FROM BACKEND TO AN EXISTING REQUEST
     if(m_queue_wait.find(request.id()) != m_queue_wait.end()) {
         delete m_queue_wait[request.id()];
         m_queue_wait.remove(request.id());
@@ -276,6 +297,17 @@ void Backend::socketTimeout()
 {
     disconnect();
     emit socketError(tr("Socket timeout"));
+}
+
+void Backend::setSessionInvalid()
+{
+    m_session = Model::SessionModel();
+    emit sessionInvalid();
+}
+
+Model::SessionModel &Backend::session()
+{
+    return m_session;
 }
 
 Model::HostModel *Backend::currentHost()

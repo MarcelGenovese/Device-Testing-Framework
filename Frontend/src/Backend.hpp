@@ -7,6 +7,8 @@
 #include <QWebSocket>
 #include "Request/Request.hpp"
 #include "Model/HostModel.hpp"
+#include "Model/SessionModel.hpp"
+#include "Model/AccountModel.hpp"
 
 #define REQUEST_WATCHDOG     1
 #define CONNECTION_TIMEOUT   5
@@ -38,6 +40,8 @@ public:
     Model::HostModel *currentHost();
     void setCurrentHost(const Model::HostModel &currentHost);
 
+    Model::SessionModel &session();
+
 signals:
     void sessionValid();
     void sessionInvalid();
@@ -61,6 +65,7 @@ private slots:
     void            processQueue();
     void            onBinaryMessageReceived(QByteArray message);
     void socketTimeout();
+    void setSessionInvalid();
 
 private:
     QStateMachine m_state;
@@ -86,6 +91,7 @@ private:
     QMap<quint32, Request::Request*> m_queue_wait;
 
     Model::HostModel m_currentHost;
+    Model::SessionModel m_session;
 
 #ifdef QT_DEBUG
     void showState() {

@@ -3,25 +3,16 @@
 namespace DTF {
 namespace Model {
 
+const quint8 Model::m_className = 255;
+const quint8 Model::m_valid = 254;
+const quint8 Model::m_empty = 253;
+const quint8 Model::m_lastError = 252;
 
 Model::Model(QString className)
 {
     m_data[m_className] = className;
     m_data[m_empty] = true;
     setInvalid();
-}
-
-
-
-/**
- * @brief Add a value to the data field with the given ID.
- * @param id
- * @param data
- */
-void Model::setValue(quint8 id, const QVariant data)
-{
-    m_data[m_empty] = false;
-    m_data[id] = data;
 }
 
 
@@ -108,6 +99,16 @@ QMap<quint8, QVariant> Model::data() const
 void Model::setData(const QMap<quint8, QVariant> &data)
 {
     m_data = data;
+}
+
+void Model::setLastError(QString lastError)
+{
+    setValue(m_lastError, lastError);
+}
+
+QString Model::lastError()
+{
+    return value(m_lastError).toString();
 }
 
 QDataStream &operator<<(QDataStream &out, const Model &model)
