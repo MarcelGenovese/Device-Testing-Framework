@@ -28,6 +28,7 @@ bool Core::bootstrap()
     case Console::ERROR:
     case Console::PARAM_MISSING:
         log().fatal("[Console] " + m_console.lastError());
+        return EXIT_FAILURE;
         break;
 
     case Console::HELP_REQUESTED:

@@ -105,8 +105,14 @@ void Frontend::response(Request::Request &request, QWebSocket *client)
 
 void Frontend::requestAccounts(Request::Request &request)
 {
-    request.setModels(CORE->data().findAllAccounts());
-    request.setSuccess();
+    auto accounts = CORE->data().findAllAccounts();
+
+    if(!accounts.isEmpty()) {
+        request.setModels(accounts);
+        request.setSuccess();
+    } else {
+        request.setLastError(tr("Empty resultset"));
+    }
 }
 
 void Frontend::requestLogin(Request::Request &request, QWebSocket *client)

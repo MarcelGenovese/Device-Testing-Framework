@@ -216,7 +216,8 @@ void LoginForm::loadHosts()
     }
     m_init = false;
 
-    //on_lstHosts_currentTextChanged(m_ui->lstHosts->currentText());
+    if(m_ui->lstHosts->count() <= 1)
+        on_lstHosts_currentTextChanged(m_ui->lstHosts->currentText());
 }
 
 void LoginForm::saveHosts()

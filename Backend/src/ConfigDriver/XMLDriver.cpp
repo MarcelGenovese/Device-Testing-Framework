@@ -28,7 +28,14 @@ void XMLDriver::destroy()
 bool XMLDriver::load()
 {
     QString path = CORE->console().configFileName();
+
+    if(path.isEmpty()) {
+        m_lastError = "No configiration file specified";
+        return false;
+    }
+
     QFile file(path);
+
 
     if(!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
         m_lastError = "Could not open file [" + path + "]";

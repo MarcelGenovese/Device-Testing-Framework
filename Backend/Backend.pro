@@ -64,3 +64,13 @@ include(../Model/Model.pri)
 include(../Request/Request.pri)
 
 INCLUDEPATH += ../
+
+win32: LIBS += -LC:/libssh/lib/ -llibssh
+
+INCLUDEPATH += C:/libssh/include
+DEPENDPATH += C:/libssh/include
+
+win32: LIBS += -LC:/libmodbus/lib/ -llibmodbus
+
+INCLUDEPATH += C:/libmodbus/include
+DEPENDPATH += C:/libmodbus/include
