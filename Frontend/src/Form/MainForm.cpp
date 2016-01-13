@@ -16,8 +16,8 @@ MainForm::MainForm(QWidget *parent) :
     connect(CORE->backend()->stateSessionValid(), &QState::entered,
             this, &MainForm::sessionValid);
 
-    connect(CORE->backend()->stateSessionValid(), &QState::exited,
-            this, &MainForm::sessionInvalid);
+    connect(CORE->backend(), &Backend::requestCompleted,
+            this, &MainForm::requestCompleted);
 
     QWidget* spSession = new QWidget(this);
     spSession->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
@@ -42,6 +42,9 @@ void MainForm::sessionInvalid()
 
 void MainForm::sessionValid()
 {
+    connect(CORE->backend()->stateSessionValid(), &QState::exited,
+            this, &MainForm::sessionInvalid);
+
     m_overlay.hide();
 }
 
@@ -49,6 +52,25 @@ void MainForm::resizeEvent(QResizeEvent *event)
 {
     QMainWindow::resizeEvent(event);
     m_overlay.resizeEvent(event);
+}
+
+void MainForm::requestCompleted(Request::Request request)
+{
+    switch(request.type()) {
+        case Request::Request::getRequestType("LogoutRequest"):
+            requestLogout(request);
+        break;
+    }
+}
+
+void MainForm::requestLogout(Request::Request request)
+{
+    if(request.success()) {
+        disconnect(CORE->backend()->stateSessionValid(), &QState::exited,
+                this, &MainForm::sessionInvalid);
+        close();
+    } else
+        on_actionDisconnect_triggered(); // Anything went wrong so disconnect
 }
 
 } // namespace Form
@@ -61,11 +83,14 @@ void DTF::Form::MainForm::on_actionExit_triggered()
 
 void DTF::Form::MainForm::on_actionDisconnect_triggered()
 {
+    disconnect(CORE->backend()->stateSessionValid(), &QState::exited,
+            this, &MainForm::sessionInvalid);
+
     CORE->frmLogin()->disconnect();
     close();
 }
 
 void DTF::Form::MainForm::on_actionLogout_triggered()
 {
-    // Send session destroy to backend here.
+    CORE->backend()->sessionLogout();
 }

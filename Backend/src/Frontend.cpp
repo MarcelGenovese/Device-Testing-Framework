@@ -156,6 +156,19 @@ void Frontend::requestLogin(Request::Request &request, QWebSocket *client)
     request.setSuccess();
 }
 
+void Frontend::requestLogout(Request::Request &request, QWebSocket *client)
+{
+    Model::SessionModel session =
+            client->property("session").value<Model::SessionModel>();
+
+    QVariant sessionObj;
+    client->setProperty("session", sessionObj);
+
+    if(CORE->data().deleteSessionByToken(session.token())) {
+        request.setSuccess();
+    }
+}
+
 
 
 void Frontend::processBinaryMessage(QByteArray message)
@@ -173,6 +186,9 @@ void Frontend::processBinaryMessage(QByteArray message)
 
         case Request::Request::getRequestType("LoginRequest"):
             requestLogin(request, client); break;
+
+    case Request::Request::getRequestType("LogoutRequest"):
+        requestLogout(request, client); break;
 
         default:
             CORE->log().debug("Invalid request received with type: " +

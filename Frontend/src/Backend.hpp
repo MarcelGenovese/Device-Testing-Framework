@@ -6,6 +6,7 @@
 #include <QTimer>
 #include <QWebSocket>
 #include "Request/Request.hpp"
+#include "Request/LogoutRequest.hpp"
 #include "Model/HostModel.hpp"
 #include "Model/SessionModel.hpp"
 #include "Model/AccountModel.hpp"
@@ -56,9 +57,12 @@ signals:
     void requestSend(Request::Request* request);
     void socketError(QString error);
 
+    void requestLogout(Request::LogoutRequest request);
+
 public slots:
     void            disconnect();
     void setSessionInvalid();
+    void sessionLogout();
 
 private slots:
     void            connect();

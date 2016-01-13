@@ -92,8 +92,7 @@ LoginForm::LoginForm(QWidget *parent) :
 
     //if(m_ui->chkAutoLoad->isChecked())
       //  on_btnLoadAccounts_clicked();
-
-
+    on_lstHosts_currentTextChanged(m_ui->lstHosts->currentText());
 }
 
 void LoginForm::languageChanged(QString lang)
@@ -141,6 +140,7 @@ void LoginForm::requestCompleted(Request::Request request)
 
     switch(request.type()) {
         case Request::Request::getRequestType("LoginRequest"):
+        qDebug("LoginRequest");
         if(!request.success())
             m_overlay.message(tr("Login error"),
                               request.lastError(), ":/img/warning.png");
@@ -149,6 +149,7 @@ void LoginForm::requestCompleted(Request::Request request)
         break;
 
         case Request::Request::getRequestType("AccountsRequest"):
+        qDebug("AccountsRequest");
             if(!request.success())
                 m_overlay.message(tr("Accounts error"),
                                   request.lastError(), ":/img/warning.png");
@@ -215,9 +216,6 @@ void LoginForm::loadHosts()
         m_ui->lstHosts->addItem(model.name(), data);
     }
     m_init = false;
-
-    if(m_ui->lstHosts->count() <= 1)
-        on_lstHosts_currentTextChanged(m_ui->lstHosts->currentText());
 }
 
 void LoginForm::saveHosts()

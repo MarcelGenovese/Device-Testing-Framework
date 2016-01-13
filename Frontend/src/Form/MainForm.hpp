@@ -3,6 +3,7 @@
 
 #include <QMainWindow>
 #include "MG/Qt/Overlay.hpp"
+#include "Request/Request.hpp"
 
 namespace DTF {
 namespace Form {
@@ -21,6 +22,8 @@ public:
 
 public slots:
     void resizeEvent(QResizeEvent *event);
+    void requestCompleted(Request::Request request);
+    void requestLogout(Request::Request request);
 
 private slots:
     void sessionInvalid();

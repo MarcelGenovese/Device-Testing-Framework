@@ -268,11 +268,9 @@ void Backend::onBinaryMessageReceived(QByteArray message)
                 #endif
                 emit sessionValid();
             break;
-
-        case Request::Request::getRequestType("SessionDestroyedRequest"):
-            setSessionInvalid();
-        break;
         }
+
+        emit requestCompleted(request);
 
         return;
     }
@@ -283,6 +281,12 @@ void Backend::onBinaryMessageReceived(QByteArray message)
         m_queue_wait.remove(request.id());
         emit requestCompleted(request);
         emit requestFinish();
+
+        switch(request.type()) {
+            case Request::Request::getRequestType("LogoutRequest"):
+            setSessionInvalid();
+            break;
+        }
 
         return;
     }
@@ -303,6 +307,12 @@ void Backend::setSessionInvalid()
 {
     m_session = Model::SessionModel();
     emit sessionInvalid();
+}
+
+void Backend::sessionLogout()
+{
+    Request::LogoutRequest *request = new Request::LogoutRequest();
+    this->request(request);
 }
 
 Model::SessionModel &Backend::session()
