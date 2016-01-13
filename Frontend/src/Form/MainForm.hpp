@@ -35,6 +35,10 @@ private slots:
 
     void on_actionLogout_triggered();
 
+    void on_actionAccounts_triggered();
+
+    void showContent();
+
 private:
     Ui::MainForm *m_ui;
     MG::Qt::Overlay m_overlay;

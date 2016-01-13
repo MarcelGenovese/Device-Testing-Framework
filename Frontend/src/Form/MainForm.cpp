@@ -2,6 +2,7 @@
 #include "ui_MainForm.h"
 #include "../Core.hpp"
 #include <QDesktopWidget>
+#include "AccountControlForm.hpp"
 
 namespace DTF {
 namespace Form {
@@ -93,4 +94,31 @@ void DTF::Form::MainForm::on_actionDisconnect_triggered()
 void DTF::Form::MainForm::on_actionLogout_triggered()
 {
     CORE->backend()->sessionLogout();
+}
+
+void DTF::Form::MainForm::on_actionAccounts_triggered()
+{
+
+    for(int i = 0; i < m_ui->layoutContent->count(); i++) {
+        if(m_ui->layoutContent->itemAt(i)->widget()->metaObject()->className()
+                != QString("AccountControlForm")) {
+            m_ui->layoutContent->itemAt(i)->widget()->close();
+            m_ui->layoutContent->itemAt(i)->widget()->deleteLater();
+        }
+    }
+
+    if(!m_ui->layoutContent->count()) {
+        AccountControlForm *form = new AccountControlForm();
+
+        m_ui->layoutContent->addWidget(form);
+        m_ui->pages->setCurrentIndex(1);
+
+        connect(form, &AccountControlForm::destroyed,
+                this, &MainForm::showContent);
+    }
+}
+
+void DTF::Form::MainForm::showContent()
+{
+    m_ui->pages->setCurrentIndex(0);
 }

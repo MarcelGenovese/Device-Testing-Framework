@@ -40,7 +40,7 @@ void Core::bootstrap()
     QCoreApplication::setApplicationVersion("1.0");
     QCoreApplication::setApplicationName("Device Testing Framework");
 
-    setStyleDark();
+    setStyleLight();
 
     // I18N
     QSettings settings;
