@@ -20,6 +20,8 @@ public:
     ~Core();
 
     Form::LoginForm *frmLogin();
+    Form::MainForm *frmMain();
+    void setFrmMain(Form::MainForm *form);
 
     Backend *backend();
 
@@ -38,6 +40,7 @@ public slots:
 
 private:
   Form::LoginForm *m_frmLogin;
+  Form::MainForm *m_frmMain;
   void setStyleDark();
   void setStyleLight();
   Form::SplashForm *m_frmSplash;

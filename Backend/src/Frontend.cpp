@@ -169,7 +169,20 @@ void Frontend::requestLogout(Request::Request &request, QWebSocket *client)
     }
 }
 
+void Frontend::requestAccountSave(Request::Request &request, QWebSocket *client)
+{
+    request.setLastError("Not implemented in backend");
+}
 
+void Frontend::requestAccountAdd(Request::Request &request, QWebSocket *client)
+{
+    request.setLastError("Not implemented in backend");
+}
+
+void Frontend::requestAccountDelete(Request::Request &request, QWebSocket *client)
+{
+    request.setLastError("Not implemented in backend");
+}
 
 void Frontend::processBinaryMessage(QByteArray message)
 {
@@ -187,12 +200,22 @@ void Frontend::processBinaryMessage(QByteArray message)
         case Request::Request::getRequestType("LoginRequest"):
             requestLogin(request, client); break;
 
-    case Request::Request::getRequestType("LogoutRequest"):
-        requestLogout(request, client); break;
+        case Request::Request::getRequestType("LogoutRequest"):
+            requestLogout(request, client); break;
+
+        case Request::Request::getRequestType("AccountDeleteRequest"):
+            requestAccountDelete(request, client); break;
+
+        case Request::Request::getRequestType("AccountAddRequest"):
+            requestAccountAdd(request, client); break;
+
+        case Request::Request::getRequestType("AccountSaveRequest"):
+            requestAccountSave(request, client); break;
 
         default:
             CORE->log().debug("Invalid request received with type: " +
                               QString::number(request.type()));
+            request.setLastError("Invalid request");
     }
 
     response(request, client);

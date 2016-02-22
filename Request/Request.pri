@@ -3,11 +3,17 @@ HEADERS += \
     $$PWD/LoginRequest.hpp \
     $$PWD/AccountsRequest.hpp \
     $$PWD/SessionCreatedRequest.hpp \
-    $$PWD/LogoutRequest.hpp
+    $$PWD/LogoutRequest.hpp \
+    $$PWD/AccountSaveRequest.hpp \
+    $$PWD/AccountDeleteRequest.hpp \
+    $$PWD/AccountAddRequest.hpp
 
 SOURCES += \
     $$PWD/Request.cpp \
     $$PWD/LoginRequest.cpp \
     $$PWD/AccountsRequest.cpp \
     $$PWD/SessionCreatedRequest.cpp \
-    $$PWD/LogoutRequest.cpp
+    $$PWD/LogoutRequest.cpp \
+    $$PWD/AccountSaveRequest.cpp \
+    $$PWD/AccountDeleteRequest.cpp \
+    $$PWD/AccountAddRequest.cpp

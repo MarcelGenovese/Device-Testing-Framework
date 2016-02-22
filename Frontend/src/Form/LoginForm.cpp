@@ -26,6 +26,7 @@ LoginForm::LoginForm(QWidget *parent) :
 {
     QSettings settings;
     m_ui->setupUi(this);
+    CORE->setFrmMain(&m_mainForm);
 
     // Init status bar
     m_bar = new QStatusBar(this);

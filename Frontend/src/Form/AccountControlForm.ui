@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ui version="4.0">
- <class>AccountControlForm</class>
- <widget class="QWidget" name="AccountControlForm">
+ <class>DTF::Form::AccountControlForm</class>
+ <widget class="QWidget" name="DTF::Form::AccountControlForm">
   <property name="geometry">
    <rect>
     <x>0</x>
@@ -60,7 +60,7 @@
       <number>20</number>
      </property>
      <item>
-      <widget class="QListWidget" name="listWidget">
+      <widget class="QListWidget" name="lstAccounts">
        <property name="minimumSize">
         <size>
          <width>200</width>
@@ -130,7 +130,7 @@
         </widget>
        </item>
        <item row="0" column="1">
-        <widget class="QLineEdit" name="lineEdit">
+        <widget class="QLineEdit" name="txtUsername">
          <property name="minimumSize">
           <size>
            <width>0</width>
@@ -149,16 +149,16 @@
         </widget>
        </item>
        <item row="1" column="1">
-        <widget class="QLineEdit" name="lineEdit_2"/>
+        <widget class="QLineEdit" name="txtFirstName"/>
        </item>
        <item row="2" column="1">
-        <widget class="QLineEdit" name="lineEdit_3"/>
+        <widget class="QLineEdit" name="txtLastName"/>
        </item>
        <item row="3" column="1">
-        <widget class="QLineEdit" name="lineEdit_4"/>
+        <widget class="QLineEdit" name="txtInitials"/>
        </item>
        <item row="4" column="1">
-        <widget class="QLineEdit" name="lineEdit_5">
+        <widget class="QLineEdit" name="txtPassword">
          <property name="frame">
           <bool>true</bool>
          </property>
@@ -168,14 +168,14 @@
         </widget>
        </item>
        <item row="5" column="1">
-        <widget class="QLineEdit" name="lineEdit_6">
+        <widget class="QLineEdit" name="txtCreated">
          <property name="readOnly">
           <bool>true</bool>
          </property>
         </widget>
        </item>
        <item row="6" column="1">
-        <widget class="QLineEdit" name="lineEdit_7">
+        <widget class="QLineEdit" name="txtLastLogin">
          <property name="readOnly">
           <bool>true</bool>
          </property>
@@ -189,7 +189,7 @@
         </widget>
        </item>
        <item row="7" column="1">
-        <widget class="QComboBox" name="comboBox"/>
+        <widget class="QComboBox" name="lstGroup"/>
        </item>
       </layout>
      </item>
@@ -205,9 +205,16 @@
    <item>
     <layout class="QGridLayout" name="gridLayout">
      <item row="0" column="0">
-      <widget class="QToolButton" name="toolButton">
+      <widget class="QToolButton" name="btnRemove">
+       <property name="enabled">
+        <bool>false</bool>
+       </property>
        <property name="text">
         <string>Remove</string>
+       </property>
+       <property name="icon">
+        <iconset resource="../../img.qrc">
+         <normaloff>:/img/remove_16x16.png</normaloff>:/img/remove_16x16.png</iconset>
        </property>
       </widget>
      </item>
@@ -225,9 +232,16 @@
       </spacer>
      </item>
      <item row="0" column="4">
-      <widget class="QPushButton" name="pushButton">
+      <widget class="QPushButton" name="btnSave">
+       <property name="enabled">
+        <bool>false</bool>
+       </property>
        <property name="text">
         <string>Save</string>
+       </property>
+       <property name="icon">
+        <iconset resource="../../img.qrc">
+         <normaloff>:/img/save_16x16.png</normaloff>:/img/save_16x16.png</iconset>
        </property>
       </widget>
      </item>
@@ -236,10 +250,14 @@
        <property name="text">
         <string>Add</string>
        </property>
+       <property name="icon">
+        <iconset resource="../../img.qrc">
+         <normaloff>:/img/add_16x16.png</normaloff>:/img/add_16x16.png</iconset>
+       </property>
       </widget>
      </item>
      <item row="0" column="3">
-      <widget class="QPushButton" name="pushButton_2">
+      <widget class="QPushButton" name="btnCancel">
        <property name="text">
         <string>Cancel</string>
        </property>
@@ -249,6 +267,8 @@
    </item>
   </layout>
  </widget>
- <resources/>
+ <resources>
+  <include location="../../img.qrc"/>
+ </resources>
  <connections/>
 </ui>

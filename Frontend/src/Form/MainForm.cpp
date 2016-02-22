@@ -32,11 +32,23 @@ MainForm::MainForm(QWidget *parent) :
 
 MainForm::~MainForm()
 {
+    for(int i = 0; i < m_ui->layoutContent->count(); i++) {
+        disconnect(m_ui->layoutContent->itemAt(i)->widget(),
+                   &AccountControlForm::destroyed,
+                    this, &MainForm::showContent);
+    }
+
     delete m_ui;
+}
+
+MG::Qt::Overlay *MainForm::overlay()
+{
+    return &m_overlay;
 }
 
 void MainForm::sessionInvalid()
 {
+    clearLayoutContent();
     m_overlay.message(tr("Connection error"), tr("Session invalid"),
                       ":/img/warning.png", true);
 }
@@ -84,6 +96,7 @@ void DTF::Form::MainForm::on_actionExit_triggered()
 
 void DTF::Form::MainForm::on_actionDisconnect_triggered()
 {
+    clearLayoutContent();
     disconnect(CORE->backend()->stateSessionValid(), &QState::exited,
             this, &MainForm::sessionInvalid);
 
@@ -93,20 +106,13 @@ void DTF::Form::MainForm::on_actionDisconnect_triggered()
 
 void DTF::Form::MainForm::on_actionLogout_triggered()
 {
+    clearLayoutContent();
     CORE->backend()->sessionLogout();
 }
 
 void DTF::Form::MainForm::on_actionAccounts_triggered()
 {
-
-    for(int i = 0; i < m_ui->layoutContent->count(); i++) {
-        if(m_ui->layoutContent->itemAt(i)->widget()->metaObject()->className()
-                != QString("AccountControlForm")) {
-            m_ui->layoutContent->itemAt(i)->widget()->close();
-            m_ui->layoutContent->itemAt(i)->widget()->deleteLater();
-        }
-    }
-
+    clearLayoutContent();
     if(!m_ui->layoutContent->count()) {
         AccountControlForm *form = new AccountControlForm();
 
@@ -121,4 +127,12 @@ void DTF::Form::MainForm::on_actionAccounts_triggered()
 void DTF::Form::MainForm::showContent()
 {
     m_ui->pages->setCurrentIndex(0);
+}
+
+void DTF::Form::MainForm::clearLayoutContent()
+{
+    for(int i = 0; i < m_ui->layoutContent->count(); i++) {
+        m_ui->layoutContent->itemAt(i)->widget()->close();
+        m_ui->layoutContent->itemAt(i)->widget()->deleteLater();
+    }
 }

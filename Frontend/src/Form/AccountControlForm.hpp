@@ -2,6 +2,12 @@
 #define ACCOUNTCONTROLFORM_HPP
 
 #include <QWidget>
+#include "../Request/Request.hpp"
+#include "MG/Qt/Overlay.hpp"
+
+
+namespace DTF {
+namespace Form {
 
 namespace Ui {
 class AccountControlForm;
@@ -15,11 +21,39 @@ public:
     explicit AccountControlForm(QWidget *parent = 0);
     ~AccountControlForm();
 
+public slots:
+    void onRequestFinished(Request::Request request);
+
 private slots:
-    void on_pushButton_2_clicked();
+    void on_lstAccounts_itemSelectionChanged();
+
+    void on_btnCancel_clicked();
+
+    void on_btnRemove_clicked();
+
+    void on_btnSave_clicked();
+
+    void on_toolButton_2_clicked();
+
+    void on_txtUsername_textChanged(const QString &arg1);
 
 private:
-    Ui::AccountControlForm *ui;
+    Ui::AccountControlForm *m_ui;
+
+    void processAccountsRequest(Request::Request &request);
+    void sendAccountsRequest();
+
+    bool m_lockEdit = false;
+    bool m_firstLoad = true;
+
+    MG::Qt::Overlay m_overlay;
+
+    void sendAccountSaveRequest();
+    void sendAccountDeleteRequest();
+    void sendAccountAddRequest();
 };
+
+} // namespace Form
+} // namespace DTF
 
 #endif // ACCOUNTCONTROLFORM_HPP

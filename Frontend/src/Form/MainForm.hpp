@@ -19,6 +19,7 @@ class MainForm : public QMainWindow
 public:
     explicit MainForm(QWidget *parent = 0);
     ~MainForm();
+    MG::Qt::Overlay *overlay();
 
 public slots:
     void resizeEvent(QResizeEvent *event);
@@ -42,6 +43,7 @@ private slots:
 private:
     Ui::MainForm *m_ui;
     MG::Qt::Overlay m_overlay;
+    void clearLayoutContent();
 };
 
 

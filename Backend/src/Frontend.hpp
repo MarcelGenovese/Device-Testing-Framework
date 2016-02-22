@@ -43,6 +43,9 @@ private:
     void requestAccounts(Request::Request &request);
     void requestLogin(Request::Request &request, QWebSocket *client);
     void requestLogout(Request::Request &request, QWebSocket *client);
+    void requestAccountSave(Request::Request &request, QWebSocket *client);
+    void requestAccountAdd(Request::Request &request, QWebSocket *client);
+    void requestAccountDelete(Request::Request &request, QWebSocket *client);
     void requestSalt(Request::Request &request);
 
 private slots:

@@ -40,7 +40,7 @@ void Core::bootstrap()
     QCoreApplication::setApplicationVersion("1.0");
     QCoreApplication::setApplicationName("Device Testing Framework");
 
-    setStyleLight();
+    setStyleDark();
 
     // I18N
     QSettings settings;
@@ -66,6 +66,16 @@ void Core::bootstrap()
 Form::LoginForm *Core::frmLogin()
 {
     return m_frmLogin;
+}
+
+Form::MainForm *Core::frmMain()
+{
+    return m_frmMain;
+}
+
+void Core::setFrmMain(Form::MainForm *form)
+{
+    m_frmMain = form;
 }
 
 void Core::setStyleDark()
