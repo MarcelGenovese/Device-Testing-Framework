@@ -3,6 +3,7 @@
 #include "../Core.hpp"
 
 #include "Request/AccountsRequest.hpp"
+#include "Request/RolesRequest.hpp"
 #include "Request/AccountAddRequest.hpp"
 #include "Request/AccountDeleteRequest.hpp"
 #include "Request/AccountSaveRequest.hpp"
@@ -23,7 +24,7 @@ AccountControlForm::AccountControlForm(QWidget *parent) :
     connect(CORE->backend(), &Backend::requestCompleted,
             this, &AccountControlForm::onRequestFinished);
 
-    QTimer::singleShot(0, this, &AccountControlForm::sendAccountsRequest);
+    QTimer::singleShot(0, this, &AccountControlForm::sendRolesRequest);
 }
 
 AccountControlForm::~AccountControlForm()
@@ -35,6 +36,10 @@ void AccountControlForm::onRequestFinished(Request::Request request)
 {
     if(request.type() == Request::Request::getRequestType("AccountsRequest")) {
         processAccountsRequest(request);
+    }
+
+    if(request.type() == Request::Request::getRequestType("RolesRequest")) {
+        processRolesRequest(request);
     }
 
     if(request.type() == Request::Request::getRequestType("AccountAddRequest")) {
@@ -121,12 +126,40 @@ void AccountControlForm::processAccountsRequest(
 
 }
 
+void AccountControlForm::processRolesRequest(Request::Request &request)
+{
+    if(!request.success()) {
+        CORE->frmMain()->overlay()->message("Error loading roles", request.lastError(), ":/img/warning.png");
+        return;
+    }
+
+    // Add roles into dropdown
+    m_ui->lstGroup->clear();
+    QList<Model::RoleModel> roles =  request.getModels<Model::RoleModel>();
+    Model::RoleModel role;
+    foreach(role, roles) {
+        QVariant roleData;
+        roleData.setValue(role);
+        m_ui->lstGroup->addItem(role.name(), roleData);
+    }
+
+    QTimer::singleShot(0, this, &AccountControlForm::sendAccountsRequest);
+}
+
 void AccountControlForm::sendAccountsRequest()
 {
     if(m_firstLoad) {
        CORE->frmMain()->overlay()->show(tr("Loading accounts"));
     }
     CORE->backend()->request(new Request::AccountsRequest());
+}
+
+void AccountControlForm::sendRolesRequest()
+{
+    if(m_firstLoad) {
+       CORE->frmMain()->overlay()->show(tr("Loading roles"));
+    }
+    CORE->backend()->request(new Request::RolesRequest());
 }
 
 void AccountControlForm::sendAccountSaveRequest()
@@ -140,6 +173,7 @@ void AccountControlForm::sendAccountSaveRequest()
     account.setUsername(m_ui->txtUsername->text());
     account.setFirstName(m_ui->txtFirstName->text());
     account.setLastName(m_ui->txtLastName->text());
+    account.setRole(m_ui->lstGroup->currentData().value<Model::RoleModel>());
 
     if(!m_ui->txtPassword->text().isEmpty()) {
         account.setPasswordByCleartext(m_ui->txtPassword->text());
@@ -173,6 +207,7 @@ void AccountControlForm::sendAccountAddRequest()
     account.setUsername(m_ui->txtUsername->text());
     account.setFirstName(m_ui->txtFirstName->text());
     account.setLastName(m_ui->txtLastName->text());
+    account.setRole(m_ui->lstGroup->currentData().value<Model::RoleModel>());
 
     if(!m_ui->txtPassword->text().isEmpty()) {
         account.setPasswordByCleartext(m_ui->txtPassword->text());
@@ -200,6 +235,7 @@ void AccountControlForm::on_lstAccounts_itemSelectionChanged()
         m_ui->txtCreated->setText(account.created().toString());
         m_ui->txtLastLogin->setText(account.lastLogin().toString());
         m_ui->txtUsername->setReadOnly(true);
+        m_ui->lstGroup->setCurrentText(account.role().name());
 
         if(account.id()) {
             m_ui->btnSave->setEnabled(true);
@@ -246,6 +282,8 @@ void DTF::Form::AccountControlForm::on_toolButton_2_clicked()
 
 void DTF::Form::AccountControlForm::on_txtUsername_textChanged(const QString &arg1)
 {
+    Q_UNUSED(arg1)
+
     if(m_ui->txtUsername->text().isEmpty()) {
         m_ui->btnSave->setEnabled(false);
         return;

@@ -6,6 +6,7 @@
 #include <QMetaType>
 
 #include "Model.hpp"
+#include "RoleModel.hpp"
 
 namespace DTF {
 namespace Model {
@@ -51,8 +52,8 @@ public:
     QString loginIp();
     void setLoginIp(const QString &value);
 
-    quint8 role();
-    void setRole(quint8 role);
+    RoleModel role();
+    void setRole(const RoleModel &role);
 
 private:
     enum {

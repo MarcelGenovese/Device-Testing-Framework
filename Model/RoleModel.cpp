@@ -24,9 +24,10 @@ QString RoleModel::text()
     return value(TEXT).toString();
 }
 
-QList<RoleModel> RoleModel::child()
+quint8 RoleModel::child()
 {
-    return unserializeFromKey<QList<RoleModel>>(CHILD);
+    //return unserializeFromKey<QList<RoleModel>>(CHILD);
+    return value(CHILD).toUInt();
 }
 
 void RoleModel::setId(quint8 value)
@@ -44,9 +45,9 @@ void RoleModel::setText(const QString &value)
     setValue(TEXT, value);
 }
 
-void RoleModel::setChild(QList<RoleModel> &value)
+void RoleModel::setChild(quint8 value)
 {
-    serializeToKey(CHILD, value);
+    setValue(CHILD, value);
 }
 
 } // namespace Model

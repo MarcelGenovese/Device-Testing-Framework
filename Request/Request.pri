@@ -6,7 +6,8 @@ HEADERS += \
     $$PWD/LogoutRequest.hpp \
     $$PWD/AccountSaveRequest.hpp \
     $$PWD/AccountDeleteRequest.hpp \
-    $$PWD/AccountAddRequest.hpp
+    $$PWD/AccountAddRequest.hpp \
+    $$PWD/RolesRequest.hpp
 
 SOURCES += \
     $$PWD/Request.cpp \
@@ -16,4 +17,5 @@ SOURCES += \
     $$PWD/LogoutRequest.cpp \
     $$PWD/AccountSaveRequest.cpp \
     $$PWD/AccountDeleteRequest.cpp \
-    $$PWD/AccountAddRequest.cpp
+    $$PWD/AccountAddRequest.cpp \
+    $$PWD/RolesRequest.cpp

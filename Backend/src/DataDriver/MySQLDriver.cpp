@@ -168,11 +168,13 @@ QList<Model::AccountModel> MySQLDriver::findAllAccounts()
                 "last_login," +
                 "first_name,"+
                 "last_name,"+
-                "initials "+
+                "initials,"+
+                "role "
                 "FROM account;");
 
     if(!sql.exec()) {
         m_lastError = sql.lastError().text();
+        qDebug() << m_lastError;
         return result;
     }
 
@@ -187,6 +189,10 @@ QList<Model::AccountModel> MySQLDriver::findAllAccounts()
         model.setFirstName(sql.value(6).toString());
         model.setLastName(sql.value(7).toString());
         model.setInitials(sql.value(8).toString());
+
+        lock.unlock();
+        model.setRole(findRoleById(sql.value(9).toUInt()));
+        lock.relock();
 
         result << model;
     }
@@ -493,6 +499,66 @@ bool MySQLDriver::updateSession(QString token)
     }
 
     return true;
+}
+
+QList<Model::RoleModel> MySQLDriver::findAllRoles()
+{
+    QMutexLocker lock(&m_mutex);
+    QList<Model::RoleModel> result;
+
+    QSqlQuery sql;
+    sql.prepare(QString("SELECT id,") +
+                "name," +
+                "text," +
+                "child " +
+                "FROM role;");
+
+    if(!sql.exec()) {
+        m_lastError = sql.lastError().text();
+        return result;
+    }
+
+    while(sql.next()) {
+        Model::RoleModel model;
+        model.setId(sql.value(0).toUInt());
+        model.setName(sql.value(1).toString());
+        model.setText(sql.value(2).toString());
+        model.setChild(sql.value(3).toUInt());
+
+        result << model;
+    }
+
+    return result;
+}
+
+Model::RoleModel MySQLDriver::findRoleById(quint8 id)
+{
+    QMutexLocker lock(&m_mutex);
+    Model::RoleModel model;
+
+    QSqlQuery sql;
+    sql.prepare(QString("SELECT id,") +
+                "name," +
+                "text," +
+                "child " +
+                "FROM role WHERE id = :id LIMIT 1;");
+
+    sql.bindValue(":id", id);
+
+    if(!sql.exec()) {
+        m_lastError = sql.lastError().text();
+        qDebug() << m_lastError;
+        return model;
+    }
+
+    while(sql.next()) {
+        model.setId(sql.value(0).toUInt());
+        model.setName(sql.value(1).toString());
+        model.setText(sql.value(2).toString());
+        model.setChild(sql.value(3).toUInt());
+    }
+
+    return model;
 }
 
 } // namespace DataDriver

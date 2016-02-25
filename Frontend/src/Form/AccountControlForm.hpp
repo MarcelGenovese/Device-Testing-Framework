@@ -41,7 +41,9 @@ private:
     Ui::AccountControlForm *m_ui;
 
     void processAccountsRequest(Request::Request &request);
+    void processRolesRequest(Request::Request &request);
     void sendAccountsRequest();
+    void sendRolesRequest();
 
     bool m_lockEdit = false;
     bool m_firstLoad = true;

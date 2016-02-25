@@ -121,14 +121,14 @@ void AccountModel::setLoginIp(const QString &value)
     setValue(LOGINIP, value);
 }
 
-quint8 AccountModel::role()
+RoleModel AccountModel::role()
 {
-    return value(ROLE).toUInt();
+    return unserializeFromKey<RoleModel>(ROLE);
 }
 
-void AccountModel::setRole(quint8 role)
+void AccountModel::setRole(const RoleModel &role)
 {
-    setValue(ROLE, role);
+    serializeToKey(ROLE, role);
 }
 
 QString AccountModel::salt()

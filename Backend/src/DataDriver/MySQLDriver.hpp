@@ -55,6 +55,8 @@ public:
     Model::SessionModel findValidMasterSession();
     bool deleteSessionByToken(QString token);
     bool updateSession(QString token);
+    QList<Model::RoleModel> findAllRoles();
+    Model::RoleModel findRoleById(quint8 id);
 };
 
 } // namespace DataDriver

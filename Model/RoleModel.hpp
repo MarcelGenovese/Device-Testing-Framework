@@ -18,12 +18,12 @@ public:
     quint8 id();
     QString name();
     QString text();
-    QList<RoleModel> child();
+    quint8 child();
 
     void setId(quint8 value);
     void setName(const QString &value);
     void setText(const QString &value);
-    void setChild(QList<RoleModel> &value);
+    void setChild(quint8 value);
 
 private:
     enum {

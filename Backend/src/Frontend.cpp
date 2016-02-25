@@ -103,6 +103,18 @@ void Frontend::response(Request::Request &request, QWebSocket *client)
     client->sendBinaryMessage(request.data());
 }
 
+void Frontend::requestRoles(Request::Request &request)
+{
+    auto roles = CORE->data().findAllRoles();
+
+    if(!roles.isEmpty()) {
+        request.setModels(roles);
+        request.setSuccess();
+    } else {
+        request.setLastError(tr("Empty resultset"));
+    }
+}
+
 void Frontend::requestAccounts(Request::Request &request)
 {
     auto accounts = CORE->data().findAllAccounts();
@@ -171,16 +183,20 @@ void Frontend::requestLogout(Request::Request &request, QWebSocket *client)
 
 void Frontend::requestAccountSave(Request::Request &request, QWebSocket *client)
 {
+    Q_UNUSED(client)
     request.setLastError("Not implemented in backend");
 }
 
 void Frontend::requestAccountAdd(Request::Request &request, QWebSocket *client)
 {
+    Q_UNUSED(client)
+
     request.setLastError("Not implemented in backend");
 }
 
 void Frontend::requestAccountDelete(Request::Request &request, QWebSocket *client)
 {
+    Q_UNUSED(client)
     request.setLastError("Not implemented in backend");
 }
 
@@ -194,6 +210,9 @@ void Frontend::processBinaryMessage(QByteArray message)
     Request::Request request(message);
 
     switch(request.type()) {
+        case Request::Request::getRequestType("RolesRequest"):
+            requestRoles(request); break;
+
         case Request::Request::getRequestType("AccountsRequest"):
             requestAccounts(request); break;
 

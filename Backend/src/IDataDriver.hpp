@@ -6,6 +6,7 @@
 #include "ConfigChild.hpp"
 #include "Model/AccountModel.hpp"
 #include "Model/SessionModel.hpp"
+#include "Model/RoleModel.hpp"
 
 namespace DTF {
 
@@ -23,6 +24,7 @@ public:
     virtual Model::AccountModel findAccountById(quint32 id) = 0;
     virtual Model::AccountModel findAccountByUsername(QString username) = 0;
     virtual QList<Model::AccountModel> findAllAccounts() = 0;
+    virtual QList<Model::RoleModel> findAllRoles() = 0;
     virtual bool deleteAccount(Model::AccountModel &account) = 0;
     virtual bool saveAccount(Model::AccountModel &account) = 0;
     virtual bool updateAccountLastLogin(Model::AccountModel &account) = 0;
@@ -35,6 +37,7 @@ public:
     virtual Model::SessionModel findValidMasterSession() = 0;
     virtual bool deleteSessionByToken(QString token) = 0;
     virtual bool updateSession(QString token) = 0;
+    virtual Model::RoleModel findRoleById(quint8 id) = 0;
 };
 
 } // namsepace DTF
