@@ -223,9 +223,136 @@ bool MySQLDriver::deleteAccount(Model::AccountModel &account)
 bool MySQLDriver::saveAccount(Model::AccountModel &account)
 {
     Q_UNUSED(account)
+    bool exists = false;
+
+    // Check if account exists
+    if(account.id()) {
+        Model::AccountModel model = findAccountById(account.id());
+        if(model.lastError().length()) {
+            m_lastError = model.lastError();
+            return false;
+        }
+
+        if(!model.id()) {
+            account.setLastError("Account not found " + account.username());
+            return false;
+        }
+
+        exists = (bool)account.id();
+    } else {
+        account.setLastError("No account id set.");
+        return false;
+    }
+
+    if(!exists) {
+        account.setLastError("Account not found with id " + account.id());
+        return false;
+    }
+
+    // If account found, persist data
     QMutexLocker lock(&m_mutex);
-    // TODO Save account
-    return false;
+    QSqlQuery sql;
+    QString sqlString = QString("UPDATE account SET ") +
+            "username=:username,";
+
+    if(!account.password().isEmpty()) {
+        sqlString = sqlString + QString("password=:password,");
+        account.setPasswordByHash(account.password());
+        sql.bindValue(":password",  account.password());
+    }
+
+    sqlString = sqlString + QString("first_name=:firstName,") +
+            "last_name=:lastName," +
+            "initials=:initials," +
+            "role=:role" +
+            " WHERE id = :id;";
+
+
+    sql.prepare(sqlString);
+
+    if(!account.password().isEmpty())
+        sql.bindValue(":password",  account.password());
+    sql.bindValue(":id",        account.id());
+    sql.bindValue(":username",  account.username());  
+    sql.bindValue(":firstName", account.firstName());
+    sql.bindValue(":lastName",  account.lastName());
+    sql.bindValue(":initials",  account.initials());
+    sql.bindValue(":role",      account.role().id());
+
+    if(!sql.exec()) {
+        m_lastError = sql.lastError().text();
+        qDebug() << m_lastError;
+        return false;
+    }
+
+    return true;
+}
+
+
+bool MySQLDriver::addAccount(Model::AccountModel &account)
+{
+    Q_UNUSED(account)
+    bool exists = true;
+
+    // Check if account exists
+    if(!account.username().isEmpty()) {
+        Model::AccountModel model = findAccountByUsername(account.username());
+        if(model.lastError().length()) {
+            m_lastError = model.lastError();
+            return false;
+        }
+
+        if(model.id()) {
+            account.setLastError("Account already exists " + account.username());
+            return false;
+        }
+
+        exists = (bool)account.id();
+    } else {
+        account.setLastError("No account username set.");
+        return false;
+    }
+
+    if(exists) {
+        account.setLastError("Account already exists " + account.username());
+        return false;
+    }
+
+    // If account not exist, persist data
+    QMutexLocker lock(&m_mutex);
+    QSqlQuery sql;
+    QString sqlString = QString("INSERT INTO account (username, password, salt,"
+                                "first_name, last_name, initials,"
+                                "role) VALUES(") +
+            ":username," +
+            ":password," +
+            ":salt," +
+            ":firstName," +
+            ":lastName," +
+            ":initials," +
+            ":role" +
+            ");";
+
+
+    sql.prepare(sqlString);
+
+    account.setSalt("NOTIM");
+    account.setPasswordByHash(account.password());
+    sql.bindValue(":password",  account.password());
+    sql.bindValue(":username",  account.username());
+    sql.bindValue(":salt",      account.salt());
+    sql.bindValue(":firstName", account.firstName());
+    sql.bindValue(":lastName",  account.lastName());
+    sql.bindValue(":initials",  account.initials());
+    sql.bindValue(":role",      account.role().id());
+
+    if(!sql.exec()) {
+        m_lastError = sql.lastError().text();
+        qDebug() << m_lastError;
+        return false;
+    }
+
+    return true;
 }
 
 QString MySQLDriver::lastError()

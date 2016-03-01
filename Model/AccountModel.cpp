@@ -65,6 +65,15 @@ bool AccountModel::hashMatchPassword(const QString &hash)
     return false;
 }
 
+void AccountModel::setPasswordByHash(QString hash)
+{
+    QVariant password = hash + this->value(SALT).toString();
+    password = QCryptographicHash::hash(password.toByteArray(),
+                                    QCryptographicHash::Sha3_512);
+
+    setPassword(password.toByteArray().toHex());
+}
+
 
 QString AccountModel::lastName()
 {

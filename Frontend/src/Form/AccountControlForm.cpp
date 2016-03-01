@@ -105,6 +105,8 @@ void AccountControlForm::processAccountsRequest(
         if(items[0] && items[0]->text() == currentSelected) {
             m_ui->lstAccounts->setCurrentItem(items[0]);
         }
+    } else if(m_ui->lstAccounts->count()) {
+        m_ui->lstAccounts->setCurrentRow(0);
     }
 
     if(currentHasFocus) {
@@ -174,6 +176,7 @@ void AccountControlForm::sendAccountSaveRequest()
     account.setFirstName(m_ui->txtFirstName->text());
     account.setLastName(m_ui->txtLastName->text());
     account.setRole(m_ui->lstGroup->currentData().value<Model::RoleModel>());
+    account.setInitials(m_ui->txtInitials->text());
 
     if(!m_ui->txtPassword->text().isEmpty()) {
         account.setPasswordByCleartext(m_ui->txtPassword->text());
@@ -193,6 +196,8 @@ void AccountControlForm::sendAccountDeleteRequest()
             m_ui->lstAccounts->currentItem()
             ->data(Qt::UserRole).value<Model::AccountModel>();
 
+    m_ui->lstAccounts->setCurrentRow(0);
+
     Request::AccountDeleteRequest* request =
             new Request::AccountDeleteRequest(account);
     CORE->backend()->request(request);
@@ -208,10 +213,8 @@ void AccountControlForm::sendAccountAddRequest()
     account.setFirstName(m_ui->txtFirstName->text());
     account.setLastName(m_ui->txtLastName->text());
     account.setRole(m_ui->lstGroup->currentData().value<Model::RoleModel>());
-
-    if(!m_ui->txtPassword->text().isEmpty()) {
-        account.setPasswordByCleartext(m_ui->txtPassword->text());
-    }
+    account.setInitials(m_ui->txtInitials->text());
+    account.setPasswordByCleartext(m_ui->txtPassword->text());
 
     Request::AccountAddRequest* request =
             new Request::AccountAddRequest(account);

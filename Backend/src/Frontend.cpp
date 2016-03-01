@@ -184,20 +184,54 @@ void Frontend::requestLogout(Request::Request &request, QWebSocket *client)
 void Frontend::requestAccountSave(Request::Request &request, QWebSocket *client)
 {
     Q_UNUSED(client)
-    request.setLastError("Not implemented in backend");
+
+    auto account = request.getModel<Model::AccountModel>();
+
+    if(!CORE->data().saveAccount(account)) {
+        if(account.lastError().length())
+            request.setLastError(account.lastError());
+        else
+            account.setLastError(CORE->data().lastError());
+
+        return;
+    }
+
+    request.setSuccess();
 }
 
 void Frontend::requestAccountAdd(Request::Request &request, QWebSocket *client)
 {
     Q_UNUSED(client)
 
-    request.setLastError("Not implemented in backend");
+    auto account = request.getModel<Model::AccountModel>();
+
+    if(!CORE->data().addAccount(account)) {
+        if(account.lastError().length())
+            request.setLastError(account.lastError());
+        else
+            account.setLastError(CORE->data().lastError());
+
+        return;
+    }
+
+    request.setSuccess();
 }
 
 void Frontend::requestAccountDelete(Request::Request &request, QWebSocket *client)
 {
     Q_UNUSED(client)
-    request.setLastError("Not implemented in backend");
+    auto account = request.getModel<Model::AccountModel>();
+
+    if(!CORE->data().deleteAccount(account)) {
+        if(account.lastError().length())
+            request.setLastError(account.lastError());
+        else
+            account.setLastError(CORE->data().lastError());
+
+        return;
+    }
+
+    request.setSuccess();
 }
 
 void Frontend::processBinaryMessage(QByteArray message)

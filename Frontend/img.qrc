@@ -24,5 +24,6 @@
         <file>img/splash.png</file>
         <file>img/start_32x32.png</file>
         <file>img/stop_32x32.png</file>
+        <file>img/success.png</file>
     </qresource>
 </RCC>

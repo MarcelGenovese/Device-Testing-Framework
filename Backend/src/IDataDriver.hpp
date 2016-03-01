@@ -27,6 +27,7 @@ public:
     virtual QList<Model::RoleModel> findAllRoles() = 0;
     virtual bool deleteAccount(Model::AccountModel &account) = 0;
     virtual bool saveAccount(Model::AccountModel &account) = 0;
+    virtual bool addAccount(Model::AccountModel &account) = 0;
     virtual bool updateAccountLastLogin(Model::AccountModel &account) = 0;
     virtual void getSaltForAccount(Model::AccountModel &account) = 0;
     virtual void deleteExpiredSessions() = 0;

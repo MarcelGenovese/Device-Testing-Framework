@@ -27,6 +27,7 @@ public:
     void setPassword(const QString &value);
     void setPasswordByCleartext(const QString &value);
     bool hashMatchPassword(const QString &hash);
+    void setPasswordByHash(QString hash);
 
     QString salt();
     void setSalt(const QString &value);

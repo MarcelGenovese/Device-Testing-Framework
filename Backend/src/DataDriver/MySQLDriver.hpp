@@ -45,6 +45,7 @@ public:
     QList<Model::AccountModel> findAllAccounts();
     bool deleteAccount(Model::AccountModel &account);
     bool saveAccount(Model::AccountModel &account);
+    bool addAccount(Model::AccountModel &account);
     bool updateAccountLastLogin(Model::AccountModel &account);
     void getSaltForAccount(Model::AccountModel &account);
     Model::SessionModel createMasterSession(Model::AccountModel &account);

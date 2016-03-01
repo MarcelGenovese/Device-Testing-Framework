@@ -157,6 +157,7 @@ void LoginForm::requestCompleted(Request::Request request)
             else {
                 QList<Model::AccountModel> accounts =
                         request.getModels<Model::AccountModel>();
+                m_ui->lstAccounts->clear();
                 foreach(auto account, accounts) {
                     QVariant data;
                     data.setValue(account);
@@ -294,9 +295,8 @@ void LoginForm::on_btnRemoveHost_clicked()
 
 void LoginForm::on_lstHosts_currentTextChanged(const QString &arg1)
 {
-    if(m_init) {
+    if(m_init)
         return;
-    }
 
     disconnect();
     if(arg1.length()) {
