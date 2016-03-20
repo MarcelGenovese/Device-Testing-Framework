@@ -22,7 +22,9 @@ SOURCES += \
     src/Backend.cpp \
     src/Model/HostModel.cpp \
     src/Form/MainForm.cpp \
-    src/Form/AccountControlForm.cpp
+    src/Form/AccountControlForm.cpp \
+    src/Form/ProgramControlForm.cpp \
+    src/Form/ModuleControlForm.cpp
 
 HEADERS  += \
     src/Core.hpp \
@@ -31,7 +33,9 @@ HEADERS  += \
     src/Backend.hpp \
     src/Model/HostModel.hpp \
     src/Form/MainForm.hpp \
-    src/Form/AccountControlForm.hpp
+    src/Form/AccountControlForm.hpp \
+    src/Form/ProgramControlForm.hpp \
+    src/Form/ModuleControlForm.hpp
 
 include(../Model/Model.pri)
 include(../Request/Request.pri)
@@ -44,7 +48,9 @@ TRANSLATIONS = i18n/de_DE.ts
 FORMS += \
     src/Form/LoginForm.ui \
     src/Form/MainForm.ui \
-    src/Form/AccountControlForm.ui
+    src/Form/AccountControlForm.ui \
+    src/Form/ProgramControlForm.ui \
+    src/Form/ModuleControlForm.ui
 
 RESOURCES += \
     img.qrc \

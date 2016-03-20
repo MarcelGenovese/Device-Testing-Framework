@@ -3,6 +3,8 @@
 #include "../Core.hpp"
 #include <QDesktopWidget>
 #include "AccountControlForm.hpp"
+#include "ProgramControlForm.hpp"
+#include "ModuleControlForm.hpp"
 
 namespace DTF {
 namespace Form {
@@ -134,5 +136,19 @@ void DTF::Form::MainForm::clearLayoutContent()
     for(int i = 0; i < m_ui->layoutContent->count(); i++) {
         m_ui->layoutContent->itemAt(i)->widget()->close();
         m_ui->layoutContent->itemAt(i)->widget()->deleteLater();
+    }
+}
+
+void DTF::Form::MainForm::on_actionPrograms_triggered()
+{
+    clearLayoutContent();
+    if(!m_ui->layoutContent->count()) {
+        ProgramControlForm *form = new ProgramControlForm();
+
+        m_ui->layoutContent->addWidget(form);
+        m_ui->pages->setCurrentIndex(1);
+
+        connect(form, &ProgramControlForm::destroyed,
+                this, &MainForm::showContent);
     }
 }

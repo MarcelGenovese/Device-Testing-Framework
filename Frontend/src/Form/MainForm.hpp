@@ -40,6 +40,8 @@ private slots:
 
     void showContent();
 
+    void on_actionPrograms_triggered();
+
 private:
     Ui::MainForm *m_ui;
     MG::Qt::Overlay m_overlay;
