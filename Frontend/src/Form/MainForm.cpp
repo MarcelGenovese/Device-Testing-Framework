@@ -119,6 +119,7 @@ void DTF::Form::MainForm::on_actionAccounts_triggered()
         AccountControlForm *form = new AccountControlForm();
 
         m_ui->layoutContent->addWidget(form);
+        form->show();
         m_ui->pages->setCurrentIndex(1);
 
         connect(form, &AccountControlForm::destroyed,
@@ -135,7 +136,8 @@ void DTF::Form::MainForm::clearLayoutContent()
 {
     for(int i = 0; i < m_ui->layoutContent->count(); i++) {
         m_ui->layoutContent->itemAt(i)->widget()->close();
-        m_ui->layoutContent->itemAt(i)->widget()->deleteLater();
+        //m_ui->layoutContent->itemAt(i)->widget()->deleteLater();
+        delete m_ui->layoutContent->itemAt(i)->widget();
     }
 }
 

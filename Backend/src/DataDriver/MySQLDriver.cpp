@@ -502,6 +502,8 @@ Model::SessionModel MySQLDriver::findValidSessionByAccount(Model::AccountModel &
         model.setExpire(sql.value(2).toDateTime());
         if(sql.value(3).toBool())
             model.setMaster();
+
+        model.setValid();
     }
 
     if(!model.token().isEmpty()) model.setAccount(account);
@@ -525,13 +527,15 @@ Model::SessionModel MySQLDriver::findValidSessionByToken(QString token)
         return model;
     }
 
-    quint32 accountId;
+    quint32 accountId = 0;
     while(sql.next()) {
         model.setToken(sql.value(0).toString());
         accountId = sql.value(1).toUInt();
         model.setExpire(sql.value(2).toDateTime());
         if(sql.value(3).toBool())
             model.setMaster();
+
+        model.setValid();
     }
 
     lock.unlock();
@@ -567,7 +571,7 @@ Model::SessionModel MySQLDriver::findValidMasterSession()
         return model;
     }
 
-    quint32 accountId;
+    quint32 accountId = 0;
     while(sql.next()) {
         model.setToken(sql.value(0).toString());
         accountId = sql.value(1).toUInt();

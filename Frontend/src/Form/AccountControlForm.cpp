@@ -76,8 +76,9 @@ void AccountControlForm::processAccountsRequest(
     m_lockEdit = true;
 
     if(!request.success()) {
-        CORE->frmMain()->overlay()->message("Loading accounts", "Error", ":/img/warning.png");
-        QTimer::singleShot(250, this, &AccountControlForm::sendAccountsRequest);
+        CORE->frmMain()->overlay()->message("Error loading accounts", request.lastError(), ":/img/warning.png");
+        //QTimer::singleShot(250, this, &AccountControlForm::sendAccountsRequest);
+        deleteLater();
         return;
     }
 
@@ -132,6 +133,7 @@ void AccountControlForm::processRolesRequest(Request::Request &request)
 {
     if(!request.success()) {
         CORE->frmMain()->overlay()->message("Error loading roles", request.lastError(), ":/img/warning.png");
+        deleteLater();
         return;
     }
 
@@ -180,7 +182,8 @@ void AccountControlForm::sendAccountSaveRequest()
 
     if(!m_ui->txtPassword->text().isEmpty()) {
         account.setPasswordByCleartext(m_ui->txtPassword->text());
-    }
+    } else
+        account.setPassword("");
 
     Request::AccountSaveRequest* request =
             new Request::AccountSaveRequest(account);

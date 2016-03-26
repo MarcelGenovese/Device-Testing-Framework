@@ -297,7 +297,7 @@
     <string>About</string>
    </property>
    <property name="shortcut">
-    <string>Ctrl+I</string>
+    <string>Ctrl+H</string>
    </property>
   </action>
   <action name="actionStart">
@@ -319,7 +319,7 @@
     <string>Pause</string>
    </property>
    <property name="shortcut">
-    <string>Ctrl+P</string>
+    <string>Ctrl+I</string>
    </property>
   </action>
   <action name="actionStop">

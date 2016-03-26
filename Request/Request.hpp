@@ -93,6 +93,9 @@ public:
     quint32 id() const;
     void setId(const quint32 &id);
 
+    QString sessionToken();
+    void setSessionToken(QString token);
+
     void setTimeout(const quint32 &timeout);
 
 private:
@@ -101,6 +104,7 @@ private:
     quint8 m_success = false;
     quint32 m_type;
     quint32 m_id = 0;
+    QString m_sessionToken;
     Model::Model m_model;
     QList<Model::Model> m_models;
     quint32 m_created;

@@ -74,3 +74,6 @@ win32: LIBS += -LC:/libmodbus/lib/ -llibmodbus
 
 INCLUDEPATH += C:/libmodbus/include
 DEPENDPATH += C:/libmodbus/include
+
+target.path += /home/willich/
+INSTALLS += target

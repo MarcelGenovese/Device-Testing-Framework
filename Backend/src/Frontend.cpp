@@ -239,36 +239,59 @@ void Frontend::processBinaryMessage(QByteArray message)
 #ifdef QT_DEBUG
     CORE->log().debug("[IFACE] Frontend processBinaryMessage() called");
 #endif
+
+
     QWebSocket *client = qobject_cast<QWebSocket *>(sender());
 
     Request::Request request(message);
 
-    switch(request.type()) {
-        case Request::Request::getRequestType("RolesRequest"):
-            requestRoles(request); break;
+    Model::SessionModel session =
+            CORE->data().findValidSessionByToken(request.sessionToken());
 
+    qDebug() << "SessionToken: " << request.sessionToken();
+
+    // ADD A CHECK IF SESSION IS VALID BUT EXCLUDE LOGIN AND ACCOUNTREQUEST
+    switch(request.type()) {
         case Request::Request::getRequestType("AccountsRequest"):
-            requestAccounts(request); break;
+            if(request.sessionToken().isEmpty() || session.isValid()) {
+                requestAccounts(request);
+                return response(request, client);
+            }
+        break;
 
         case Request::Request::getRequestType("LoginRequest"):
-            requestLogin(request, client); break;
+            requestLogin(request, client);
+            return response(request, client);
+        break;
+    }
 
-        case Request::Request::getRequestType("LogoutRequest"):
-            requestLogout(request, client); break;
+    if(session.isValid()) {
+        switch(request.type()) {
+            case Request::Request::getRequestType("RolesRequest"):
+                requestRoles(request); break;
 
-        case Request::Request::getRequestType("AccountDeleteRequest"):
-            requestAccountDelete(request, client); break;
+            case Request::Request::getRequestType("LogoutRequest"):
+                requestLogout(request, client); break;
 
-        case Request::Request::getRequestType("AccountAddRequest"):
-            requestAccountAdd(request, client); break;
+            case Request::Request::getRequestType("AccountDeleteRequest"):
+                requestAccountDelete(request, client); break;
 
-        case Request::Request::getRequestType("AccountSaveRequest"):
-            requestAccountSave(request, client); break;
+            case Request::Request::getRequestType("AccountAddRequest"):
+                requestAccountAdd(request, client); break;
 
-        default:
-            CORE->log().debug("Invalid request received with type: " +
-                              QString::number(request.type()));
-            request.setLastError("Invalid request");
+            case Request::Request::getRequestType("AccountSaveRequest"):
+                requestAccountSave(request, client); break;
+
+            default:
+    #ifdef QT_DEBUG
+                CORE->log().debug("Invalid request received with type: " +
+                                  QString::number(request.type()));
+    #endif
+                request.setLastError("Invalid request");
+        }
+    } else {
+        request.setLastError("Session invalid.");
+        client->close(QWebSocketProtocol::CloseCodeNormal, "Session invalid.");
     }
 
     response(request, client);

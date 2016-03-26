@@ -45,7 +45,7 @@ Request::Request(QByteArray &data)
 {
     QMap<quint8, QVariant> modelData;
     QDataStream in(&data, QIODevice::ReadOnly);
-    in.setVersion(QDataStream::Qt_5_4);
+    in.setVersion(QDataStream::Qt_5_5);
 
     in >> m_id >>
           m_type >>
@@ -53,6 +53,7 @@ Request::Request(QByteArray &data)
           m_lastError >>
           m_error >>
           m_success >>
+          m_sessionToken >>
           modelData;
 
     m_model.setData(modelData);
@@ -181,7 +182,7 @@ QByteArray Request::data()
 {
     QByteArray data;
     QDataStream out(&data, QIODevice::WriteOnly);
-    out.setVersion(QDataStream::Qt_5_4);
+    out.setVersion(QDataStream::Qt_5_5);
 
     out << m_id <<
            m_type <<
@@ -189,6 +190,7 @@ QByteArray Request::data()
            m_lastError <<
            m_error <<
            m_success <<
+           m_sessionToken <<
            m_model.data();
 
     Model::Model model;
@@ -208,6 +210,16 @@ quint32 Request::id() const
 void Request::setId(const quint32 &id)
 {
     m_id = id;
+}
+
+QString Request::sessionToken()
+{
+    return m_sessionToken;
+}
+
+void Request::setSessionToken(QString token)
+{
+    m_sessionToken = token;
 }
 
 quint32 Request::lifetime()

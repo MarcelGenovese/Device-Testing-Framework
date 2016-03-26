@@ -223,7 +223,7 @@ void LoginForm::loadHosts()
 void LoginForm::saveHosts()
 {
     QList<Model::HostModel> hosts;
-    for(int i; i < m_ui->lstHosts->count(); i++) {
+    for(int i = 0; i < m_ui->lstHosts->count(); i++) {
         hosts << m_ui->lstHosts->itemData(i).value<Model::HostModel>();
     }
 

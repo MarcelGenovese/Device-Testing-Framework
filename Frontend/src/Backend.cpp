@@ -138,7 +138,7 @@ void Backend::requestWatchdog()
 
 void Backend::request(Request::Request *req)
 {
-
+    req->setSessionToken(this->session().token());
     m_queue_idle << req;
     emit queueNotEmpty();
 }
