@@ -1,5 +1,5 @@
-#ifndef DTF_FORM_MODULECONTROLFORM_HPP
-#define DTF_FORM_MODULECONTROLFORM_HPP
+#ifndef MODULECONTROLFORM_HPP
+#define MODULEMCONTROLFORM_HPP
 
 #include <QWidget>
 #include "../Request/Request.hpp"
@@ -21,17 +21,26 @@ public:
     ~ModuleControlForm();
 
 private slots:
+     void on_lstPrograms_itemSelectionChanged();
     void on_pushButton_clicked();
+    void onRequestFinished(Request::Request request);
 
 private:
     Ui::ModuleControlForm *m_ui;
+
+    void processModulesRequest(Request::Request &request);
+    void sendModulesRequest();
+    void sendProgramSaveRequest();
+    void sendProgramDeleteRequest();
+    void sendProgramAddRequest();
+
     bool m_lockEdit = false;
     bool m_firstLoad = true;
 
     MG::Qt::Overlay m_overlay;
 };
 
-
 } // namespace Form
 } // namespace DTF
-#endif // DTF_FORM_MODULECONTROLFORM_HPP
+
+#endif // MODULECONTROLFORM_HPP

@@ -30,9 +30,9 @@ private:
 
     void processProgramsRequest(Request::Request &request);
     void sendProgramsRequest();
-    void sendProgramsSaveRequest();
-    void sendProgramsDeleteRequest();
-    void sendProgramsAddRequest();
+    void sendProgramSaveRequest();
+    void sendProgramDeleteRequest();
+    void sendProgramAddRequest();
 
     bool m_lockEdit = false;
     bool m_firstLoad = true;

@@ -6,11 +6,129 @@
 #include "Request/ProgramAddRequest.hpp"
 #include "Request/ProgramDeleteRequest.hpp"
 #include "Request/ProgramSaveRequest.hpp"
-#include "Request/ProgramsRequest.hpp"
+#include "Request/ModulesRequest.hpp"
 #include <QList>
 
 namespace DTF {
 namespace Form {
+
+void ModuleControlForm::on_lstPrograms_itemSelectionChanged()
+{
+    if(!m_lockEdit) {
+        QListWidgetItem *current = m_ui->lstPrograms->currentItem();
+
+        Model::ProgramModel program =
+                current->data(Qt::UserRole).value<Model::ProgramModel>();
+
+        m_ui->txtTitle->setText(program.name());
+        m_ui->txtDescription->setText(program.text());
+        m_ui->txtAuthor->setText(program.account().username());
+        m_ui->txtVersion->setText(QString::number(program.version()));
+        m_ui->txtCreated->setText(program.created().toString());
+        m_ui->txtModified->setText(program.modified().toString());
+
+        if(program.id()) {
+            m_ui->btnSave->setEnabled(true);
+            m_ui->btnRemove->setEnabled(true);
+        } else {
+            m_ui->btnSave->setEnabled(false);
+            m_ui->btnRemove->setEnabled(false);
+        }
+    }
+}
+
+void ModuleControlForm::processModulesRequest(
+        Request::Request &request)
+{
+    m_lockEdit = true;
+
+    if(!request.success()) {
+        CORE->frmMain()->overlay()->message("Error loading programs", request.lastError(), ":/img/warning.png");
+        //QTimer::singleShot(250, this, &AccountControlForm::sendAccountsRequest);
+        deleteLater();
+        return;
+    }
+
+    QString currentSelected;
+
+    if(m_ui->lstPrograms->currentIndex().isValid())
+        currentSelected = m_ui->lstPrograms->currentItem()->text();
+
+    bool currentHasFocus = m_ui->lstPrograms->hasFocus();
+
+    m_ui->lstPrograms->clear();
+    foreach(auto program, request.getModels<Model::ProgramModel>()) {
+        QListWidgetItem *item = new QListWidgetItem();
+        QVariant data;
+        data.setValue(program);
+        item->setText(program.name());
+        item->setData(Qt::UserRole, data);
+        m_ui->lstPrograms->addItem(item);
+    }
+
+
+    if(!currentSelected.isEmpty()) {
+        QList<QListWidgetItem*> items;
+        items = m_ui->lstPrograms->findItems(currentSelected, Qt::MatchExactly);
+        if(items[0] && items[0]->text() == currentSelected) {
+            m_ui->lstPrograms->setCurrentItem(items[0]);
+        }
+    } else if(m_ui->lstPrograms->count()) {
+        m_ui->lstPrograms->setCurrentRow(0);
+    }
+
+    if(currentHasFocus) {
+        m_ui->lstPrograms->setFocus();
+    }
+
+    QTimer::singleShot(250, this, &ModuleControlForm::sendModulesRequest);
+
+    m_lockEdit = false;
+
+    if(m_firstLoad && m_ui->lstPrograms->currentItem()) {
+        on_lstPrograms_itemSelectionChanged();
+    }
+
+    if(m_firstLoad) {
+        m_firstLoad = false;
+        CORE->frmMain()->overlay()->hide();
+    }
+
+}
+
+void ModuleControlForm::onRequestFinished(Request::Request request)
+{
+    if(request.type() == Request::Request::getRequestType("ModulesRequest")) {
+        processModulesRequest(request);
+    }
+
+    if(request.type() == Request::Request::getRequestType("ProgramAddRequest")) {
+        if(!request.success())
+            CORE->frmMain()->overlay()->message("Error adding module", request.lastError(), ":/img/warning.png");
+            else
+                CORE->frmMain()->overlay()->message("Module added", "", ":/img/success.png");
+
+        return;
+    }
+
+    if(request.type() == Request::Request::getRequestType("ProgramDeleteRequest")) {
+        if(!request.success())
+            CORE->frmMain()->overlay()->message("Error deleting module", request.lastError(), ":/img/warning.png");
+            else
+                CORE->frmMain()->overlay()->message("Module deleted", "", ":/img/success.png");
+
+        return;
+    }
+
+    if(request.type() == Request::Request::getRequestType("ProgramSaveRequest")) {
+        if(!request.success())
+            CORE->frmMain()->overlay()->message("Error saving module", request.lastError(), ":/img/warning.png");
+        else
+            CORE->frmMain()->overlay()->message("Module saved", "", ":/img/success.png");
+
+        return;
+    }
+}
 
 ModuleControlForm::ModuleControlForm(QWidget *parent) :
     QWidget(parent),
@@ -20,6 +138,10 @@ ModuleControlForm::ModuleControlForm(QWidget *parent) :
     m_ui->setupUi(this);
     setAttribute(Qt::WA_DeleteOnClose);
 
+    connect(CORE->backend(), &Backend::requestCompleted,
+            this, &ModuleControlForm::onRequestFinished);
+
+    QTimer::singleShot(0, this, &ModuleControlForm::sendModulesRequest);
 }
 
 ModuleControlForm::~ModuleControlForm()
@@ -27,10 +149,68 @@ ModuleControlForm::~ModuleControlForm()
     delete m_ui;
 }
 
-} // namespace Form
-} // namespace DTF
-
-void DTF::Form::ModuleControlForm::on_pushButton_clicked()
+void ModuleControlForm::on_pushButton_clicked()
 {
     this->deleteLater();
 }
+
+void ModuleControlForm::sendModulesRequest()
+{
+    if(m_firstLoad) {
+       CORE->frmMain()->overlay()->show(tr("Loading modules"));
+    }
+    CORE->backend()->request(new Request::ModulesRequest());
+}
+
+void ModuleControlForm::sendProgramSaveRequest()
+{
+    CORE->frmMain()->overlay()->show(tr("Saving module"));
+
+    Model::ProgramModel program =
+            m_ui->lstPrograms->currentItem()
+            ->data(Qt::UserRole).value<Model::ProgramModel>();
+
+    program.setName(m_ui->txtTitle->text());
+    program.setText(m_ui->txtDescription->text());
+    program.setVersion(m_ui->txtVersion->text().toInt());
+
+    Request::ProgramSaveRequest* request =
+            new Request::ProgramSaveRequest(program);
+
+    CORE->backend()->request(request);
+}
+
+void ModuleControlForm::sendProgramDeleteRequest()
+{
+    CORE->frmMain()->overlay()->show(tr("Deleting module"));
+
+    Model::ProgramModel program =
+            m_ui->lstPrograms->currentItem()
+            ->data(Qt::UserRole).value<Model::ProgramModel>();
+
+    m_ui->lstPrograms->setCurrentRow(0);
+
+    Request::ProgramDeleteRequest* request =
+            new Request::ProgramDeleteRequest(program);
+    CORE->backend()->request(request);
+}
+
+void ModuleControlForm::sendProgramAddRequest()
+{
+    CORE->frmMain()->overlay()->show(tr("Adding module"));
+
+    Model::ProgramModel program;
+
+    program.setName(m_ui->txtTitle->text());
+    program.setText(m_ui->txtDescription->text());
+    program.setVersion(m_ui->txtVersion->text().toInt());
+    program.setProgram();
+
+    Request::ProgramAddRequest* request =
+            new Request::ProgramAddRequest(program);
+
+    CORE->backend()->request(request);
+}
+
+} // namespace Form
+} // namespace DTF

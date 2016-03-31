@@ -162,7 +162,7 @@ void ProgramControlForm::sendProgramsRequest()
     CORE->backend()->request(new Request::ProgramsRequest());
 }
 
-void ProgramControlForm::sendProgramsSaveRequest()
+void ProgramControlForm::sendProgramSaveRequest()
 {
     CORE->frmMain()->overlay()->show(tr("Saving program"));
 
@@ -180,7 +180,7 @@ void ProgramControlForm::sendProgramsSaveRequest()
     CORE->backend()->request(request);
 }
 
-void ProgramControlForm::sendProgramsDeleteRequest()
+void ProgramControlForm::sendProgramDeleteRequest()
 {
     CORE->frmMain()->overlay()->show(tr("Deleting program"));
 
@@ -195,7 +195,7 @@ void ProgramControlForm::sendProgramsDeleteRequest()
     CORE->backend()->request(request);
 }
 
-void ProgramControlForm::sendProgramsAddRequest()
+void ProgramControlForm::sendProgramAddRequest()
 {
     CORE->frmMain()->overlay()->show(tr("Adding program"));
 
@@ -204,7 +204,7 @@ void ProgramControlForm::sendProgramsAddRequest()
     program.setName(m_ui->txtTitle->text());
     program.setText(m_ui->txtDescription->text());
     program.setVersion(m_ui->txtVersion->text().toInt());
-    program.setProgram();
+    program.setModule();
 
     Request::ProgramAddRequest* request =
             new Request::ProgramAddRequest(program);

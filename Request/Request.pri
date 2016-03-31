@@ -11,7 +11,8 @@ HEADERS += \
     $$PWD/ProgramAddRequest.hpp \
     $$PWD/ProgramDeleteRequest.hpp \
     $$PWD/ProgramSaveRequest.hpp \
-    $$PWD/ProgramsRequest.hpp
+    $$PWD/ProgramsRequest.hpp \
+    $$PWD/ModulesRequest.hpp
 
 SOURCES += \
     $$PWD/Request.cpp \
@@ -26,4 +27,5 @@ SOURCES += \
     $$PWD/ProgramAddRequest.cpp \
     $$PWD/ProgramDeleteRequest.cpp \
     $$PWD/ProgramSaveRequest.cpp \
-    $$PWD/ProgramsRequest.cpp
+    $$PWD/ProgramsRequest.cpp \
+    $$PWD/ModulesRequest.cpp
