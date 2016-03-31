@@ -108,11 +108,11 @@ void Frontend::requestModules(Request::Request &request, QWebSocket *client)
     Q_UNUSED(client)
     auto modules = CORE->data().findAllModules();
 
-    if(!modules.isEmpty()) {
+    if(CORE->data().lastError().isEmpty()) {
         request.setModels(modules);
         request.setSuccess();
     } else {
-        request.setLastError(tr("Empty resultset"));
+        request.setLastError(CORE->data().lastError());
     }
 }
 
@@ -121,11 +121,11 @@ void Frontend::requestPrograms(Request::Request &request, QWebSocket *client)
     Q_UNUSED(client)
     auto programs = CORE->data().findAllPrograms();
 
-    if(!programs.isEmpty()) {
+    if(CORE->data().lastError().isEmpty()) {
         request.setModels(programs);
         request.setSuccess();
     } else {
-        request.setLastError(tr("Empty resultset"));
+        request.setLastError(CORE->data().lastError());
     }
 }
 
@@ -260,6 +260,58 @@ void Frontend::requestAccountDelete(Request::Request &request, QWebSocket *clien
     request.setSuccess();
 }
 
+void Frontend::requestProgramSave(Request::Request &request, QWebSocket *client)
+{
+    Q_UNUSED(client)
+
+    auto program = request.getModel<Model::ProgramModel>();
+
+    if(!CORE->data().saveProgram(program)) {
+        if(program.lastError().length())
+            request.setLastError(program.lastError());
+        else
+            program.setLastError(CORE->data().lastError());
+
+        return;
+    }
+
+    request.setSuccess();
+}
+
+void Frontend::requestProgramAdd(Request::Request &request, Model::SessionModel &session)
+{
+    auto program = request.getModel<Model::ProgramModel>();
+    program.setAccount(session.account());
+
+    if(!CORE->data().addProgram(program)) {
+        if(program.lastError().length())
+            request.setLastError(program.lastError());
+        else
+            program.setLastError(CORE->data().lastError());
+
+        return;
+    }
+
+    request.setSuccess();
+}
+
+void Frontend::requestProgramDelete(Request::Request &request, QWebSocket *client)
+{
+    Q_UNUSED(client)
+    auto program = request.getModel<Model::ProgramModel>();
+
+    if(!CORE->data().deleteProgram(program)) {
+        if(program.lastError().length())
+            request.setLastError(program.lastError());
+        else
+            program.setLastError(CORE->data().lastError());
+
+        return;
+    }
+
+    request.setSuccess();
+}
+
 void Frontend::processBinaryMessage(QByteArray message)
 {
 #ifdef QT_DEBUG
@@ -273,8 +325,6 @@ void Frontend::processBinaryMessage(QByteArray message)
 
     Model::SessionModel session =
             CORE->data().findValidSessionByToken(request.sessionToken());
-
-    qDebug() << "SessionToken: " << request.sessionToken();
 
     // ADD A CHECK IF SESSION IS VALID BUT EXCLUDE LOGIN AND ACCOUNTREQUEST
     switch(request.type()) {
@@ -313,6 +363,15 @@ void Frontend::processBinaryMessage(QByteArray message)
 
             case Request::Request::getRequestType("ProgramsRequest"):
                 requestPrograms(request, client); break;
+
+            case Request::Request::getRequestType("AddProgramRequest"):
+                requestProgramAdd(request, session); break;
+
+            case Request::Request::getRequestType("DeleteProgramRequest"):
+                requestProgramDelete(request, client); break;
+
+            case Request::Request::getRequestType("SaveProgramRequest"):
+                requestProgramSave(request, client); break;
 
             default:
     #ifdef QT_DEBUG

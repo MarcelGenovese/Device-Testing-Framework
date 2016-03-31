@@ -25,6 +25,14 @@ private slots:
     void on_pushButton_clicked();
     void onRequestFinished(Request::Request request);
 
+    void on_txtTitle_textChanged(const QString &arg1);
+
+    void on_toolButton_clicked();
+
+    void on_btnSave_clicked();
+
+    void on_btnRemove_clicked();
+
 private:
     Ui::ProgramControlForm *m_ui;
 

@@ -106,8 +106,13 @@ void AccountControlForm::processAccountsRequest(
         if(items[0] && items[0]->text() == currentSelected) {
             m_ui->lstAccounts->setCurrentItem(items[0]);
         }
-    } else if(m_ui->lstAccounts->count()) {
+    } else  if(m_ui->lstAccounts->count()) {
         m_ui->lstAccounts->setCurrentRow(0);
+        m_ui->btnRemove->setEnabled(true);
+    } else {
+        m_ui->lstAccounts->clearSelection();
+        m_ui->lstAccounts->clearFocus();
+        m_ui->btnRemove->setEnabled(false);
     }
 
     if(currentHasFocus) {
@@ -199,7 +204,8 @@ void AccountControlForm::sendAccountDeleteRequest()
             m_ui->lstAccounts->currentItem()
             ->data(Qt::UserRole).value<Model::AccountModel>();
 
-    m_ui->lstAccounts->setCurrentRow(0);
+    m_ui->lstAccounts->clear();
+    on_toolButton_2_clicked();
 
     Request::AccountDeleteRequest* request =
             new Request::AccountDeleteRequest(account);
@@ -240,7 +246,7 @@ void AccountControlForm::on_lstAccounts_itemSelectionChanged()
         m_ui->txtPassword->setText("");
         m_ui->txtCreated->setText(account.created().toString());
         m_ui->txtLastLogin->setText(account.lastLogin().toString());
-        m_ui->txtUsername->setReadOnly(true);
+        m_ui->txtUsername->setEnabled(false);
         m_ui->lstGroup->setCurrentText(account.role().name());
 
         if(account.id()) {
@@ -283,7 +289,7 @@ void DTF::Form::AccountControlForm::on_toolButton_2_clicked()
     m_ui->txtPassword->setText("");
     m_ui->txtCreated->setText("");
     m_ui->txtLastLogin->setText("");
-    m_ui->txtUsername->setReadOnly(false);
+    m_ui->txtUsername->setEnabled(true);
 }
 
 void DTF::Form::AccountControlForm::on_txtUsername_textChanged(const QString &arg1)
@@ -294,6 +300,9 @@ void DTF::Form::AccountControlForm::on_txtUsername_textChanged(const QString &ar
         m_ui->btnSave->setEnabled(false);
         return;
     }
+
+    m_ui->btnSave->setText(tr("Add"));
+    m_ui->btnSave->setIcon(QIcon(":/img/add_16x16.png"));
 
     m_ui->btnSave->setEnabled(true);
 

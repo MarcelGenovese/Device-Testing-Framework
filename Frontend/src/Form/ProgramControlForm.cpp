@@ -26,6 +26,7 @@ void ProgramControlForm::on_lstPrograms_itemSelectionChanged()
         m_ui->txtVersion->setText(QString::number(program.version()));
         m_ui->txtCreated->setText(program.created().toString());
         m_ui->txtModified->setText(program.modified().toString());
+        m_ui->txtTitle->setEnabled(false);
 
         if(program.id()) {
             m_ui->btnSave->setEnabled(true);
@@ -75,6 +76,11 @@ void ProgramControlForm::processProgramsRequest(
         }
     } else if(m_ui->lstPrograms->count()) {
         m_ui->lstPrograms->setCurrentRow(0);
+        m_ui->btnRemove->setEnabled(true);
+    } else {
+        m_ui->lstPrograms->clearSelection();
+        m_ui->lstPrograms->clearFocus();
+        m_ui->btnRemove->setEnabled(false);
     }
 
     if(currentHasFocus) {
@@ -85,7 +91,7 @@ void ProgramControlForm::processProgramsRequest(
 
     m_lockEdit = false;
 
-    if(m_firstLoad && m_ui->lstPrograms->currentItem()) {
+    if((m_firstLoad && m_ui->lstPrograms->currentItem())) {
         on_lstPrograms_itemSelectionChanged();
     }
 
@@ -182,13 +188,14 @@ void ProgramControlForm::sendProgramSaveRequest()
 
 void ProgramControlForm::sendProgramDeleteRequest()
 {
-    CORE->frmMain()->overlay()->show(tr("Deleting program"));
-
     Model::ProgramModel program =
             m_ui->lstPrograms->currentItem()
             ->data(Qt::UserRole).value<Model::ProgramModel>();
 
-    m_ui->lstPrograms->setCurrentRow(0);
+    m_ui->lstPrograms->clear();
+    on_toolButton_clicked();
+
+    CORE->frmMain()->overlay()->show(tr("Deleting program"));
 
     Request::ProgramDeleteRequest* request =
             new Request::ProgramDeleteRequest(program);
@@ -204,7 +211,7 @@ void ProgramControlForm::sendProgramAddRequest()
     program.setName(m_ui->txtTitle->text());
     program.setText(m_ui->txtDescription->text());
     program.setVersion(m_ui->txtVersion->text().toInt());
-    program.setModule();
+    program.setProgram();
 
     Request::ProgramAddRequest* request =
             new Request::ProgramAddRequest(program);
@@ -214,3 +221,53 @@ void ProgramControlForm::sendProgramAddRequest()
 
 } // namespace Form
 } // namespace DTF
+
+void DTF::Form::ProgramControlForm::on_txtTitle_textChanged(const QString &arg1)
+{
+    Q_UNUSED(arg1)
+
+    if(m_ui->txtTitle->text().isEmpty()) {
+        m_ui->btnSave->setEnabled(false);
+        return;
+    }
+
+    m_ui->btnSave->setEnabled(true);
+
+    m_ui->btnSave->setText(tr("Add"));
+    m_ui->btnSave->setIcon(QIcon(":/img/add_16x16.png"));
+
+    for(int i = 0; i < m_ui->lstPrograms->count(); i++) {
+        if(m_ui->lstPrograms->item(i)->text() == m_ui->txtTitle->text()) {
+            m_ui->btnSave->setText(tr("Save"));
+            m_ui->btnSave->setIcon(QIcon(":/img/save_16x16.png"));
+            return;
+        } else {
+            m_ui->btnSave->setText(tr("Add"));
+            m_ui->btnSave->setIcon(QIcon(":/img/add_16x16.png"));
+        }
+     }
+}
+
+void DTF::Form::ProgramControlForm::on_toolButton_clicked()
+{
+    m_ui->txtTitle->setText("");
+    m_ui->txtAuthor->setText(CORE->backend()->session().account().username());
+    m_ui->txtCreated->setText("");
+    m_ui->txtModified->setText("");
+    m_ui->txtVersion->setText("1000");
+    m_ui->txtDescription->setText("");
+    m_ui->txtTitle->setEnabled(true);
+}
+
+void DTF::Form::ProgramControlForm::on_btnSave_clicked()
+{
+    if(m_ui->btnSave->text() == tr("Add"))
+        sendProgramAddRequest();
+    else
+        sendProgramSaveRequest();
+}
+
+void DTF::Form::ProgramControlForm::on_btnRemove_clicked()
+{
+    sendProgramDeleteRequest();
+}

@@ -170,7 +170,7 @@ QList<Model::AccountModel> MySQLDriver::findAllAccounts()
                 "last_name,"+
                 "initials,"+
                 "role "
-                "FROM account;");
+                "FROM account ORDER BY username;");
 
     if(!sql.exec()) {
         m_lastError = sql.lastError().text();
@@ -291,7 +291,6 @@ bool MySQLDriver::saveAccount(Model::AccountModel &account)
 
 bool MySQLDriver::addAccount(Model::AccountModel &account)
 {
-    Q_UNUSED(account)
     bool exists = true;
 
     // Check if account exists
@@ -360,7 +359,7 @@ QString MySQLDriver::lastError()
     QString error = m_lastError;
     m_lastError = "";
 
-    return m_lastError;
+    return error;
 }
 
 bool MySQLDriver::updateAccountLastLogin(Model::AccountModel &account)
@@ -706,7 +705,7 @@ QList<Model::ProgramModel> MySQLDriver::findAllPrograms()
                 "created," +
                 "modified,"+
                 "version "+
-                "FROM program WHERE module = 0;");
+                "FROM program WHERE module = 0 ORDER BY name;");
 
     if(!sql.exec()) {
         m_lastError = sql.lastError().text();
@@ -719,7 +718,7 @@ QList<Model::ProgramModel> MySQLDriver::findAllPrograms()
         model.setId(sql.value(0).toUInt());
         model.setName(sql.value(1).toString());
         model.setText(sql.value(2).toString());
-        model.setModule();
+        model.setProgram();
         model.setCreated(sql.value(5).toDateTime());
         model.setModified(sql.value(6).toDateTime());
         model.setVersion(sql.value(7).toUInt());
@@ -748,7 +747,7 @@ QList<Model::ProgramModel> MySQLDriver::findAllModules()
                 "created," +
                 "modified,"+
                 "version "+
-                "FROM program WHERE module = 1;");
+                "FROM program WHERE module = 1 ORDER BY name;");
 
     if(!sql.exec()) {
         m_lastError = sql.lastError().text();
@@ -774,6 +773,226 @@ QList<Model::ProgramModel> MySQLDriver::findAllModules()
     }
 
     return result;
+}
+
+bool MySQLDriver::deleteProgram(Model::ProgramModel &program)
+{
+    QMutexLocker lock(&m_mutex);
+    Model::ProgramModel model;
+
+    QSqlQuery sql;
+    sql.prepare(QString("DELETE FROM program ") +
+                "WHERE `id` = :id;");
+
+    sql.bindValue(":id", program.id());
+    if(!sql.exec()) {
+        model.setLastError(sql.lastError().text());
+        return false;
+    }
+
+    program = Model::ProgramModel();
+    return true;
+}
+
+bool MySQLDriver::saveProgram(Model::ProgramModel &program)
+{
+    // Check if account exists
+    if(!program.name().isEmpty()) {
+        Model::ProgramModel model;
+        qDebug() << program.isModule();
+        if(program.isModule())
+            model = findModuleByName(program.name());
+       else
+            model = findProgramByName(program.name());
+        if(model.lastError().length()) {
+            m_lastError = model.lastError();
+            return false;
+        }
+
+        if(!model.id()) {
+            program.setLastError("Program not found " + program.name());
+            return false;
+        }
+    } else {
+        program.setLastError("No program name set.");
+        return false;
+    }
+
+    // If program exist, persist data
+    QMutexLocker lock(&m_mutex);
+    QSqlQuery sql;
+    QString sqlString = QString("UPDATE program SET ") +
+                                "text = :text," +
+                                "version = :version WHERE id = :id";
+
+
+    sql.prepare(sqlString);
+
+    sql.bindValue(":text",      program.text());
+    sql.bindValue(":id",        program.id());
+    sql.bindValue(":version",   program.version());
+
+    if(!sql.exec()) {
+        m_lastError = sql.lastError().text();
+        qDebug() << m_lastError;
+        return false;
+    }
+
+    return true;
+}
+
+bool MySQLDriver::addProgram(Model::ProgramModel &program)
+{
+    bool exists = true;
+
+    // Check if account exists
+    if(!program.name().isEmpty()) {
+        Model::ProgramModel model;
+        if(program.isModule())
+            model = findModuleByName(program.name());
+        else
+            model = findProgramByName(program.name());
+        if(model.lastError().length()) {
+            m_lastError = model.lastError();
+            return false;
+        }
+
+        if(model.id()) {
+            program.setLastError("Program already exists " + program.name());
+            return false;
+        }
+
+        exists = (bool)program.id();
+    } else {
+        program.setLastError("No program name set.");
+        return false;
+    }
+
+    if(exists) {
+        program.setLastError("Program already exists " + program.name());
+        return false;
+    }
+
+    // If account not exist, persist data
+    QMutexLocker lock(&m_mutex);
+    QSqlQuery sql;
+    QString sqlString = QString("INSERT INTO program (name, text, account,"
+                                "module, version) VALUES(") +
+            ":name," +
+            ":text," +
+            ":account," +
+            ":module," +
+            ":version" +
+            ");";
+
+
+    sql.prepare(sqlString);
+
+    sql.bindValue(":name",      program.name());
+    sql.bindValue(":text",      program.text());
+    sql.bindValue(":account",   program.account().id());
+    sql.bindValue(":module",    program.isModule());
+    sql.bindValue(":version",   program.version());
+
+    if(!sql.exec()) {
+        m_lastError = sql.lastError().text();
+        qDebug() << m_lastError;
+        return false;
+    }
+
+    return true;
+}
+
+Model::ProgramModel MySQLDriver::findProgramByName(QString name)
+{
+    QMutexLocker lock(&m_mutex);
+    Model::ProgramModel model;
+
+    QSqlQuery sql;
+    sql.prepare(QString("SELECT id,") +
+                "name," +
+                "text," +
+                "account," +
+                "module," +
+                "version," +
+                "created,"+
+                "modified "+
+                "FROM program " +
+                "WHERE `name` = :name AND `module` = 0;");
+
+    sql.bindValue(":name", name);
+    if(!sql.exec()) {
+        model.setLastError(sql.lastError().text());
+        m_lastError = sql.lastError().text();
+        return model;
+    }
+
+    while(sql.next()) {
+        model.setId(sql.value(0).toUInt());
+        model.setName(sql.value(1).toString());
+        model.setText(sql.value(2).toString());
+
+        if(sql.value(4).toBool())
+            model.setModule();
+        else
+            model.setProgram();
+
+        model.setVersion(sql.value(5).toUInt());
+        model.setCreated(sql.value(6).toDateTime());
+        model.setModified(sql.value(7).toDateTime());
+
+        lock.unlock();
+        model.setAccount(findAccountById(sql.value(3).toUInt()));
+        lock.relock();
+    }
+
+    return model;
+}
+
+Model::ProgramModel MySQLDriver::findModuleByName(QString name)
+{
+    QMutexLocker lock(&m_mutex);
+    Model::ProgramModel model;
+
+    QSqlQuery sql;
+    sql.prepare(QString("SELECT id,") +
+                "name," +
+                "text," +
+                "account," +
+                "module," +
+                "version," +
+                "created,"+
+                "modified "+
+                "FROM program " +
+                "WHERE `name` = :name AND `module` = 1;");
+
+    sql.bindValue(":name", name);
+    if(!sql.exec()) {
+        model.setLastError(sql.lastError().text());
+        m_lastError = sql.lastError().text();
+        return model;
+    }
+
+    while(sql.next()) {
+        model.setId(sql.value(0).toUInt());
+        model.setName(sql.value(1).toString());
+        model.setText(sql.value(2).toString());
+
+        if(sql.value(4).toBool())
+            model.setModule();
+        else
+            model.setProgram();
+
+        model.setVersion(sql.value(5).toUInt());
+        model.setCreated(sql.value(6).toDateTime());
+        model.setModified(sql.value(7).toDateTime());
+
+        lock.unlock();
+        model.setAccount(findAccountById(sql.value(3).toUInt()));
+        lock.relock();
+    }
+
+    return model;
 }
 
 } // namespace DataDriver

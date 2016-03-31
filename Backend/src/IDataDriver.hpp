@@ -42,6 +42,11 @@ public:
     virtual bool deleteSessionByToken(QString token) = 0;
     virtual bool updateSession(QString token) = 0;
     virtual Model::RoleModel findRoleById(quint8 id) = 0;
+    virtual bool deleteProgram(Model::ProgramModel &program) = 0;
+    virtual bool saveProgram(Model::ProgramModel &program) = 0;
+    virtual bool addProgram(Model::ProgramModel &program) = 0;
+    virtual Model::ProgramModel findProgramByName(QString name) = 0;
+    virtual Model::ProgramModel findModuleByName(QString name) = 0;
 };
 
 } // namsepace DTF

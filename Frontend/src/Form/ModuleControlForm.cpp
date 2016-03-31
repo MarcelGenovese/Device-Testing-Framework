@@ -26,6 +26,7 @@ void ModuleControlForm::on_lstPrograms_itemSelectionChanged()
         m_ui->txtVersion->setText(QString::number(program.version()));
         m_ui->txtCreated->setText(program.created().toString());
         m_ui->txtModified->setText(program.modified().toString());
+        m_ui->txtTitle->setEnabled(false);
 
         if(program.id()) {
             m_ui->btnSave->setEnabled(true);
@@ -75,6 +76,11 @@ void ModuleControlForm::processModulesRequest(
         }
     } else if(m_ui->lstPrograms->count()) {
         m_ui->lstPrograms->setCurrentRow(0);
+        m_ui->btnRemove->setEnabled(true);
+    } else {
+        m_ui->lstPrograms->clearSelection();
+        m_ui->lstPrograms->clearFocus();
+        m_ui->btnRemove->setEnabled(false);
     }
 
     if(currentHasFocus) {
@@ -188,7 +194,8 @@ void ModuleControlForm::sendProgramDeleteRequest()
             m_ui->lstPrograms->currentItem()
             ->data(Qt::UserRole).value<Model::ProgramModel>();
 
-    m_ui->lstPrograms->setCurrentRow(0);
+    m_ui->lstPrograms->clear();
+    on_toolButton_clicked();
 
     Request::ProgramDeleteRequest* request =
             new Request::ProgramDeleteRequest(program);
@@ -204,7 +211,7 @@ void ModuleControlForm::sendProgramAddRequest()
     program.setName(m_ui->txtTitle->text());
     program.setText(m_ui->txtDescription->text());
     program.setVersion(m_ui->txtVersion->text().toInt());
-    program.setProgram();
+    program.setModule();
 
     Request::ProgramAddRequest* request =
             new Request::ProgramAddRequest(program);
@@ -214,3 +221,53 @@ void ModuleControlForm::sendProgramAddRequest()
 
 } // namespace Form
 } // namespace DTF
+
+void DTF::Form::ModuleControlForm::on_btnSave_clicked()
+{
+    if(m_ui->btnSave->text() == tr("Add"))
+        sendProgramAddRequest();
+    else
+        sendProgramSaveRequest();
+}
+
+void DTF::Form::ModuleControlForm::on_txtTitle_textChanged(const QString &arg1)
+{
+    Q_UNUSED(arg1)
+
+    if(m_ui->txtTitle->text().isEmpty()) {
+        m_ui->btnSave->setEnabled(false);
+        return;
+    }
+
+    m_ui->btnSave->setText(tr("Add"));
+    m_ui->btnSave->setIcon(QIcon(":/img/add_16x16.png"));
+
+    m_ui->btnSave->setEnabled(true);
+
+    for(int i = 0; i < m_ui->lstPrograms->count(); i++) {
+        if(m_ui->lstPrograms->item(i)->text() == m_ui->txtTitle->text()) {
+            m_ui->btnSave->setText(tr("Save"));
+            m_ui->btnSave->setIcon(QIcon(":/img/save_16x16.png"));
+            return;
+        } else {
+            m_ui->btnSave->setText(tr("Add"));
+            m_ui->btnSave->setIcon(QIcon(":/img/add_16x16.png"));
+        }
+     }
+}
+
+void DTF::Form::ModuleControlForm::on_toolButton_clicked()
+{
+    m_ui->txtTitle->setText("");
+    m_ui->txtAuthor->setText("");
+    m_ui->txtCreated->setText("");
+    m_ui->txtModified->setText("");
+    m_ui->txtVersion->setText("");
+    m_ui->txtDescription->setText("");
+    m_ui->txtTitle->setEnabled(true);
+}
+
+void DTF::Form::ModuleControlForm::on_btnRemove_clicked()
+{
+    sendProgramDeleteRequest();
+}

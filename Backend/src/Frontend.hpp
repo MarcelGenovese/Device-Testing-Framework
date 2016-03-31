@@ -10,6 +10,7 @@
 #include "ConfigChild.hpp"
 
 #include "Request/Request.hpp"
+#include "Model/SessionModel.hpp"
 
 
 namespace DTF {
@@ -50,6 +51,9 @@ private:
     void requestAccountAdd(Request::Request &request, QWebSocket *client);
     void requestAccountDelete(Request::Request &request, QWebSocket *client);
     void requestSalt(Request::Request &request);
+    void requestProgramSave(Request::Request &request, QWebSocket *client);
+    void requestProgramAdd(Request::Request &request, Model::SessionModel &session);
+    void requestProgramDelete(Request::Request &request, QWebSocket *client);
 
 private slots:
     void ping();

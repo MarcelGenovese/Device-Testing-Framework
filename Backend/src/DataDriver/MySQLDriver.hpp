@@ -60,6 +60,11 @@ public:
     Model::RoleModel findRoleById(quint8 id);
     QList<Model::ProgramModel> findAllPrograms();
     QList<Model::ProgramModel> findAllModules();
+    bool deleteProgram(Model::ProgramModel &program);
+    bool saveProgram(Model::ProgramModel &program);
+    bool addProgram(Model::ProgramModel &program);
+    Model::ProgramModel findProgramByName(QString name);
+    Model::ProgramModel findModuleByName(QString name);
 };
 
 } // namespace DataDriver
