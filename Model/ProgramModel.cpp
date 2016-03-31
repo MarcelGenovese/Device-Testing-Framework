@@ -45,7 +45,7 @@ QString ProgramModel::text()
 
 AccountModel ProgramModel::account()
 {
-    return value(ACCOUNT).value<AccountModel>();
+    return unserializeFromKey<AccountModel>(ACCOUNT);
 }
 
 bool ProgramModel::isModule()
@@ -75,7 +75,7 @@ void ProgramModel::setText(const QString &value)
 
 void ProgramModel::setAccount(const AccountModel &value)
 {
-    setValue(ACCOUNT, value);
+    serializeToKey(ACCOUNT, value);
 }
 
 void ProgramModel::setCode(const QString &value)

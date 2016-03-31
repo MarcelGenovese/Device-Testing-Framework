@@ -58,6 +58,8 @@ public:
     bool updateSession(QString token);
     QList<Model::RoleModel> findAllRoles();
     Model::RoleModel findRoleById(quint8 id);
+    QList<Model::ProgramModel> findAllPrograms();
+    QList<Model::ProgramModel> findAllModules();
 };
 
 } // namespace DataDriver

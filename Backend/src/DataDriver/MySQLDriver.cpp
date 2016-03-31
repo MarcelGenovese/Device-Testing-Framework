@@ -692,6 +692,90 @@ Model::RoleModel MySQLDriver::findRoleById(quint8 id)
     return model;
 }
 
+QList<Model::ProgramModel> MySQLDriver::findAllPrograms()
+{
+    QMutexLocker lock(&m_mutex);
+    QList<Model::ProgramModel> result;
+
+    QSqlQuery sql;
+    sql.prepare(QString("SELECT id,") +
+                "name," +
+                "text," +
+                "account," +
+                "module," +
+                "created," +
+                "modified,"+
+                "version "+
+                "FROM program WHERE module = 0;");
+
+    if(!sql.exec()) {
+        m_lastError = sql.lastError().text();
+        qDebug() << m_lastError;
+        return result;
+    }
+
+    while(sql.next()) {
+        Model::ProgramModel model;
+        model.setId(sql.value(0).toUInt());
+        model.setName(sql.value(1).toString());
+        model.setText(sql.value(2).toString());
+        model.setModule();
+        model.setCreated(sql.value(5).toDateTime());
+        model.setModified(sql.value(6).toDateTime());
+        model.setVersion(sql.value(7).toUInt());
+
+        lock.unlock();
+        model.setAccount(findAccountById(sql.value(3).toUInt()));
+        lock.relock();
+
+        result << model;
+    }
+
+    return result;
+}
+
+QList<Model::ProgramModel> MySQLDriver::findAllModules()
+{
+    QMutexLocker lock(&m_mutex);
+    QList<Model::ProgramModel> result;
+
+    QSqlQuery sql;
+    sql.prepare(QString("SELECT id,") +
+                "name," +
+                "text," +
+                "account," +
+                "module," +
+                "created," +
+                "modified,"+
+                "version "+
+                "FROM program WHERE module = 1;");
+
+    if(!sql.exec()) {
+        m_lastError = sql.lastError().text();
+        qDebug() << m_lastError;
+        return result;
+    }
+
+    while(sql.next()) {
+        Model::ProgramModel model;
+        model.setId(sql.value(0).toUInt());
+        model.setName(sql.value(1).toString());
+        model.setText(sql.value(2).toString());
+        model.setModule();
+        model.setCreated(sql.value(5).toDateTime());
+        model.setModified(sql.value(6).toDateTime());
+        model.setVersion(sql.value(7).toUInt());
+
+        lock.unlock();
+        model.setAccount(findAccountById(sql.value(3).toUInt()));
+        lock.relock();
+
+        result << model;
+    }
+
+    return result;
+}
+
 } // namespace DataDriver
 } // namespace DTF
 

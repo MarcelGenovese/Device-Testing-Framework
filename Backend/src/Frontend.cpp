@@ -105,12 +105,28 @@ void Frontend::response(Request::Request &request, QWebSocket *client)
 
 void Frontend::requestModules(Request::Request &request, QWebSocket *client)
 {
-    request.setLastError("Not implemented yet.");
+    Q_UNUSED(client)
+    auto modules = CORE->data().findAllModules();
+
+    if(!modules.isEmpty()) {
+        request.setModels(modules);
+        request.setSuccess();
+    } else {
+        request.setLastError(tr("Empty resultset"));
+    }
 }
 
 void Frontend::requestPrograms(Request::Request &request, QWebSocket *client)
 {
-    request.setLastError("Not implemented yet.");
+    Q_UNUSED(client)
+    auto programs = CORE->data().findAllPrograms();
+
+    if(!programs.isEmpty()) {
+        request.setModels(programs);
+        request.setSuccess();
+    } else {
+        request.setLastError(tr("Empty resultset"));
+    }
 }
 
 void Frontend::requestRoles(Request::Request &request)

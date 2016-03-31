@@ -7,6 +7,7 @@
 #include "Model/AccountModel.hpp"
 #include "Model/SessionModel.hpp"
 #include "Model/RoleModel.hpp"
+#include "Model/ProgramModel.hpp"
 
 namespace DTF {
 
@@ -24,6 +25,8 @@ public:
     virtual Model::AccountModel findAccountById(quint32 id) = 0;
     virtual Model::AccountModel findAccountByUsername(QString username) = 0;
     virtual QList<Model::AccountModel> findAllAccounts() = 0;
+    virtual QList<Model::ProgramModel> findAllPrograms() = 0;
+    virtual QList<Model::ProgramModel> findAllModules() = 0;
     virtual QList<Model::RoleModel> findAllRoles() = 0;
     virtual bool deleteAccount(Model::AccountModel &account) = 0;
     virtual bool saveAccount(Model::AccountModel &account) = 0;

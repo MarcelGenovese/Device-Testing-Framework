@@ -1,8 +1,8 @@
--- MySQL dump 10.13  Distrib 5.6.27, for debian-linux-gnu (x86_64)
+-- MySQL dump 10.13  Distrib 5.7.9, for Win64 (x86_64)
 --
--- Host: localhost    Database: willich_pruefung
+-- Host: 127.0.0.1    Database: willich_pruefung
 -- ------------------------------------------------------
--- Server version	5.6.27-0ubuntu1
+-- Server version	5.7.10-log
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
@@ -32,8 +32,9 @@ CREATE TABLE `account` (
   `first_name` varchar(45) NOT NULL,
   `last_name` varchar(45) NOT NULL,
   `initials` varchar(4) NOT NULL,
+  `role` tinyint(3) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -42,7 +43,7 @@ CREATE TABLE `account` (
 
 LOCK TABLES `account` WRITE;
 /*!40000 ALTER TABLE `account` DISABLE KEYS */;
-INSERT INTO `account` VALUES (2,'marcelgenovese','64245d52c7384994467f0a17f49219fe4bcb666ed2bae8212b62b2233bf2762f480ae7b320116cc83715ae496b89a295e5b1a1bfb4d8cb9023a35c6e92c5993c','=)(Tn','2015-12-22 14:02:42','2016-01-11 21:09:48','Marcel','Genovese','MaGe'),(3,'anatolisaiz','','','2015-12-22 14:02:42',NULL,'','',''),(4,'benjaminfritsch','','','2015-12-27 11:38:13',NULL,'','','');
+INSERT INTO `account` VALUES (2,'marcelgenovese','20eef090a2697960aa903f0506d3073e32d8f55bf5d7cd8cf96fcbe51f14b719f91bad8fb1305797abbc6fd18978bb0b4b6fbe40b59ce3c1826b35ae6bf1c20f','=)(Tn','2015-12-22 14:02:42','2016-03-31 12:43:57','Marcel','Genovese','MaGe',1),(11,'anatolisaiz','4e3dfaa3c7d339cef649d6d4cc7bccc7c80fcd0276b66825f965937a7f58f57f5c3b4ce316e779a1236b9f0e01066a2084924ff2b0dd8577bab5235cd12735aa','NOTIM','2016-03-22 12:57:06','2016-03-22 12:57:21','Anatoli','Saiz','AnSa',2);
 /*!40000 ALTER TABLE `account` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -80,14 +81,17 @@ DROP TABLE IF EXISTS `program`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `program` (
-  `id` int(6) unsigned NOT NULL,
+  `id` int(6) unsigned NOT NULL AUTO_INCREMENT,
   `name` varchar(45) NOT NULL,
   `text` varchar(255) NOT NULL,
   `account` int(10) unsigned NOT NULL,
   `module` tinyint(1) unsigned NOT NULL DEFAULT '0',
   `code` mediumtext NOT NULL,
+  `created` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `modified` timestamp NULL DEFAULT NULL,
+  `version` smallint(4) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -96,6 +100,7 @@ CREATE TABLE `program` (
 
 LOCK TABLES `program` WRITE;
 /*!40000 ALTER TABLE `program` DISABLE KEYS */;
+INSERT INTO `program` VALUES (1,'Test Program','Test 123345 5465hjk hjk hkjh',2,0,'\'\'','2016-03-31 12:33:51',NULL,10000);
 /*!40000 ALTER TABLE `program` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -148,6 +153,7 @@ CREATE TABLE `session` (
 
 LOCK TABLES `session` WRITE;
 /*!40000 ALTER TABLE `session` DISABLE KEYS */;
+INSERT INTO `session` VALUES ('{0591be37-475d-4738-9f44-b5482aea1e27}',2,'2016-03-31 12:46:08',1);
 /*!40000 ALTER TABLE `session` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -160,4 +166,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2016-01-11 22:18:45
+-- Dump completed on 2016-03-31 14:45:48
