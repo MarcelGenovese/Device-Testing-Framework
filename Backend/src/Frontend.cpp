@@ -103,6 +103,16 @@ void Frontend::response(Request::Request &request, QWebSocket *client)
     client->sendBinaryMessage(request.data());
 }
 
+void Frontend::requestModules(Request::Request &request, QWebSocket *client)
+{
+    request.setLastError("Not implemented yet.");
+}
+
+void Frontend::requestPrograms(Request::Request &request, QWebSocket *client)
+{
+    request.setLastError("Not implemented yet.");
+}
+
 void Frontend::requestRoles(Request::Request &request)
 {
     auto roles = CORE->data().findAllRoles();
@@ -281,6 +291,12 @@ void Frontend::processBinaryMessage(QByteArray message)
 
             case Request::Request::getRequestType("AccountSaveRequest"):
                 requestAccountSave(request, client); break;
+
+            case Request::Request::getRequestType("ModulesRequest"):
+                requestModules(request, client); break;
+
+            case Request::Request::getRequestType("ProgramsRequest"):
+                requestPrograms(request, client); break;
 
             default:
     #ifdef QT_DEBUG

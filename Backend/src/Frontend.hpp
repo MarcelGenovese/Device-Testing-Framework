@@ -40,6 +40,8 @@ private:
 
     void response(Request::Request &request, QWebSocket *client);
 
+    void requestModules(Request::Request &request, QWebSocket *client);
+    void requestPrograms(Request::Request &request, QWebSocket *client);
     void requestRoles(Request::Request &request);
     void requestAccounts(Request::Request &request);
     void requestLogin(Request::Request &request, QWebSocket *client);
