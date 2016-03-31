@@ -3,7 +3,7 @@
 
 #include <QMetaType>
 #include "AccountModel.hpp"
-
+#include <QDateTime>
 #include "Model.hpp"
 
 namespace DTF {
@@ -28,6 +28,14 @@ public:
     void setCode(const QString &value);
     void setModule();
     void setProgram();
+    void setVersion(quint16 version);
+    quint16 version();
+
+    QDateTime created();
+    void setCreated(const QDateTime &value);
+
+    QDateTime modified();
+    void setModified(const QDateTime &value);
 
 
 private:
@@ -37,7 +45,10 @@ private:
         TEXT,
         ACCOUNT,
         MODULE,
-        CODE
+        CODE,
+        CREATED,
+        MODIFIED,
+        VERSION
     };
 };
 

@@ -5,7 +5,6 @@
 #include "../Request/Request.hpp"
 #include "MG/Qt/Overlay.hpp"
 
-
 namespace DTF {
 namespace Form {
 
@@ -44,15 +43,15 @@ private:
     void processRolesRequest(Request::Request &request);
     void sendAccountsRequest();
     void sendRolesRequest();
+    void sendAccountSaveRequest();
+    void sendAccountDeleteRequest();
+    void sendAccountAddRequest();
 
     bool m_lockEdit = false;
     bool m_firstLoad = true;
 
     MG::Qt::Overlay m_overlay;
 
-    void sendAccountSaveRequest();
-    void sendAccountDeleteRequest();
-    void sendAccountAddRequest();
 };
 
 } // namespace Form

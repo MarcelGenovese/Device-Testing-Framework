@@ -9,6 +9,25 @@ ProgramModel::ProgramModel()
 
 }
 
+void ProgramModel::setCreated(const QDateTime &value)
+{
+    setValue(CREATED, value);
+}
+QDateTime ProgramModel::modified()
+{
+    return value(MODIFIED).toDateTime();
+}
+
+QDateTime ProgramModel::created()
+{
+    return value(CREATED).toDateTime();
+}
+
+void ProgramModel::setModified(const QDateTime &value)
+{
+    setValue(MODIFIED, value);
+}
+
 quint32 ProgramModel::id()
 {
     return value(ID).toUInt();
@@ -72,6 +91,16 @@ void ProgramModel::setModule()
 void ProgramModel::setProgram()
 {
     setValue(MODULE, 0);
+}
+
+void ProgramModel::setVersion(quint16 version)
+{
+    setValue(VERSION, version);
+}
+
+quint16 ProgramModel::version()
+{
+    return value(VERSION).toInt();
 }
 
 } // namespace Model

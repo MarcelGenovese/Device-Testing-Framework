@@ -154,3 +154,17 @@ void DTF::Form::MainForm::on_actionPrograms_triggered()
                 this, &MainForm::showContent);
     }
 }
+
+void DTF::Form::MainForm::on_actionModules_triggered()
+{
+    clearLayoutContent();
+    if(!m_ui->layoutContent->count()) {
+        ModuleControlForm *form = new ModuleControlForm();
+
+        m_ui->layoutContent->addWidget(form);
+        m_ui->pages->setCurrentIndex(1);
+
+        connect(form, &ModuleControlForm::destroyed,
+                this, &MainForm::showContent);
+    }
+}

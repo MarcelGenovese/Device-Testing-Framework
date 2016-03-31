@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ui version="4.0">
- <class>ProgramControlForm</class>
- <widget class="QWidget" name="ProgramControlForm">
+ <class>DTF::Form::ProgramControlForm</class>
+ <widget class="QWidget" name="DTF::Form::ProgramControlForm">
   <property name="geometry">
    <rect>
     <x>0</x>
@@ -54,7 +54,7 @@
       <number>20</number>
      </property>
      <item>
-      <widget class="QListWidget" name="lstModules">
+      <widget class="QListWidget" name="lstPrograms">
        <property name="minimumSize">
         <size>
          <width>200</width>
@@ -82,7 +82,7 @@
         </widget>
        </item>
        <item row="0" column="1">
-        <widget class="QLineEdit" name="txtUsername_2">
+        <widget class="QLineEdit" name="txtTitle">
          <property name="minimumSize">
           <size>
            <width>0</width>
@@ -108,7 +108,7 @@
         </widget>
        </item>
        <item row="1" column="1">
-        <widget class="QLineEdit" name="txtFirstName_2"/>
+        <widget class="QLineEdit" name="txtDescription"/>
        </item>
        <item row="2" column="0">
         <widget class="QLabel" name="label_12">
@@ -118,7 +118,7 @@
         </widget>
        </item>
        <item row="2" column="1">
-        <widget class="QLineEdit" name="txtLastName_2"/>
+        <widget class="QLineEdit" name="txtVersion"/>
        </item>
        <item row="3" column="0">
         <widget class="QLabel" name="label_13">
@@ -128,7 +128,7 @@
         </widget>
        </item>
        <item row="3" column="1">
-        <widget class="QLineEdit" name="txtInitials_2"/>
+        <widget class="QLineEdit" name="txtAuthor"/>
        </item>
        <item row="4" column="0">
         <widget class="QLabel" name="label_14">
@@ -138,7 +138,7 @@
         </widget>
        </item>
        <item row="4" column="1">
-        <widget class="QLineEdit" name="txtPassword_2">
+        <widget class="QLineEdit" name="txtCreated">
          <property name="frame">
           <bool>true</bool>
          </property>
@@ -155,7 +155,7 @@
         </widget>
        </item>
        <item row="5" column="1">
-        <widget class="QLineEdit" name="txtCreated_2">
+        <widget class="QLineEdit" name="txtModified">
          <property name="readOnly">
           <bool>true</bool>
          </property>
@@ -188,7 +188,7 @@
       </spacer>
      </item>
      <item row="0" column="0">
-      <widget class="QToolButton" name="btnRemove_2">
+      <widget class="QToolButton" name="btnRemove">
        <property name="enabled">
         <bool>false</bool>
        </property>
@@ -209,7 +209,7 @@
       </widget>
      </item>
      <item row="0" column="4">
-      <widget class="QPushButton" name="btnSave2">
+      <widget class="QPushButton" name="btnSave">
        <property name="enabled">
         <bool>false</bool>
        </property>
@@ -223,7 +223,7 @@
       </widget>
      </item>
      <item row="0" column="1">
-      <widget class="QToolButton" name="toolButton_3">
+      <widget class="QToolButton" name="toolButton">
        <property name="text">
         <string>Add</string>
        </property>
