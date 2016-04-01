@@ -163,6 +163,9 @@ void LoginForm::requestCompleted(Request::Request request)
                     data.setValue(account);
                     m_ui->lstAccounts->addItem(account.username(), data);
                 }
+                QSettings settings;
+                if(settings.value("connection/user").toString().length())
+                    m_ui->lstAccounts->setCurrentText(settings.value("connection/user").toString());
                 m_ui->txtPassword->setFocus();
 
                 m_overlay.hide();
@@ -243,8 +246,11 @@ void LoginForm::checkForm()
             m_ui->txtPassword->text().trimmed().isEmpty() ||
             m_ui->lstAccounts->currentText().trimmed().isEmpty()) {
         m_ui->btnLogin->setEnabled(false);
-    } else
+    } else {
+        QSettings settings;
+        settings.setValue("connection/user", m_ui->lstAccounts->currentText());
         m_ui->btnLogin->setEnabled(true);
+    }
 
     QString hostName = m_ui->txtConnectionName->text();
     if(hostName.length() && CORE->hostExists(hostName)) {

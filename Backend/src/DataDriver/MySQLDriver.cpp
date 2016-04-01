@@ -995,6 +995,16 @@ Model::ProgramModel MySQLDriver::findModuleByName(QString name)
     return model;
 }
 
+QList<Model::LogModel> MySQLDriver::getLogsByRange(quint32 start, quint32 limit)
+{
+    m_lastError = "Not implemented yet.";
+}
+
+bool MySQLDriver::addLog(Model::LogModel)
+{
+    m_lastError = "Not implemented yet.";
+}
+
 } // namespace DataDriver
 } // namespace DTF
 

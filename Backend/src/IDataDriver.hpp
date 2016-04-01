@@ -8,6 +8,7 @@
 #include "Model/SessionModel.hpp"
 #include "Model/RoleModel.hpp"
 #include "Model/ProgramModel.hpp"
+#include "Model/LogModel.hpp"
 
 namespace DTF {
 
@@ -47,6 +48,8 @@ public:
     virtual bool addProgram(Model::ProgramModel &program) = 0;
     virtual Model::ProgramModel findProgramByName(QString name) = 0;
     virtual Model::ProgramModel findModuleByName(QString name) = 0;
+    virtual QList<Model::LogModel> getLogsByRange(quint32 start, quint32 limit) = 0;
+    virtual bool addLog(Model::LogModel) = 0;
 };
 
 } // namsepace DTF
