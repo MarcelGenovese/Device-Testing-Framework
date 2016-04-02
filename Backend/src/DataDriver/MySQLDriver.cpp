@@ -1000,9 +1000,31 @@ QList<Model::LogModel> MySQLDriver::getLogsByRange(quint32 start, quint32 limit)
     m_lastError = "Not implemented yet.";
 }
 
-bool MySQLDriver::addLog(Model::LogModel)
+bool MySQLDriver::addLog(Model::LogModel &log)
 {
-    m_lastError = "Not implemented yet.";
+    QMutexLocker lock(&m_mutex);
+    QSqlQuery sql;
+    QString sqlString = QString("INSERT INTO log (priority, text, account) "
+                                "VALUES (") +
+            ":priority," +
+            ":text," +
+            ":account" +
+            ");";
+
+
+    sql.prepare(sqlString);
+
+    sql.bindValue(":priority",  log.priority());
+    sql.bindValue(":text",      log.text());
+    sql.bindValue(":account",   log.account().id());
+
+    if(!sql.exec()) {
+        m_lastError = sql.lastError().text();
+        qDebug() << m_lastError;
+        return false;
+    }
+
+    return true;
 }
 
 } // namespace DataDriver

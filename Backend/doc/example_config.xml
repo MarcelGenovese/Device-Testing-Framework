@@ -65,7 +65,7 @@
 
     <logging>
         <db>
-          <driver>database</driver>
+          <driver>data</driver>
         </db>
     </logging>
 </config>

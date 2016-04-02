@@ -1,5 +1,6 @@
 #include "Log.hpp"
 #include "LogDriver/ConsoleDriver.hpp"
+#include "LogDriver/DataDriver.hpp"
 
 #include <QMutexLocker>
 #include "ConfigChild.hpp"
@@ -12,6 +13,7 @@ Log::Log(QObject *parent)
     : QObject(parent)
 {
     registerDriver("console",  LogDriver::ConsoleDriver::create);
+    registerDriver("data",     LogDriver::DataDriver::create);
 
     loadDriver("console", ConfigChild());
 }
@@ -98,13 +100,16 @@ void Log::fatal(const QString &msg, const QMap<QString, QVariant> *params)
 
 bool Log::loadDriver(QString driver, const ConfigChild& config)
 {
-    if(!driverRegistered(driver))
+    if(!driverRegistered(driver)) {
+        m_lastError = "Driver not found: " + driver;
         return false;
+    }
 
     m_loadedDrivers[driver] = m_createFunctions[driver](config);
 
     if(!m_loadedDrivers[driver]) {
-        m_loadedDrivers.remove("driver");
+        m_lastError = "Cannot load driver: " + driver;
+        m_loadedDrivers.remove(driver);
         return false;
     }
 
@@ -114,12 +119,17 @@ bool Log::loadDriver(QString driver, const ConfigChild& config)
 bool Log::loadDrivers(ConfigChild &config)
 {
     foreach(ConfigChild driverConfig, config.getChilds()) {
-        if(!loadDriver(driverConfig.key(), driverConfig)) {
+        if(!loadDriver(driverConfig.findChildByKey("driver")->value().toString(), driverConfig)) {
             return false;
         }
     }
 
     return true;
+}
+
+QString Log::lastError()
+{
+    return m_lastError;
 }
 
 

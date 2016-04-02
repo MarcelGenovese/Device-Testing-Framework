@@ -174,10 +174,15 @@ void Frontend::requestLogin(Request::Request &request, QWebSocket *client)
     // LOGIN OK CREATE SESSION HERE
     Model::SessionModel session;
     CORE->data().updateAccountLastLogin(account);
+    QMap<QString, QVariant> params;
+    params["account"].setValue(account);
+
     if(CORE->data().findValidMasterSession().isMaster()) {
         session = CORE->data().createSession(account);
+        CORE->log().info(QString("[IFACE] Master login [") + client->peerAddress().toString() + "]", &params);
     } else {
         session = CORE->data().createMasterSession(account);
+        CORE->log().info(QString("[IFACE] Slave login [") + client->peerAddress().toString() + "]", &params);
     }
 
     QVariant sessionProperty;
@@ -203,6 +208,10 @@ void Frontend::requestLogout(Request::Request &request, QWebSocket *client)
     client->setProperty("session", sessionObj);
 
     if(CORE->data().deleteSessionByToken(session.token())) {
+        QMap<QString, QVariant> params;
+        params["account"].setValue(session.account());
+        CORE->log().info(QString("[IFACE] Logout [") + client->peerAddress().toString() + "]", &params);
+
         request.setSuccess();
     }
 }

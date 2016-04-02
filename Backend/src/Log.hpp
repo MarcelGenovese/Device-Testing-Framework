@@ -36,6 +36,8 @@ public:
     bool loadDriver(QString driver, const ConfigChild& config);
     bool loadDrivers(ConfigChild &config);
 
+    QString lastError();
+
 signals:
     void fatalRaised(int returnCode);
 
@@ -46,6 +48,7 @@ private:
     void registerDriver(QString driver, ILogDriver::pCreateLogDriver pCreate);
     QMap<QString, ILogDriver*> m_drivers;
     bool driverRegistered(QString driver);
+    QString m_lastError;
 };
 
 } // namespace DTF

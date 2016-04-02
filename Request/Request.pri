@@ -12,7 +12,9 @@ HEADERS += \
     $$PWD/ProgramDeleteRequest.hpp \
     $$PWD/ProgramSaveRequest.hpp \
     $$PWD/ProgramsRequest.hpp \
-    $$PWD/ModulesRequest.hpp
+    $$PWD/ModulesRequest.hpp \
+    $$PWD/LogsRequest.hpp \
+    $$PWD/LogClearRequest.hpp
 
 SOURCES += \
     $$PWD/Request.cpp \
@@ -28,4 +30,6 @@ SOURCES += \
     $$PWD/ProgramDeleteRequest.cpp \
     $$PWD/ProgramSaveRequest.cpp \
     $$PWD/ProgramsRequest.cpp \
-    $$PWD/ModulesRequest.cpp
+    $$PWD/ModulesRequest.cpp \
+    $$PWD/LogsRequest.cpp \
+    $$PWD/LogClearRequest.cpp

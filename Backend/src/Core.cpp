@@ -59,6 +59,11 @@ bool Core::bootstrap()
     }
 
     // Initialize log objects
+    log() << "[CORE] Loading logging drivers";
+    if(!m_log.loadDrivers(config().get("logging"))) {
+        log().fatal("[LOG] " + m_log.lastError());
+        return exit(EXIT_FAILURE);
+    }
     // @TODO Log into data backend (i.e. MySQL) via IDataDriver
 
     // Initialize devices

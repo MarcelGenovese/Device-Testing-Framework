@@ -49,7 +49,7 @@ public:
     virtual Model::ProgramModel findProgramByName(QString name) = 0;
     virtual Model::ProgramModel findModuleByName(QString name) = 0;
     virtual QList<Model::LogModel> getLogsByRange(quint32 start, quint32 limit) = 0;
-    virtual bool addLog(Model::LogModel) = 0;
+    virtual bool addLog(Model::LogModel &log) = 0;
 };
 
 } // namsepace DTF

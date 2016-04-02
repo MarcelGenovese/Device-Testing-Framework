@@ -5,6 +5,7 @@
 #include "AccountControlForm.hpp"
 #include "ProgramControlForm.hpp"
 #include "ModuleControlForm.hpp"
+#include "LogControlForm.hpp"
 
 namespace DTF {
 namespace Form {
@@ -165,6 +166,21 @@ void DTF::Form::MainForm::on_actionModules_triggered()
         m_ui->pages->setCurrentIndex(1);
 
         connect(form, &ModuleControlForm::destroyed,
+                this, &MainForm::showContent);
+    }
+}
+
+void DTF::Form::MainForm::on_actionLog_triggered()
+{
+    clearLayoutContent();
+    if(!m_ui->layoutContent->count()) {
+        LogControlForm *form = new LogControlForm();
+
+        m_ui->layoutContent->addWidget(form);
+        form->show();
+        m_ui->pages->setCurrentIndex(1);
+
+        connect(form, &LogControlForm::destroyed,
                 this, &MainForm::showContent);
     }
 }
