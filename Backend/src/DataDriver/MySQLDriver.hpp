@@ -65,8 +65,9 @@ public:
     bool addProgram(Model::ProgramModel &program);
     Model::ProgramModel findProgramByName(QString name);
     Model::ProgramModel findModuleByName(QString name);
-    QList<Model::LogModel> getLogsByRange(quint32 start, quint32 limit);
+    QList<Model::LogModel> getLogsByFilter(Model::FilterModel filter);
     bool addLog(Model::LogModel &log);
+    void clearLog();
 };
 
 } // namespace DataDriver

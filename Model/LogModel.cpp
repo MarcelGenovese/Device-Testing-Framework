@@ -31,7 +31,7 @@ QString LogModel::text()
 
 AccountModel LogModel::account()
 {
-    return value(ACCOUNT).value<AccountModel>();
+    return unserializeFromKey<AccountModel>(ACCOUNT);
 }
 
 void LogModel::setId(quint32 value)
@@ -56,7 +56,7 @@ void LogModel::setText(const QString &value)
 
 void LogModel::setAccount(const AccountModel &value)
 {
-    setValue(ACCOUNT, value);
+    serializeToKey(ACCOUNT, value);
 }
 
 } // namespace Model

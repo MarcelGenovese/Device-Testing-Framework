@@ -5,6 +5,8 @@
 #include "Request/LoginRequest.hpp"
 #include "Request/SessionCreatedRequest.hpp"
 #include <QTimer>
+#include "Model/LogModel.hpp"
+#include "Model/FilterModel.hpp"
 
 namespace DTF {
 
@@ -321,6 +323,31 @@ void Frontend::requestProgramDelete(Request::Request &request, QWebSocket *clien
     request.setSuccess();
 }
 
+void Frontend::requestLogs(Request::Request &request, QWebSocket *client)
+{
+    QList<Model::LogModel> logs;
+    Model::FilterModel filter = request.getModel<Model::FilterModel>();
+
+    logs = CORE->data().getLogsByFilter(filter);
+
+    if(CORE->data().lastError().length()) {
+        request.setLastError(CORE->data().lastError());
+    } else {
+        request.setModels(logs);
+        request.setSuccess();
+    }
+}
+
+void Frontend::requestLogClear(Request::Request &request, QWebSocket *client)
+{
+    CORE->data().clearLog();
+    if(CORE->data().lastError().length()) {
+        request.setLastError(CORE->data().lastError());
+    } else {
+        request.setSuccess();
+    }
+}
+
 void Frontend::processBinaryMessage(QByteArray message)
 {
 #ifdef QT_DEBUG
@@ -381,6 +408,12 @@ void Frontend::processBinaryMessage(QByteArray message)
 
             case Request::Request::getRequestType("SaveProgramRequest"):
                 requestProgramSave(request, client); break;
+
+            case Request::Request::getRequestType("LogClearRequest"):
+                requestLogClear(request, client); break;
+
+            case Request::Request::getRequestType("LogsRequest"):
+                requestLogs(request, client); break;
 
             default:
     #ifdef QT_DEBUG

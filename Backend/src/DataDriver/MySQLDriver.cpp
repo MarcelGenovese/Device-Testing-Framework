@@ -995,9 +995,82 @@ Model::ProgramModel MySQLDriver::findModuleByName(QString name)
     return model;
 }
 
-QList<Model::LogModel> MySQLDriver::getLogsByRange(quint32 start, quint32 limit)
+QList<Model::LogModel> MySQLDriver::getLogsByFilter(Model::FilterModel filter)
 {
-    m_lastError = "Not implemented yet.";
+    QMutexLocker lock(&m_mutex);
+    QList<Model::LogModel> result;
+    QList<QString> conditions;
+    QString strFilter;
+
+    if(filter.account().id()) {
+        conditions.append(QString("account = ") + QString::number(filter.account().id()));
+    }
+
+    if(filter.priority() >= 0) {
+        conditions.append(QString("priority >= ") + QString::number(filter.priority()));
+    }
+
+    if(filter.created().isValid()) {
+        conditions.append(QString("created >= :created"));
+    }
+
+    if(filter.text().length()) {
+        conditions.append("text LIKE :text");
+    }
+
+    if(conditions.count()) {
+        strFilter = "WHERE ";
+        foreach(auto condition, conditions) {
+            strFilter += condition + " AND ";
+        }
+        strFilter.truncate(strFilter.length()-4);
+    }
+    qDebug() << strFilter;
+
+    QString limit;
+    if(filter.limit() >= 99 || filter.limit() <= 0) {
+        limit = "LIMIT 99";
+    } else
+        limit = "LIMIT " + QString::number(filter.limit());
+
+    QSqlQuery sql;
+    sql.prepare(QString("SELECT id,") +
+                "priority," +
+                "created," +
+                "text," +
+                "account " +
+                "FROM log " + strFilter + " ORDER BY created DESC "+limit+";");
+
+    if(filter.text().length()) {
+        sql.bindValue(":text", "%"+filter.text()+"%");
+    }
+
+    if(filter.created().isValid()) {
+        sql.bindValue(":created", filter.created().toString("yyyy-MM-dd hh:mm:ss"));
+    }
+
+    if(!sql.exec()) {
+        m_lastError = sql.lastError().text();
+        qDebug() << m_lastError;
+        return result;
+    }
+
+    while(sql.next()) {
+        Model::LogModel model;
+        model.setId(sql.value(0).toUInt());
+        model.setPriority(sql.value(1).toUInt());
+        model.setCreated(sql.value(2).toDateTime());
+        model.setText(sql.value(3).toString());
+
+
+        lock.unlock();
+        model.setAccount(findAccountById(sql.value(4).toUInt()));
+        lock.relock();
+
+        result << model;
+    }
+
+    return result;
 }
 
 bool MySQLDriver::addLog(Model::LogModel &log)
@@ -1025,6 +1098,15 @@ bool MySQLDriver::addLog(Model::LogModel &log)
     }
 
     return true;
+}
+
+void MySQLDriver::clearLog()
+{
+    QMutexLocker lock(&m_mutex);
+
+    QSqlQuery sql;
+    sql.prepare(QString("DELETE from log;"));
+    sql.exec();
 }
 
 } // namespace DataDriver

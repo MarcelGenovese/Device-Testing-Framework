@@ -6,6 +6,7 @@
 #include "AccountModel.hpp"
 #include <QtGlobal>
 #include <QString>
+#include <QDateTime>
 
 namespace DTF {
 namespace Model {
@@ -20,12 +21,14 @@ public:
     qint16  limit();
     AccountModel account();
     QString text();
+    QDateTime created();
 
     void setId(quint32 id = 0);
     void setPriority(qint16  priority = -1);
     void setLimit(qint16  limit = -1);
     void setAccount(AccountModel &account);
     void setText(QString text = "");
+    void setCreated(QDateTime created);
 
 private:
     enum {

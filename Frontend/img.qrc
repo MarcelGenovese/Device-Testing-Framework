@@ -25,5 +25,10 @@
         <file>img/start_32x32.png</file>
         <file>img/stop_32x32.png</file>
         <file>img/success.png</file>
+        <file>img/priority_0.png</file>
+        <file>img/priority_1.png</file>
+        <file>img/priority_2.png</file>
+        <file>img/priority_3.png</file>
+        <file>img/priority_4.png</file>
     </qresource>
 </RCC>

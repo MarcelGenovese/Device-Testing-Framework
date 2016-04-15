@@ -35,6 +35,11 @@ QString FilterModel::text()
     return value(TEXT).toString();
 }
 
+QDateTime FilterModel::created()
+{
+    return value(DATETIME).toDateTime();
+}
+
 void FilterModel::setId(quint32 id)
 {
     setValue(ID, id);
@@ -58,6 +63,11 @@ void FilterModel::setAccount(AccountModel &account)
 void FilterModel::setText(QString text)
 {
     setValue(TEXT, text);
+}
+
+void FilterModel::setCreated(QDateTime created)
+{
+    setValue(DATETIME, created);
 }
 
 } // namespace Model
