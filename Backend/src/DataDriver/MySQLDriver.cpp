@@ -1025,7 +1025,6 @@ QList<Model::LogModel> MySQLDriver::getLogsByFilter(Model::FilterModel filter)
         }
         strFilter.truncate(strFilter.length()-4);
     }
-    qDebug() << strFilter;
 
     QString limit;
     if(filter.limit() >= 99 || filter.limit() <= 0) {
@@ -1093,7 +1092,6 @@ bool MySQLDriver::addLog(Model::LogModel &log)
 
     if(!sql.exec()) {
         m_lastError = sql.lastError().text();
-        qDebug() << m_lastError;
         return false;
     }
 
@@ -1105,8 +1103,61 @@ void MySQLDriver::clearLog()
     QMutexLocker lock(&m_mutex);
 
     QSqlQuery sql;
-    sql.prepare(QString("DELETE from log;"));
+    sql.prepare(QString("TRUNCATE log;"));
     sql.exec();
+}
+
+Model::SessionModel MySQLDriver::findValidSlaveSession()
+{
+    QMutexLocker lock(&m_mutex);
+    Model::SessionModel model;
+
+    QSqlQuery sql;
+    sql.prepare(QString("SELECT token, account, expire, master FROM session ") +
+                        "WHERE master = 0 AND expire >= NOW() " +
+                        "ORDER BY expire LIMIT 1;");
+
+    if(!sql.exec()) {
+        m_lastError = sql.lastError().text();
+        return model;
+    }
+
+    quint32 accountId = 0;
+    while(sql.next()) {
+        model.setToken(sql.value(0).toString());
+        accountId = sql.value(1).toUInt();
+        model.setExpire(sql.value(2).toDateTime());
+        if(sql.value(3).toBool())
+            model.setMaster();
+    }
+
+    if(!model.token().isEmpty()) {
+        lock.unlock();
+        model.setAccount(findAccountById(accountId));
+        lock.relock();
+        if(!model.account().id()) // Session user not valid
+            return Model::SessionModel();
+    } else
+        return Model::SessionModel();
+
+    return model;
+}
+
+bool MySQLDriver::slaveSessionToMaster(QString token)
+{
+    QMutexLocker lock(&m_mutex);
+    QSqlQuery sql;
+    sql.prepare(QString("UPDATE session SET master = 1 ") +
+                        "WHERE token = :token;");
+
+    sql.bindValue(":token", token);
+
+    if(!sql.exec()) {
+        m_lastError = sql.lastError().text();
+        return false;
+    }
+
+    return true;
 }
 
 } // namespace DataDriver

@@ -96,7 +96,6 @@ void LogControlForm::onRequestFinished(Request::Request request)
                     m_ui->lstLog->setItem(i, 4, new QTableWidgetItem(log.account().username()));
                     // Text
                     m_ui->lstLog->setItem(i, 5, new QTableWidgetItem(log.text()));
-qDebug() << "Username: " << log.account().username();
                     i++;
                 }
             }

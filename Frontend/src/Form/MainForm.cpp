@@ -2,6 +2,7 @@
 #include "ui_MainForm.h"
 #include "../Core.hpp"
 #include <QDesktopWidget>
+#include <QLabel>
 #include "AccountControlForm.hpp"
 #include "ProgramControlForm.hpp"
 #include "ModuleControlForm.hpp"
@@ -23,6 +24,9 @@ MainForm::MainForm(QWidget *parent) :
     connect(CORE->backend(), &Backend::requestCompleted,
             this, &MainForm::requestCompleted);
 
+    connect(CORE->backend(), &Backend::sessionChanged,
+            this, &MainForm::sessionChanged);
+
     QWidget* spSession = new QWidget(this);
     spSession->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 
@@ -31,6 +35,36 @@ MainForm::MainForm(QWidget *parent) :
                  - this->rect().center());
 
     m_ui->tbSession->insertWidget(m_ui->actionAbout, spSession);
+
+    // Generate statusbar
+    QLabel* sessionLabel = new QLabel(this);
+    sessionLabel->setText(tr("Session type:"));
+    m_ui->statusbar->setContentsMargins(QMargins(7, 0, 0, 0));
+    m_ui->statusbar->addWidget(&m_statusIcon);
+    m_ui->statusbar->addWidget(&m_statusConnection);
+    m_ui->statusbar->addWidget(&m_statusSessionTypeIcon);
+    m_ui->statusbar->addWidget(sessionLabel);
+    m_ui->statusbar->addWidget(&m_statusSessionType);
+
+    QObject::connect(CORE->backend()->stateOnline(), &QState::entered,
+            this, &MainForm::connected);
+
+    QObject::connect(CORE->backend()->stateOffline(), &QState::entered,
+            this, &MainForm::disconnected);
+}
+
+void MainForm::connected()
+{
+    m_statusConnection.setText(tr("Connected"));
+    m_statusIcon.setPixmap(
+                QPixmap::fromImage(QImage(":/img/online_16x16.png")));
+}
+
+void MainForm::disconnected()
+{
+    m_statusConnection.setText(tr("Disconnected"));
+    m_statusIcon.setPixmap(
+                QPixmap::fromImage(QImage(":/img/offline_16x16.png")));
 }
 
 MainForm::~MainForm()
@@ -54,6 +88,9 @@ void MainForm::sessionInvalid()
     clearLayoutContent();
     m_overlay.message(tr("Connection error"), tr("Session invalid"),
                       ":/img/warning.png", true);
+
+    m_statusSessionType.setText(tr("Invalid"));
+    m_statusSessionType.setEnabled(false);
 }
 
 void MainForm::sessionValid()
@@ -62,6 +99,23 @@ void MainForm::sessionValid()
             this, &MainForm::sessionInvalid);
 
     m_overlay.hide();
+
+    if(CORE->backend()->session().isMaster()) {
+        m_statusSessionType.setText(tr("Master"));
+        m_statusSessionType.setEnabled(false);
+        m_statusSessionTypeIcon.setPixmap(
+                    QPixmap::fromImage(QImage(":/img/unlock_16x16.png")));
+    } else {
+        m_statusSessionType.setText(tr("Slave"));
+        m_statusSessionType.setEnabled(true);
+        m_statusSessionTypeIcon.setPixmap(
+                    QPixmap::fromImage(QImage(":/img/lock_16x16.png")));
+    }
+}
+
+void MainForm::sessionChanged()
+{
+    sessionValid();
 }
 
 void MainForm::resizeEvent(QResizeEvent *event)
@@ -103,6 +157,7 @@ void DTF::Form::MainForm::on_actionDisconnect_triggered()
     disconnect(CORE->backend()->stateSessionValid(), &QState::exited,
             this, &MainForm::sessionInvalid);
 
+    CORE->backend()->sessionLogout();
     CORE->frmLogin()->disconnect();
     close();
 }

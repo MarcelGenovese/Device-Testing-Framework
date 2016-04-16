@@ -14,7 +14,8 @@ HEADERS += \
     $$PWD/ProgramsRequest.hpp \
     $$PWD/ModulesRequest.hpp \
     $$PWD/LogsRequest.hpp \
-    $$PWD/LogClearRequest.hpp
+    $$PWD/LogClearRequest.hpp \
+    $$PWD/SessionTransformedRequest.hpp
 
 SOURCES += \
     $$PWD/Request.cpp \
@@ -32,4 +33,5 @@ SOURCES += \
     $$PWD/ProgramsRequest.cpp \
     $$PWD/ModulesRequest.cpp \
     $$PWD/LogsRequest.cpp \
-    $$PWD/LogClearRequest.cpp
+    $$PWD/LogClearRequest.cpp \
+    $$PWD/SessionTransformedRequest.cpp

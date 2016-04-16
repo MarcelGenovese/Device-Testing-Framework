@@ -68,6 +68,8 @@ public:
     QList<Model::LogModel> getLogsByFilter(Model::FilterModel filter);
     bool addLog(Model::LogModel &log);
     void clearLog();
+    Model::SessionModel findValidSlaveSession();
+    bool slaveSessionToMaster(QString token);
 };
 
 } // namespace DataDriver

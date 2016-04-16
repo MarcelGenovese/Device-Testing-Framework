@@ -182,6 +182,10 @@ void LoginForm::resizeEvent(QResizeEvent *event)
 
 LoginForm::~LoginForm()
 {
+    if(CORE->backend()->session().isValid()) {
+        CORE->backend()->sessionLogout();
+    }
+
     disconnect();
     QSettings settings;
     settings.setValue("connection/auto", m_ui->chkAutoLoad->isChecked());

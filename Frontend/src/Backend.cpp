@@ -258,6 +258,15 @@ void Backend::onBinaryMessageReceived(QByteArray message)
     // THIS IS A REQUEST FROM SERVER TO CLIENTS
     if(request.id() == 0) {
         switch(request.type()) {
+            case Request::Request::getRequestType("SessionTransformedRequest"):
+                m_session = request.getModel<Model::SessionModel>();
+                #ifdef QT_DEBUG
+                qDebug() << "Session transformed to master with token " +
+                            m_session.token() + " and master " + m_session.isMaster();
+                #endif
+                emit sessionChanged();
+            break;
+
             case Request::Request::getRequestType("SessionCreatedRequest"):
                 m_session = request.getModel<Model::SessionModel>();
                 #ifdef QT_DEBUG

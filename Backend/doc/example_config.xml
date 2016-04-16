@@ -17,10 +17,10 @@
         <ssl>false</ssl>
 
         <!-- Specifies when a session will expire in seconds -->
-        <sessionTimeout>120</sessionTimeout>
+        <sessionTimeout>10</sessionTimeout>
 
         <!-- Time in seconds backend will ping frontend for availability -->
-        <ping>10</ping>
+        <ping>5</ping>
     </frontend>
 
     <devices>

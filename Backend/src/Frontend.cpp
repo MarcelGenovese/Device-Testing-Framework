@@ -4,6 +4,7 @@
 #include "Request/AccountsRequest.hpp"
 #include "Request/LoginRequest.hpp"
 #include "Request/SessionCreatedRequest.hpp"
+#include "Request/SessionTransformedRequest.hpp"
 #include <QTimer>
 #include "Model/LogModel.hpp"
 #include "Model/FilterModel.hpp"
@@ -181,21 +182,18 @@ void Frontend::requestLogin(Request::Request &request, QWebSocket *client)
 
     if(CORE->data().findValidMasterSession().isMaster()) {
         session = CORE->data().createSession(account);
-        CORE->log().info(QString("[IFACE] Master login [") + client->peerAddress().toString() + "]", &params);
+        CORE->log().info(QString("[IFACE] Slave login [") + client->peerAddress().toString() + "]", &params);
     } else {
         session = CORE->data().createMasterSession(account);
-        CORE->log().info(QString("[IFACE] Slave login [") + client->peerAddress().toString() + "]", &params);
+        CORE->log().info(QString("[IFACE] Master login [") + client->peerAddress().toString() + "]", &params);
     }
 
     QVariant sessionProperty;
     sessionProperty.setValue(session);
-    client->setProperty("SessionModel", sessionProperty);
+    client->setProperty("session", sessionProperty);
 
     // Send session to frontend here ....
     Request::SessionCreatedRequest response(session);
-    QVariant sessionObj;
-    sessionObj.setValue(session);
-    client->setProperty("session", sessionObj);
     this->response(response, client);
 
     request.setSuccess();
@@ -205,7 +203,7 @@ void Frontend::requestLogout(Request::Request &request, QWebSocket *client)
 {
     Model::SessionModel session =
             client->property("session").value<Model::SessionModel>();
-
+qDebug() << "logout for : " + session.token();
     QVariant sessionObj;
     client->setProperty("session", sessionObj);
 
@@ -215,6 +213,37 @@ void Frontend::requestLogout(Request::Request &request, QWebSocket *client)
         CORE->log().info(QString("[IFACE] Logout [") + client->peerAddress().toString() + "]", &params);
 
         request.setSuccess();
+
+        if(!CORE->data().findValidMasterSession().isMaster()) {
+            // There is no valid master session anymore. Lets take a look if
+            // there is a slave session we can transform into a master session.
+            Model::SessionModel slaveSession = CORE->data().findValidSlaveSession();
+            if(slaveSession.isSlave()) {
+                bool result = CORE->data().slaveSessionToMaster(slaveSession.token());
+
+                if(result) {
+                    slaveSession = CORE->data().findValidMasterSession();
+                    if(slaveSession.isMaster()) {
+                        // Send to frontend that the session has been transformed
+                        Request::SessionTransformedRequest response(slaveSession);
+                        QVariant sessionObj;
+                        sessionObj.setValue(slaveSession);
+                        // Send response to session client
+                        foreach(auto sessionClient, m_clients) {
+                            QVariant sessionPrototype = sessionClient->property("session");
+                            Model::SessionModel clientSession = sessionPrototype.value<Model::SessionModel>();
+
+                            if(slaveSession.token() == clientSession.token()) {
+                                qDebug() << "Sending new session to client with token " + slaveSession.token();
+                                sessionClient->setProperty("session", sessionObj);
+                                this->response(response, sessionClient);
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -355,7 +384,13 @@ void Frontend::processBinaryMessage(QByteArray message)
 #endif
 
 
-    QWebSocket *client = qobject_cast<QWebSocket *>(sender());
+    QWebSocket *clientId = qobject_cast<QWebSocket *>(sender());
+    QWebSocket* client;
+
+    foreach(client, m_clients) {
+        if(client == clientId)
+            break;
+    }
 
     Request::Request request(message);
 

@@ -30,5 +30,7 @@
         <file>img/priority_2.png</file>
         <file>img/priority_3.png</file>
         <file>img/priority_4.png</file>
+        <file>img/lock_16x16.png</file>
+        <file>img/unlock_16x16.png</file>
     </qresource>
 </RCC>

@@ -5,6 +5,9 @@
 #include "MG/Qt/Overlay.hpp"
 #include "Request/Request.hpp"
 
+#include <QLabel>
+#include <QToolButton>
+
 namespace DTF {
 namespace Form {
 
@@ -29,6 +32,7 @@ public slots:
 private slots:
     void sessionInvalid();
     void sessionValid();
+    void sessionChanged();
 
     void on_actionExit_triggered();
 
@@ -46,10 +50,18 @@ private slots:
 
     void on_actionLog_triggered();
 
+    void connected();
+    void disconnected();
+
 private:
     Ui::MainForm *m_ui;
     MG::Qt::Overlay m_overlay;
     void clearLayoutContent();
+
+    QLabel m_statusConnection;
+    QLabel m_statusIcon;
+    QLabel m_statusSessionTypeIcon;
+    QToolButton m_statusSessionType;
 };
 
 

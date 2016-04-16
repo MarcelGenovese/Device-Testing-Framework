@@ -44,6 +44,7 @@ public:
     Model::SessionModel &session();
 
 signals:
+    void sessionChanged();
     void sessionValid();
     void sessionInvalid();
     void queueFinish();
