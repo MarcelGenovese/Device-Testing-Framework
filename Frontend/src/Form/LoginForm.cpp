@@ -183,8 +183,9 @@ void LoginForm::resizeEvent(QResizeEvent *event)
 LoginForm::~LoginForm()
 {
     if(CORE->backend()->session().isValid()) {
+        qDebug() << "Session valid";
         CORE->backend()->sessionLogout();
-    }
+    }else qDebug() << "Session not valid " + CORE->backend()->session().token();
 
     disconnect();
     QSettings settings;

@@ -577,6 +577,8 @@ Model::SessionModel MySQLDriver::findValidMasterSession()
         model.setExpire(sql.value(2).toDateTime());
         if(sql.value(3).toBool())
             model.setMaster();
+
+        model.setValid();
     }
 
     if(!model.token().isEmpty()) {
@@ -1115,7 +1117,7 @@ Model::SessionModel MySQLDriver::findValidSlaveSession()
     QSqlQuery sql;
     sql.prepare(QString("SELECT token, account, expire, master FROM session ") +
                         "WHERE master = 0 AND expire >= NOW() " +
-                        "ORDER BY expire LIMIT 1;");
+                        "ORDER BY created LIMIT 1;");
 
     if(!sql.exec()) {
         m_lastError = sql.lastError().text();
@@ -1129,6 +1131,8 @@ Model::SessionModel MySQLDriver::findValidSlaveSession()
         model.setExpire(sql.value(2).toDateTime());
         if(sql.value(3).toBool())
             model.setMaster();
+
+        model.setValid();
     }
 
     if(!model.token().isEmpty()) {
