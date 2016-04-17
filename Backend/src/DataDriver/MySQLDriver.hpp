@@ -70,6 +70,7 @@ public:
     void clearLog();
     Model::SessionModel findValidSlaveSession();
     bool slaveSessionToMaster(QString token);
+    bool masterSessionToSlave(QString token);
 };
 
 } // namespace DataDriver

@@ -43,6 +43,7 @@ public:
     virtual Model::SessionModel findValidMasterSession() = 0;
     virtual Model::SessionModel findValidSlaveSession() = 0;
     virtual bool slaveSessionToMaster(QString token) = 0;
+    virtual bool masterSessionToSlave(QString token) = 0;
     virtual bool deleteSessionByToken(QString token) = 0;
     virtual bool updateSession(QString token) = 0;
     virtual Model::RoleModel findRoleById(quint8 id) = 0;

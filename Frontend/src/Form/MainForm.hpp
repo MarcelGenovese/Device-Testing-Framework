@@ -53,6 +53,8 @@ private slots:
     void connected();
     void disconnected();
 
+    void on_statusSessionType_clicked();
+
 private:
     Ui::MainForm *m_ui;
     MG::Qt::Overlay m_overlay;
@@ -61,7 +63,11 @@ private:
     QLabel m_statusConnection;
     QLabel m_statusIcon;
     QLabel m_statusSessionTypeIcon;
+    QLabel m_statusAccountIcon;
+    QLabel m_statusAccountName;
     QToolButton m_statusSessionType;
+
+    bool m_sessionInvalid = true;
 };
 
 

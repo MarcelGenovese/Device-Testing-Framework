@@ -237,6 +237,10 @@
    <addaction name="menuHelp"/>
   </widget>
   <action name="actionLogout">
+   <property name="icon">
+    <iconset resource="../../img.qrc">
+     <normaloff>:/img/logout_32x32.png</normaloff>:/img/logout_32x32.png</iconset>
+   </property>
    <property name="text">
     <string>Logout</string>
    </property>
@@ -245,6 +249,10 @@
    </property>
   </action>
   <action name="actionDisconnect">
+   <property name="icon">
+    <iconset resource="../../img.qrc">
+     <normaloff>:/img/disconnect_32x32.png</normaloff>:/img/disconnect_32x32.png</iconset>
+   </property>
    <property name="text">
     <string>Disconnect</string>
    </property>
@@ -253,6 +261,10 @@
    </property>
   </action>
   <action name="actionExit">
+   <property name="icon">
+    <iconset resource="../../img.qrc">
+     <normaloff>:/img/exit_32x32.png</normaloff>:/img/exit_32x32.png</iconset>
+   </property>
    <property name="text">
     <string>Exit</string>
    </property>
@@ -261,6 +273,10 @@
    </property>
   </action>
   <action name="actionLog">
+   <property name="icon">
+    <iconset resource="../../img.qrc">
+     <normaloff>:/img/log_32x32.png</normaloff>:/img/log_32x32.png</iconset>
+   </property>
    <property name="text">
     <string>Log</string>
    </property>
@@ -269,6 +285,10 @@
    </property>
   </action>
   <action name="actionAccounts">
+   <property name="icon">
+    <iconset resource="../../img.qrc">
+     <normaloff>:/img/accounts_32x32.png</normaloff>:/img/accounts_32x32.png</iconset>
+   </property>
    <property name="text">
     <string>Accounts</string>
    </property>
@@ -277,6 +297,10 @@
    </property>
   </action>
   <action name="actionPrograms">
+   <property name="icon">
+    <iconset resource="../../img.qrc">
+     <normaloff>:/img/program_32x32.png</normaloff>:/img/program_32x32.png</iconset>
+   </property>
    <property name="text">
     <string>Programs</string>
    </property>
@@ -285,6 +309,10 @@
    </property>
   </action>
   <action name="actionModules">
+   <property name="icon">
+    <iconset resource="../../img.qrc">
+     <normaloff>:/img/module_32x32.png</normaloff>:/img/module_32x32.png</iconset>
+   </property>
    <property name="text">
     <string>Modules</string>
    </property>
@@ -293,6 +321,10 @@
    </property>
   </action>
   <action name="actionAbout">
+   <property name="icon">
+    <iconset resource="../../img.qrc">
+     <normaloff>:/img/info_32x32.png</normaloff>:/img/info_32x32.png</iconset>
+   </property>
    <property name="text">
     <string>About</string>
    </property>
@@ -301,8 +333,9 @@
    </property>
   </action>
   <action name="actionStart">
-   <property name="checkable">
-    <bool>true</bool>
+   <property name="icon">
+    <iconset resource="../../img.qrc">
+     <normaloff>:/img/start_32x32.png</normaloff>:/img/start_32x32.png</iconset>
    </property>
    <property name="text">
     <string>Start</string>
@@ -312,8 +345,9 @@
    </property>
   </action>
   <action name="actionPause">
-   <property name="checkable">
-    <bool>true</bool>
+   <property name="icon">
+    <iconset resource="../../img.qrc">
+     <normaloff>:/img/pause_32x32.png</normaloff>:/img/pause_32x32.png</iconset>
    </property>
    <property name="text">
     <string>Pause</string>
@@ -323,8 +357,9 @@
    </property>
   </action>
   <action name="actionStop">
-   <property name="checkable">
-    <bool>true</bool>
+   <property name="icon">
+    <iconset resource="../../img.qrc">
+     <normaloff>:/img/stop_32x32.png</normaloff>:/img/stop_32x32.png</iconset>
    </property>
    <property name="text">
     <string>Stop</string>
@@ -334,6 +369,10 @@
    </property>
   </action>
   <action name="actionReport">
+   <property name="icon">
+    <iconset resource="../../img.qrc">
+     <normaloff>:/img/report_32x32.png</normaloff>:/img/report_32x32.png</iconset>
+   </property>
    <property name="text">
     <string>Reports</string>
    </property>
@@ -342,6 +381,10 @@
    </property>
   </action>
   <action name="actionLoad_Program">
+   <property name="icon">
+    <iconset resource="../../img.qrc">
+     <normaloff>:/img/open_32x32.png</normaloff>:/img/open_32x32.png</iconset>
+   </property>
    <property name="text">
     <string>Load Program</string>
    </property>
@@ -350,6 +393,8 @@
    </property>
   </action>
  </widget>
- <resources/>
+ <resources>
+  <include location="../../img.qrc"/>
+ </resources>
  <connections/>
 </ui>

@@ -5,6 +5,7 @@
 #include "Request/LoginRequest.hpp"
 #include "Request/SessionCreatedRequest.hpp"
 #include "Request/SessionTransformedRequest.hpp"
+#include "Request/SessionGainMasterRequest.hpp"
 #include <QTimer>
 #include "Model/LogModel.hpp"
 #include "Model/FilterModel.hpp"
@@ -225,6 +226,7 @@ qDebug() << "logout for : " + session.token();
                     slaveSession = CORE->data().findValidMasterSession();
                     if(slaveSession.isMaster()) {
                         // Send to frontend that the session has been transformed
+                        slaveSession.setTransformUsername(session.account().username());
                         Request::SessionTransformedRequest response(slaveSession);
                         QVariant sessionObj;
                         sessionObj.setValue(slaveSession);
@@ -377,6 +379,54 @@ void Frontend::requestLogClear(Request::Request &request, QWebSocket *client)
     }
 }
 
+void Frontend::requestSessionGainMaster(Request::Request &request, QWebSocket *client)
+{
+    QVariant sessionObj = client->property("session");
+    Model::SessionModel sessionSlave = sessionObj.value<Model::SessionModel>();
+
+    // First transform current master session into slave session
+    Model::SessionModel sessionMaster = CORE->data().findValidMasterSession();
+    if(sessionMaster.isMaster() && CORE->data().masterSessionToSlave(sessionMaster.token())) {
+        foreach(auto sessionClient, m_clients) {
+            QVariant sessionPrototype = sessionClient->property("session");
+            Model::SessionModel clientSession = sessionPrototype.value<Model::SessionModel>();
+
+            if(sessionMaster.token() == clientSession.token()) {
+                // Set new session to client
+                sessionMaster.setTransformUsername(sessionSlave.account().username());
+                sessionMaster.setSlave();
+                sessionPrototype.setValue(sessionMaster);
+                sessionClient->setProperty("session", sessionPrototype);
+                Request::SessionTransformedRequest response1(sessionMaster);
+                this->response(response1, sessionClient);
+                break;
+            }
+        }
+    } else {
+        request.setLastError("Error transforming current master to slave session");
+        return;
+    }
+
+    // Now transform slave session into master session
+    if(CORE->data().slaveSessionToMaster(sessionSlave.token())) {
+        QString username = sessionMaster.account().username();
+        sessionMaster = CORE->data().findValidMasterSession();
+        if(sessionMaster.isMaster()) {
+            sessionMaster.setTransformUsername(username);
+            request.success();
+            Request::SessionTransformedRequest response(sessionMaster);
+            this->response(response, client);
+
+            sessionObj.setValue(sessionMaster);
+            client->setProperty("session", sessionObj);
+
+            return;
+        }
+    }
+
+    request.setLastError("Error transforming slave to master session");
+}
+
 void Frontend::processBinaryMessage(QByteArray message)
 {
 #ifdef QT_DEBUG
@@ -449,6 +499,9 @@ void Frontend::processBinaryMessage(QByteArray message)
 
             case Request::Request::getRequestType("LogsRequest"):
                 requestLogs(request, client); break;
+
+            case Request::Request::getRequestType("SessionGainMasterRequest"):
+                requestSessionGainMaster(request, client); break;
 
             default:
     #ifdef QT_DEBUG

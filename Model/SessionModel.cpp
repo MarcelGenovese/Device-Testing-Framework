@@ -34,6 +34,11 @@ bool SessionModel::isSlave()
     return !value(MASTER).toInt();
 }
 
+QString SessionModel::transformUsername()
+{
+    return value(TRANSFORMUSERNAME).toString();
+}
+
 void SessionModel::setToken(const QString &value)
 {
     setValue(TOKEN, value);
@@ -57,6 +62,11 @@ void SessionModel::setMaster()
 void SessionModel::setSlave()
 {
     setValue(MASTER, 0);
+}
+
+void SessionModel::setTransformUsername(QString username)
+{
+    setValue(TRANSFORMUSERNAME, username);
 }
 
 } // namespace Model

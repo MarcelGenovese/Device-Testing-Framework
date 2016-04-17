@@ -7,6 +7,8 @@
 #include "ProgramControlForm.hpp"
 #include "ModuleControlForm.hpp"
 #include "LogControlForm.hpp"
+#include "Request/SessionGainMasterRequest.hpp"
+#include <QMessageBox>
 
 namespace DTF {
 namespace Form {
@@ -45,11 +47,16 @@ MainForm::MainForm(QWidget *parent) :
     m_ui->statusbar->addWidget(&m_statusSessionTypeIcon);
     m_ui->statusbar->addWidget(sessionLabel);
     m_ui->statusbar->addWidget(&m_statusSessionType);
+    m_ui->statusbar->addWidget(&m_statusAccountIcon);
+    m_ui->statusbar->addWidget(&m_statusAccountName);
 
-    QObject::connect(CORE->backend()->stateOnline(), &QState::entered,
+    connect(&m_statusSessionType, &QToolButton::clicked,
+            this, &MainForm::on_statusSessionType_clicked);
+
+    connect(CORE->backend()->stateOnline(), &QState::entered,
             this, &MainForm::connected);
 
-    QObject::connect(CORE->backend()->stateOffline(), &QState::entered,
+    connect(CORE->backend()->stateOffline(), &QState::entered,
             this, &MainForm::disconnected);
 }
 
@@ -65,6 +72,18 @@ void MainForm::disconnected()
     m_statusConnection.setText(tr("Disconnected"));
     m_statusIcon.setPixmap(
                 QPixmap::fromImage(QImage(":/img/offline_16x16.png")));
+}
+
+void MainForm::on_statusSessionType_clicked()
+{
+    QMessageBox::StandardButton result;
+    result = QMessageBox::question(this, tr("Master privileges"),
+                                   tr("Are you sure you want to gain master prvileges? A currently valid master session will be transformed into a slave session."),
+                                   QMessageBox::Yes | QMessageBox::No);
+    if(result == QMessageBox::Yes) {
+        Request::SessionGainMasterRequest *request = new Request::SessionGainMasterRequest();
+        CORE->backend()->request(request);
+    }
 }
 
 MainForm::~MainForm()
@@ -91,6 +110,8 @@ void MainForm::sessionInvalid()
 
     m_statusSessionType.setText(tr("Invalid"));
     m_statusSessionType.setEnabled(false);
+
+    m_sessionInvalid = true;
 }
 
 void MainForm::sessionValid()
@@ -98,7 +119,20 @@ void MainForm::sessionValid()
     connect(CORE->backend()->stateSessionValid(), &QState::exited,
             this, &MainForm::sessionInvalid);
 
-    m_overlay.hide();
+    if(m_sessionInvalid) {
+        m_overlay.hide();
+        m_sessionInvalid = false;
+    }
+
+    m_statusAccountName.setText(CORE->backend()->session().account().username());
+
+    if(CORE->backend()->session().account().role().name() == "Admin") {
+        m_statusAccountIcon.setPixmap(
+                    QPixmap::fromImage(QImage(":/img/admin_16x16.png")));
+    } else {
+        m_statusAccountIcon.setPixmap(
+                    QPixmap::fromImage(QImage(":/img/user_16x16.png")));
+    }
 
     if(CORE->backend()->session().isMaster()) {
         m_statusSessionType.setText(tr("Master"));
@@ -116,6 +150,17 @@ void MainForm::sessionValid()
 void MainForm::sessionChanged()
 {
     sessionValid();
+    if(CORE->backend()->session().isMaster()) {
+        m_overlay.message(tr("Session changed"),
+                          tr("You have gained master privileges from ") +
+                          CORE->backend()->session().transformUsername() + " now!",
+                          ":/img/warning.png");
+    } else {
+        m_overlay.message(tr("Session changed"),
+                          tr("You lost master privileges by ") +
+                          CORE->backend()->session().transformUsername(),
+                          ":/img/warning.png");
+    }
 }
 
 void MainForm::resizeEvent(QResizeEvent *event)

@@ -32,5 +32,8 @@
         <file>img/priority_4.png</file>
         <file>img/lock_16x16.png</file>
         <file>img/unlock_16x16.png</file>
+        <file>img/open_32x32.png</file>
+        <file>img/admin_16x16.png</file>
+        <file>img/user_16x16.png</file>
     </qresource>
 </RCC>

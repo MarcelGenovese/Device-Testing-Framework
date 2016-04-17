@@ -19,12 +19,14 @@ public:
     QDateTime expire();
     bool isMaster();
     bool isSlave();
+    QString transformUsername();
 
     void setToken(const QString &value);
     void setAccount(const AccountModel &value);
     void setExpire(const QDateTime &value);
     void setMaster();
     void setSlave();
+    void setTransformUsername(QString username);
 
 
 private:
@@ -32,7 +34,8 @@ private:
         TOKEN,
         ACCOUNT,
         EXPIRE,
-        MASTER
+        MASTER,
+        TRANSFORMUSERNAME
     };
 };
 

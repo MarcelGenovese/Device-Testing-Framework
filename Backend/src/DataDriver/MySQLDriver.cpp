@@ -87,7 +87,8 @@ Model::AccountModel MySQLDriver::findAccountById(quint32 id)
                 "last_login," +
                 "first_name,"+
                 "last_name,"+
-                "initials "+
+                "initials,"+
+                "role "+
                 "FROM account " +
                 "WHERE `id` = :id;");
 
@@ -107,6 +108,10 @@ Model::AccountModel MySQLDriver::findAccountById(quint32 id)
         model.setFirstName(sql.value(6).toString());
         model.setLastName(sql.value(7).toString());
         model.setInitials(sql.value(8).toString());
+
+        lock.unlock();
+        model.setRole(findRoleById(sql.value(9).toUInt()));
+        lock.relock();
     }
 
     return model;
@@ -128,7 +133,8 @@ Model::AccountModel MySQLDriver::findAccountByUsername(QString username)
                 "last_login," +
                 "first_name,"+
                 "last_name,"+
-                "initials "+
+                "initials,"+
+                "role "+
                 "FROM account " +
                 "WHERE `username` = :username;");
 
@@ -149,6 +155,10 @@ Model::AccountModel MySQLDriver::findAccountByUsername(QString username)
         model.setFirstName(sql.value(6).toString());
         model.setLastName(sql.value(7).toString());
         model.setInitials(sql.value(8).toString());
+
+        lock.unlock();
+        model.setRole(findRoleById(sql.value(9).toUInt()));
+        lock.relock();
     }
 
     return model;
@@ -1152,6 +1162,23 @@ bool MySQLDriver::slaveSessionToMaster(QString token)
     QMutexLocker lock(&m_mutex);
     QSqlQuery sql;
     sql.prepare(QString("UPDATE session SET master = 1 ") +
+                        "WHERE token = :token;");
+
+    sql.bindValue(":token", token);
+
+    if(!sql.exec()) {
+        m_lastError = sql.lastError().text();
+        return false;
+    }
+
+    return true;
+}
+
+bool MySQLDriver::masterSessionToSlave(QString token)
+{
+    QMutexLocker lock(&m_mutex);
+    QSqlQuery sql;
+    sql.prepare(QString("UPDATE session SET master = 0 ") +
                         "WHERE token = :token;");
 
     sql.bindValue(":token", token);
