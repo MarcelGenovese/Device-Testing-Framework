@@ -35,7 +35,8 @@ SOURCES += \
     src/Device.cpp \
     src/DeviceDriver/Dcu4Driver.cpp \
     src/DeviceDriver/ModbusTcpDriver.cpp \
-    src/LogDriver/DataDriver.cpp
+    src/LogDriver/DataDriver.cpp \
+    src/Script.cpp
 
 HEADERS += \
     src/Core.hpp \
@@ -56,7 +57,8 @@ HEADERS += \
     src/IDeviceDriver.hpp \
     src/DeviceDriver/Dcu4Driver.hpp \
     src/DeviceDriver/ModbusTcpDriver.hpp \
-    src/LogDriver/DataDriver.hpp
+    src/LogDriver/DataDriver.hpp \
+    src/Script.hpp
 
 DISTFILES += \
     doc/example_config.xml \

@@ -28,6 +28,12 @@ public slots:
     void resizeEvent(QResizeEvent *event);
     void requestCompleted(Request::Request request);
     void requestLogout(Request::Request request);
+    void requestProgramStart(Request::Request request);
+    void requestPrograms(Request::Request request);
+    void requestProgramStop(Request::Request request);
+    void requestProgramPause(Request::Request request);
+    void requestProgramLoad(Request::Request request);
+
 
 private slots:
     void sessionInvalid();
@@ -54,6 +60,14 @@ private slots:
     void disconnected();
 
     void on_statusSessionType_clicked();
+
+    void on_actionStart_triggered();
+
+    void on_actionPause_triggered();
+
+    void on_actionStop_triggered();
+
+    void on_actionLoad_Program_triggered();
 
 private:
     Ui::MainForm *m_ui;

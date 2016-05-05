@@ -16,7 +16,12 @@ HEADERS += \
     $$PWD/LogsRequest.hpp \
     $$PWD/LogClearRequest.hpp \
     $$PWD/SessionTransformedRequest.hpp \
-    $$PWD/SessionGainMasterRequest.hpp
+    $$PWD/SessionGainMasterRequest.hpp \
+    $$PWD/ProgramLoadRequest.hpp \
+    $$PWD/ProgramUnloadRequest.hpp \
+    $$PWD/ProgramStartRequest.hpp \
+    $$PWD/ProgramPauseRequest.hpp \
+    $$PWD/ProgramStopRequest.hpp
 
 SOURCES += \
     $$PWD/Request.cpp \
@@ -36,4 +41,9 @@ SOURCES += \
     $$PWD/LogsRequest.cpp \
     $$PWD/LogClearRequest.cpp \
     $$PWD/SessionTransformedRequest.cpp \
-    $$PWD/SessionGainMasterRequest.cpp
+    $$PWD/SessionGainMasterRequest.cpp \
+    $$PWD/ProgramLoadRequest.cpp \
+    $$PWD/ProgramUnloadRequest.cpp \
+    $$PWD/ProgramStartRequest.cpp \
+    $$PWD/ProgramPauseRequest.cpp \
+    $$PWD/ProgramStopRequest.cpp

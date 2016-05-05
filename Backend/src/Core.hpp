@@ -9,6 +9,7 @@
 #include "Config.hpp"
 #include "Frontend.hpp"
 #include "Devices.hpp"
+#include "Script.hpp"
 
 namespace DTF
 {
@@ -26,6 +27,7 @@ public:
     Console &console();
     Frontend &frontend();
     Devices &devices();
+    Script &script();
 
     static Core *instance;
 
@@ -40,6 +42,7 @@ private:
     Console m_console;
     Frontend m_frontend;
     Devices m_devices;
+    Script m_script;
 
 public slots:
     bool bootstrap();

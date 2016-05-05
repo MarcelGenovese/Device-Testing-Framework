@@ -2,6 +2,9 @@
 <ui version="4.0">
  <class>DTF::Form::LogControlForm</class>
  <widget class="QWidget" name="DTF::Form::LogControlForm">
+  <property name="windowModality">
+   <enum>Qt::ApplicationModal</enum>
+  </property>
   <property name="geometry">
    <rect>
     <x>0</x>

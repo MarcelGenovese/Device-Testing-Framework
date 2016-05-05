@@ -139,6 +139,11 @@ Devices &Core::devices()
     return m_devices;
 }
 
+Script &Core::script()
+{
+    return m_script;
+}
+
 
 
 } // Namespace DTF

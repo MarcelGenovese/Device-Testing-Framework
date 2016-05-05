@@ -25,6 +25,9 @@ public:
     void setText(const QString &value);
     void setChild(quint8 value);
 
+    constexpr static quint8 AdminRole = 1;
+    constexpr static quint8 UserRole  = 2;
+
 private:
     enum {
         ID,

@@ -8,6 +8,7 @@
 #include "Request/ProgramSaveRequest.hpp"
 #include "Request/ModulesRequest.hpp"
 #include <QList>
+#include <QDesktopWidget>
 
 namespace DTF {
 namespace Form {
@@ -148,6 +149,11 @@ ModuleControlForm::ModuleControlForm(QWidget *parent) :
             this, &ModuleControlForm::onRequestFinished);
 
     QTimer::singleShot(0, this, &ModuleControlForm::sendModulesRequest);
+
+
+    // Center window to desktop
+    this->move(QApplication::desktop()->availableGeometry().center()
+                 - this->rect().center());
 }
 
 ModuleControlForm::~ModuleControlForm()

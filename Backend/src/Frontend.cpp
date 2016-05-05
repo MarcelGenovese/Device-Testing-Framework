@@ -427,6 +427,31 @@ void Frontend::requestSessionGainMaster(Request::Request &request, QWebSocket *c
     request.setLastError("Error transforming slave to master session");
 }
 
+void Frontend::requestProgramStart(Request::Request &request, QWebSocket *client)
+{
+
+}
+
+void Frontend::requestProgramStop(Request::Request &request, QWebSocket *client)
+{
+
+}
+
+void Frontend::requestProgramPause(Request::Request &request, QWebSocket *client)
+{
+
+}
+
+void Frontend::requestProgramLoad(Request::Request &request, QWebSocket *client)
+{
+
+}
+
+void Frontend::requestProgramUnload(Request::Request &request, QWebSocket *client)
+{
+
+}
+
 void Frontend::processBinaryMessage(QByteArray message)
 {
 #ifdef QT_DEBUG
@@ -502,6 +527,21 @@ void Frontend::processBinaryMessage(QByteArray message)
 
             case Request::Request::getRequestType("SessionGainMasterRequest"):
                 requestSessionGainMaster(request, client); break;
+
+            case Request::Request::getRequestType("ProgramStartRequest"):
+                requestProgramStart(request, client); break;
+
+            case Request::Request::getRequestType("ProgramStopRequest"):
+                requestProgramStop(request, client); break;
+
+            case Request::Request::getRequestType("ProgramPauseRequest"):
+                requestProgramPause(request, client); break;
+
+            case Request::Request::getRequestType("ProgramLoadRequest"):
+                requestProgramLoad(request, client); break;
+
+            case Request::Request::getRequestType("ProgramUnloadRequest"):
+                requestProgramUnload(request, client); break;
 
             default:
     #ifdef QT_DEBUG

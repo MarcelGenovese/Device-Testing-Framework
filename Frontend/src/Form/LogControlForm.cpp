@@ -10,6 +10,7 @@
 #include "Model/AccountModel.hpp"
 #include "Model/LogModel.hpp"
 #include <QIcon>
+#include <QDesktopWidget>
 
 namespace DTF {
 namespace Form {
@@ -38,6 +39,11 @@ LogControlForm::LogControlForm(QWidget *parent) :
     m_ui->txtDateTime->setDateTime(QDateTime::currentDateTime());
 
     QTimer::singleShot(0, this, &LogControlForm::sendAccountsRequest);
+
+
+    // Center window to desktop
+    this->move(QApplication::desktop()->availableGeometry().center()
+                 - this->rect().center());
 }
 
 LogControlForm::~LogControlForm()

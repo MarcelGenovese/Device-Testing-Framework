@@ -57,6 +57,12 @@ private:
     void requestLogs(Request::Request &request, QWebSocket *client);
     void requestLogClear(Request::Request &request, QWebSocket *client);
     void requestSessionGainMaster(Request::Request &request, QWebSocket *client);
+    void requestProgramStart(Request::Request &request, QWebSocket *client);
+    void requestProgramStop(Request::Request &request, QWebSocket *client);
+    void requestProgramPause(Request::Request &request, QWebSocket *client);
+    void requestProgramLoad(Request::Request &request, QWebSocket *client);
+    void requestProgramUnload(Request::Request &request, QWebSocket *client);
+
 
 private slots:
     void ping();

@@ -9,6 +9,7 @@
 #include "Request/AccountSaveRequest.hpp"
 #include <QList>
 #include "Model/AccountModel.hpp"
+#include <QDesktopWidget>
 
 namespace DTF {
 namespace Form {
@@ -25,6 +26,11 @@ AccountControlForm::AccountControlForm(QWidget *parent) :
             this, &AccountControlForm::onRequestFinished);
 
     QTimer::singleShot(0, this, &AccountControlForm::sendRolesRequest);
+
+
+    // Center window to desktop
+    this->move(QApplication::desktop()->availableGeometry().center()
+                 - this->rect().center());
 }
 
 AccountControlForm::~AccountControlForm()

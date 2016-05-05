@@ -3,12 +3,19 @@
 #include "../Core.hpp"
 #include <QDesktopWidget>
 #include <QLabel>
+#include "Model/RoleModel.hpp"
 #include "AccountControlForm.hpp"
 #include "ProgramControlForm.hpp"
 #include "ModuleControlForm.hpp"
 #include "LogControlForm.hpp"
 #include "Request/SessionGainMasterRequest.hpp"
 #include <QMessageBox>
+#include "Request/ProgramStartRequest.hpp"
+#include "Request/ProgramStopRequest.hpp"
+#include "Request/ProgramPauseRequest.hpp"
+#include "Request/ProgramsRequest.hpp"
+#include "Request/ProgramLoadRequest.hpp"
+#include <QInputDialog>
 
 namespace DTF {
 namespace Form {
@@ -135,15 +142,37 @@ void MainForm::sessionValid()
     }
 
     if(CORE->backend()->session().isMaster()) {
+        m_ui->actionPause->setEnabled(true);
+        m_ui->actionStart->setEnabled(true);
+        m_ui->actionStop->setEnabled(true);
+        m_ui->actionLoad_Program->setEnabled(true);
+
         m_statusSessionType.setText(tr("Master"));
         m_statusSessionType.setEnabled(false);
         m_statusSessionTypeIcon.setPixmap(
                     QPixmap::fromImage(QImage(":/img/unlock_16x16.png")));
     } else {
+        m_ui->actionPause->setEnabled(false);
+        m_ui->actionStart->setEnabled(false);
+        m_ui->actionStop->setEnabled(false);
+        m_ui->actionLoad_Program->setEnabled(false);
+
         m_statusSessionType.setText(tr("Slave"));
         m_statusSessionType.setEnabled(true);
         m_statusSessionTypeIcon.setPixmap(
                     QPixmap::fromImage(QImage(":/img/lock_16x16.png")));
+    }
+
+    if(CORE->backend()->session().account().role().id() != Model::RoleModel::AdminRole) {
+        m_ui->actionAccounts->setEnabled(false);
+        m_ui->actionModules->setEnabled(false);
+        m_ui->actionLog->setEnabled(false);
+        m_ui->actionPrograms->setEnabled(false);
+    } else {
+        m_ui->actionAccounts->setEnabled(true);
+        m_ui->actionModules->setEnabled(true);
+        m_ui->actionLog->setEnabled(true);
+        m_ui->actionPrograms->setEnabled(true);
     }
 }
 
@@ -175,6 +204,26 @@ void MainForm::requestCompleted(Request::Request request)
         case Request::Request::getRequestType("LogoutRequest"):
             requestLogout(request);
         break;
+
+        case Request::Request::getRequestType("ProgramsRequest"):
+            requestPrograms(request);
+        break;
+
+        case Request::Request::getRequestType("ProgramStartRequest"):
+            requestProgramStart(request);
+        break;
+
+        case Request::Request::getRequestType("ProgramStopRequest"):
+            requestProgramStop(request);
+        break;
+
+        case Request::Request::getRequestType("ProgramPauseRequest"):
+            requestProgramPause(request);
+        break;
+
+        case Request::Request::getRequestType("ProgramLoadRequest"):
+            requestProgramLoad(request);
+        break;
     }
 }
 
@@ -186,6 +235,77 @@ void MainForm::requestLogout(Request::Request request)
         close();
     } else
         on_actionDisconnect_triggered(); // Anything went wrong so disconnect
+}
+
+void MainForm::requestProgramStart(Request::Request request)
+{
+    if(request.success()) {
+        m_overlay.message(tr("Start Program"), tr("Programm has been started."));
+    } else {
+        m_overlay.message(tr("Start Program"), tr("Error starting program."));
+    }
+}
+
+void MainForm::requestPrograms(Request::Request request)
+{
+    if(request.success()) {
+        QList<QString> programs;
+        bool result = false;
+
+        QList<Model::ProgramModel> programObjList =
+                request.getModels<Model::ProgramModel>();
+
+        foreach(auto program, programObjList) {
+            programs << program.name();
+        }
+
+        QString selected = QInputDialog::getItem(this, tr("Select program"),
+                                             tr("Programs:"), programs,
+                                             0, false, &result);
+
+        if(result) {
+            m_overlay.show(tr("Load program"), tr("Loading program ") + selected);
+            foreach(auto program, programObjList) {
+                if(program.name() == selected) {
+                    Request::ProgramLoadRequest* request =
+                            new Request::ProgramLoadRequest(program);
+
+                    CORE->backend()->request(request);
+                    break;
+                }
+            }
+        } else
+            m_overlay.hide();
+    } else {
+        m_overlay.message(tr("Load program"), tr("Error loading program."));
+    }
+}
+
+void MainForm::requestProgramStop(Request::Request request)
+{
+    if(request.success()) {
+        m_overlay.message(tr("Stop Program"), tr("Programm has been stopped."));
+    } else {
+        m_overlay.message(tr("Stop Program"), tr("Error stopping program."));
+    }
+}
+
+void MainForm::requestProgramPause(Request::Request request)
+{
+    if(request.success()) {
+        m_overlay.message(tr("Pause Program"), tr("Programm has been paused."));
+    } else {
+        m_overlay.message(tr("Pause Program"), tr("Error pausing program."));
+    }
+}
+
+void MainForm::requestProgramLoad(Request::Request request)
+{
+    if(request.success()) {
+        m_overlay.message(tr("Load Program"), tr("Programm has been loaded."));
+    } else {
+        m_overlay.message(tr("Load Program"), tr("Error loading program."));
+    }
 }
 
 } // namespace Form
@@ -219,9 +339,9 @@ void DTF::Form::MainForm::on_actionAccounts_triggered()
     if(!m_ui->layoutContent->count()) {
         AccountControlForm *form = new AccountControlForm();
 
-        m_ui->layoutContent->addWidget(form);
+        //m_ui->layoutContent->addWidget(form);
         form->show();
-        m_ui->pages->setCurrentIndex(1);
+        //m_ui->pages->setCurrentIndex(1);
 
         connect(form, &AccountControlForm::destroyed,
                 this, &MainForm::showContent);
@@ -248,8 +368,9 @@ void DTF::Form::MainForm::on_actionPrograms_triggered()
     if(!m_ui->layoutContent->count()) {
         ProgramControlForm *form = new ProgramControlForm();
 
-        m_ui->layoutContent->addWidget(form);
-        m_ui->pages->setCurrentIndex(1);
+        //m_ui->layoutContent->addWidget(form);
+        form->show();
+        //m_ui->pages->setCurrentIndex(1);
 
         connect(form, &ProgramControlForm::destroyed,
                 this, &MainForm::showContent);
@@ -262,8 +383,9 @@ void DTF::Form::MainForm::on_actionModules_triggered()
     if(!m_ui->layoutContent->count()) {
         ModuleControlForm *form = new ModuleControlForm();
 
-        m_ui->layoutContent->addWidget(form);
-        m_ui->pages->setCurrentIndex(1);
+        //m_ui->layoutContent->addWidget(form);
+        form->show();
+        //m_ui->pages->setCurrentIndex(1);
 
         connect(form, &ModuleControlForm::destroyed,
                 this, &MainForm::showContent);
@@ -276,11 +398,39 @@ void DTF::Form::MainForm::on_actionLog_triggered()
     if(!m_ui->layoutContent->count()) {
         LogControlForm *form = new LogControlForm();
 
-        m_ui->layoutContent->addWidget(form);
+        //m_ui->layoutContent->addWidget(form);
         form->show();
-        m_ui->pages->setCurrentIndex(1);
+        //m_ui->pages->setCurrentIndex(1);
 
         connect(form, &LogControlForm::destroyed,
                 this, &MainForm::showContent);
     }
+}
+
+void DTF::Form::MainForm::on_actionStart_triggered()
+{
+    m_overlay.show(tr("Start program"), tr("Sending request to start the program."));
+    Request::ProgramStartRequest *request = new Request::ProgramStartRequest();
+    CORE->backend()->request(request);
+}
+
+void DTF::Form::MainForm::on_actionPause_triggered()
+{
+    m_overlay.show(tr("Pause program"), tr("Sending request to pause the program."));
+    Request::ProgramPauseRequest *request = new Request::ProgramPauseRequest();
+    CORE->backend()->request(request);
+}
+
+void DTF::Form::MainForm::on_actionStop_triggered()
+{
+    m_overlay.show(tr("Stop program"), tr("Sending request to stop the program."));
+    Request::ProgramStopRequest *request = new Request::ProgramStopRequest();
+    CORE->backend()->request(request);
+}
+
+void DTF::Form::MainForm::on_actionLoad_Program_triggered()
+{
+    m_overlay.show(tr("Load program"), tr("Getting programm list."));
+    Request::ProgramsRequest *request = new Request::ProgramsRequest();
+    CORE->backend()->request(request);
 }
