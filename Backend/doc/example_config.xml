@@ -53,9 +53,9 @@
         <driver>mysql</driver>
         <host>127.0.0.1</host>
         <port>3306</port>
-        <user>test</user>
-        <pass>test</pass>
-        <db>willich_pruefung</db>
+        <user>dtf</user>
+        <pass>dtf</pass>
+        <db>dtf</db>
         <!-- Time of the garbage collector that will
              cleanup the database in seconds -->
         <gc>300</gc>

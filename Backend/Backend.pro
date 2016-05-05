@@ -62,7 +62,8 @@ HEADERS += \
 
 DISTFILES += \
     doc/example_config.xml \
-    doc/data.sql
+    doc/data.sql \
+    doc/README
 
 include(../Model/Model.pri)
 include(../Request/Request.pri)

@@ -82,6 +82,7 @@ private:
     QToolButton m_statusSessionType;
 
     bool m_sessionInvalid = true;
+    bool m_programsRequested = false;
 };
 
 

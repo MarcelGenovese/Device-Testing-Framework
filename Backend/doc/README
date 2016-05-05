@@ -1,0 +1,6 @@
+Fix error cannot find -IGL: apt-get install libglu1-mesa-dev
+
+Fix error mysql driver not loaded:
+    libmysqlclient_r.so.16 is required
+    sudo ln -s libssl.so.1.0.0 libssl.so.10
+    sudo ln -s libcrypto.so.1.0.0 libcrypto.so.10

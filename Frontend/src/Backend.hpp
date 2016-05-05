@@ -29,12 +29,19 @@ public:
     QState *stateDisconnected();
     QState *stateConnecting();
     QStateMachine *state();
+    QStateMachine *stateProgram();
 
     QWebSocket *socket();
 
     QState *stateQueue();
     QState *stateIdle();
     QState *stateRequest();
+
+    QState *stateProgramLoaded();
+    QState *stateProgramUnloaded();
+    QState *stateProgramStarted();
+    QState *stateProgramStopped();
+    QState *stateProgramPaused();
 
     void request(Request::Request* req);
 
@@ -60,6 +67,12 @@ signals:
 
     void requestLogout(Request::LogoutRequest request);
 
+    void programLoaded();
+    void programUnloaded();
+    void programPaused();
+    void programStopped();
+    void programStarted();
+
 public slots:
     void            disconnect();
     void setSessionInvalid();
@@ -74,6 +87,7 @@ private slots:
 
 private:
     QStateMachine m_state;
+    QStateMachine m_stateProgram;
 
     QState m_stateOnline;
     QState m_stateOffline;
@@ -87,6 +101,12 @@ private:
     QState m_stateQueue;
     QState m_stateIdle;
     QState m_stateRequest;
+
+    QState m_stateProgramLoaded;
+    QState m_stateProgramUnloaded;
+    QState m_stateProgramStarted;
+    QState m_stateProgramStopped;
+    QState m_stateProgramPaused;
 
     QWebSocket      m_socket;
     QTimer          m_connectTimeout;
@@ -133,6 +153,36 @@ private:
             qDebug() << "State Idle:      TRUE";
         else
             qDebug() << "State Idle:      FALSE";
+
+        qDebug() <<     "----------------------";
+    }
+
+    void showStateProgram() {
+        qDebug() <<     "----------------------";
+        if(stateProgram()->configuration().contains(stateProgramLoaded()))
+            qDebug() << "Program Loaded:   TRUE";
+        else
+            qDebug() << "Program Loaded:   FALSE";
+
+        if(stateProgram()->configuration().contains(stateProgramUnloaded()))
+            qDebug() << "Program Unloaded:   TRUE";
+        else
+            qDebug() << "Program Unloaded:   FALSE";
+
+        if(stateProgram()->configuration().contains(stateProgramStarted()))
+            qDebug() << "Program Started:   TRUE";
+        else
+            qDebug() << "Program Started:   FALSE";
+
+        if(stateProgram()->configuration().contains(stateProgramPaused()))
+            qDebug() << "Program Paused:   TRUE";
+        else
+            qDebug() << "Program Paused:   FALSE";
+
+        if(stateProgram()->configuration().contains(stateProgramStopped()))
+            qDebug() << "Program Stopped:   TRUE";
+        else
+            qDebug() << "Program Stopped:   FALSE";
 
         qDebug() <<     "----------------------";
     }

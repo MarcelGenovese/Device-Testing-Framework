@@ -248,7 +248,7 @@ void MainForm::requestProgramStart(Request::Request request)
 
 void MainForm::requestPrograms(Request::Request request)
 {
-    if(request.success()) {
+    if(request.success() && m_programsRequested) {
         QList<QString> programs;
         bool result = false;
 
@@ -276,9 +276,11 @@ void MainForm::requestPrograms(Request::Request request)
             }
         } else
             m_overlay.hide();
-    } else {
+    } else if(m_programsRequested) {
         m_overlay.message(tr("Load program"), tr("Error loading program."));
     }
+
+    m_programsRequested = false;
 }
 
 void MainForm::requestProgramStop(Request::Request request)
@@ -430,6 +432,7 @@ void DTF::Form::MainForm::on_actionStop_triggered()
 
 void DTF::Form::MainForm::on_actionLoad_Program_triggered()
 {
+    m_programsRequested = true;
     m_overlay.show(tr("Load program"), tr("Getting programm list."));
     Request::ProgramsRequest *request = new Request::ProgramsRequest();
     CORE->backend()->request(request);

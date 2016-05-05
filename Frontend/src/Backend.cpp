@@ -11,12 +11,20 @@ Backend::Backend(QObject *parent)
       m_stateConnecting(&m_stateOffline),
       m_stateQueue(&m_stateSessionValid),
       m_stateIdle(&m_stateSessionValid),
-      m_stateRequest(&m_stateSessionValid)
+      m_stateRequest(&m_stateSessionValid),
+      m_stateProgramStarted(&m_stateProgramLoaded),
+      m_stateProgramStopped(&m_stateProgramLoaded),
+      m_stateProgramPaused(&m_stateProgramLoaded)
 {
     state()->addState(stateOffline());
     state()->addState(stateOnline());
 
-    stateSessionValid()->setInitialState(stateIdle());
+    stateProgramLoaded()->setInitialState(stateProgramStopped());
+    stateProgram()->addState(stateProgramLoaded());
+    stateProgram()->addState(stateProgramUnloaded());
+    stateProgram()->setInitialState(stateProgramUnloaded());
+
+    stateSessionValid()->setInitialState(stateIdle());    
     stateOnline()->setInitialState(stateSessionInvalid());
     stateOffline()->setInitialState(stateDisconnected());
     state()->setInitialState(stateOffline());
@@ -61,6 +69,27 @@ Backend::Backend(QObject *parent)
     stateSessionValid()->addTransition(stateOnline(), &QState::exited,
                                        stateSessionInvalid());
 
+    stateProgramUnloaded()->addTransition(this, &Backend::programLoaded,
+                                           stateProgramLoaded());
+
+    stateProgramLoaded()->addTransition(this, &Backend::programUnloaded,
+                                         stateProgramUnloaded());
+
+    stateProgramStarted()->addTransition(this, &Backend::programStopped,
+                                         stateProgramStopped());
+
+    stateProgramStarted()->addTransition(this, &Backend::programPaused,
+                                         stateProgramPaused());
+
+    stateProgramPaused()->addTransition(this, &Backend::programStarted,
+                                         stateProgramStarted());
+
+    stateProgramPaused()->addTransition(this, &Backend::programStopped,
+                                         stateProgramStopped());
+
+    stateProgramStopped()->addTransition(this, &Backend::programStarted,
+                                         stateProgramStarted());
+
 
     // Make connections
     QObject::connect(&m_connectTimeout, &QTimer::timeout,
@@ -93,6 +122,7 @@ Backend::Backend(QObject *parent)
 #ifdef QT_DEBUG
     QTimer *timer = new QTimer(this);
     QObject::connect(timer, &QTimer::timeout, this, &Backend::showState);
+    QObject::connect(timer, &QTimer::timeout, this, &Backend::showStateProgram);
     timer->start(1000);
 #endif
 
@@ -101,6 +131,7 @@ Backend::Backend(QObject *parent)
 
     // Start state machine
     state()->start();
+    stateProgram()->start();
 }
 
 void Backend::requestWatchdog()
@@ -202,6 +233,11 @@ QStateMachine *Backend::state()
     return &m_state;
 }
 
+QStateMachine *Backend::stateProgram()
+{
+    return &m_stateProgram;
+}
+
 QWebSocket *Backend::socket()
 {
     return &m_socket;
@@ -220,6 +256,31 @@ QState *Backend::stateIdle()
 QState *Backend::stateRequest()
 {
     return &m_stateRequest;
+}
+
+QState *Backend::stateProgramLoaded()
+{
+    return &m_stateProgramLoaded;
+}
+
+QState *Backend::stateProgramUnloaded()
+{
+    return &m_stateProgramUnloaded;
+}
+
+QState *Backend::stateProgramStarted()
+{
+    return &m_stateProgramStarted;
+}
+
+QState *Backend::stateProgramStopped()
+{
+    return &m_stateProgramStopped;
+}
+
+QState *Backend::stateProgramPaused()
+{
+    return &m_stateProgramPaused;
 }
 
 void Backend::disconnect()

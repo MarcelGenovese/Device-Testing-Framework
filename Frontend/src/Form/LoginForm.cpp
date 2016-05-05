@@ -214,6 +214,10 @@ void LoginForm::on_btnSave_clicked()
     loadHosts();
     m_ui->lstHosts->setCurrentText(selectedHost);
     m_ui->tabContent->setCurrentIndex(0);
+    on_lstHosts_currentTextChanged("");
+    on_btnLoadAccounts_clicked();
+
+    on_lstHosts_currentTextChanged(m_ui->lstHosts->currentText());
 }
 
 void LoginForm::loadHosts()
@@ -301,6 +305,7 @@ void LoginForm::on_btnRemoveHost_clicked()
         CORE->deleteHostByName(m_ui->lstHosts->currentText());
 
         loadHosts();
+        on_lstHosts_currentTextChanged(m_ui->lstHosts->currentText());
     }
 }
 
