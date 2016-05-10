@@ -429,27 +429,44 @@ void Frontend::requestSessionGainMaster(Request::Request &request, QWebSocket *c
 
 void Frontend::requestProgramStart(Request::Request &request, QWebSocket *client)
 {
-
+    if(CORE->script().startProgram()) {
+        request.setSuccess();
+    } else
+        request.setLastError(CORE->script().lastError());
 }
 
 void Frontend::requestProgramStop(Request::Request &request, QWebSocket *client)
 {
-
+    if(CORE->script().stopProgram()) {
+        request.setSuccess();
+    } else
+        request.setLastError(CORE->script().lastError());
 }
 
 void Frontend::requestProgramPause(Request::Request &request, QWebSocket *client)
 {
-
+    if(CORE->script().pauseProgram()) {
+        request.setSuccess();
+    } else
+        request.setLastError(CORE->script().lastError());
 }
 
 void Frontend::requestProgramLoad(Request::Request &request, QWebSocket *client)
 {
+    Model::ProgramModel program = request.getModel<Model::ProgramModel>();
 
+    if(CORE->script().loadProgram(program)) {
+        request.setSuccess();
+    } else
+        request.setLastError(CORE->script().lastError());
 }
 
 void Frontend::requestProgramUnload(Request::Request &request, QWebSocket *client)
 {
-
+    if(CORE->script().unloadProgram()) {
+        request.setSuccess();
+    } else
+        request.setLastError(CORE->script().lastError());
 }
 
 void Frontend::processBinaryMessage(QByteArray message)

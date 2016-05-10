@@ -2,7 +2,6 @@
 #define DTF_REQUEST_PROGRAMUNLOADREQUEST_HPP
 
 #include "Request.hpp"
-#include "Model/ProgramModel.hpp"
 
 namespace DTF {
 namespace Request {
@@ -10,7 +9,7 @@ namespace Request {
 class ProgramUnloadRequest : public Request
 {
 public:
-    ProgramUnloadRequest(Model::ProgramModel& model);
+    ProgramUnloadRequest();
 };
 
 } // namespace Request

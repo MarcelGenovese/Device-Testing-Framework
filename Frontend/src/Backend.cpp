@@ -119,6 +119,9 @@ Backend::Backend(QObject *parent)
     QObject::connect(stateOnline(), &QState::exited,
                      this, &Backend::setSessionInvalid);
 
+    QObject::connect(this, &Backend::requestCompleted,
+            this, &Backend::requestProcessRequest);
+
 #ifdef QT_DEBUG
     QTimer *timer = new QTimer(this);
     QObject::connect(timer, &QTimer::timeout, this, &Backend::showState);
@@ -398,6 +401,62 @@ Model::HostModel *Backend::currentHost()
 void Backend::setCurrentHost(const Model::HostModel &currentHost)
 {
     m_currentHost = currentHost;
+}
+
+void Backend::requestProcessRequest(Request::Request request)
+{
+    switch(request.type()) {
+        case Request::Request::getRequestType("ProgramStartRequest"):
+            requestProgramStart(request);
+        break;
+
+        case Request::Request::getRequestType("ProgramStopRequest"):
+            requestProgramStop(request);
+        break;
+
+        case Request::Request::getRequestType("ProgramPauseRequest"):
+            requestProgramPause(request);
+        break;
+
+        case Request::Request::getRequestType("ProgramLoadRequest"):
+            requestProgramLoad(request);
+        break;
+    }
+}
+
+void Backend::requestProgramStart(Request::Request request)
+{
+    if(request.success()) {
+        emit programStarted();
+    }
+}
+
+void Backend::requestProgramStop(Request::Request request)
+{
+    if(request.success()) {
+        emit programStopped();
+    }
+}
+
+void Backend::requestProgramPause(Request::Request request)
+{
+    if(request.success()) {
+        emit programPaused();
+    }
+}
+
+void Backend::requestProgramLoad(Request::Request request)
+{
+    if(request.success()) {
+        emit programLoaded();
+    }
+}
+
+void Backend::requestProgramUnload(Request::Request request)
+{
+    if(request.success()) {
+        emit programUnloaded();
+    }
 }
 
 } // namespace DTF

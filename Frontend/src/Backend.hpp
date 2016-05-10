@@ -50,6 +50,13 @@ public:
 
     Model::SessionModel &session();
 
+    void requestProcessRequest(Request::Request request);
+    void requestProgramStart(Request::Request request);
+    void requestProgramStop(Request::Request request);
+    void requestProgramPause(Request::Request request);
+    void requestProgramLoad(Request::Request request);
+    void requestProgramUnload(Request::Request request);
+
 signals:
     void sessionChanged();
     void sessionValid();

@@ -33,7 +33,13 @@ public slots:
     void requestProgramStop(Request::Request request);
     void requestProgramPause(Request::Request request);
     void requestProgramLoad(Request::Request request);
+    void requestProgramUnload(Request::Request request);
 
+    void programUnloaded();
+    void programLoaded();
+    void programStarted();
+    void programStopped();
+    void programPaused();
 
 private slots:
     void sessionInvalid();
@@ -69,6 +75,8 @@ private slots:
 
     void on_actionLoad_Program_triggered();
 
+    void on_actionUnload_triggered();
+
 private:
     Ui::MainForm *m_ui;
     MG::Qt::Overlay m_overlay;
@@ -83,6 +91,8 @@ private:
 
     bool m_sessionInvalid = true;
     bool m_programsRequested = false;
+
+    void checkProgramControls();
 };
 
 

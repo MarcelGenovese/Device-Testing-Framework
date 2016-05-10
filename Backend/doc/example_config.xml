@@ -14,7 +14,7 @@
         <port>10008</port>
 
         <!-- Tells if SSL used beetwen frontend and backend -->
-        <ssl>false</ssl>
+        <ssl>false</ssl> <!-- NOT IMPLEMENTED YET -->
 
         <!-- Specifies when a session will expire in seconds -->
         <sessionTimeout>10</sessionTimeout>
@@ -25,7 +25,7 @@
 
     <devices>
         <!-- Device 1 - Used to control DCU4 Units -->
-        <dcu4>
+        <dcu4><!-- NOT IMPLEMENTED YET -->
             <!-- Hostname or IP-Adress of DCU4 Unit -->
             <host>192.168.137.186</host>
             <!-- Port of DCU4 Unit -->
@@ -38,7 +38,7 @@
         </dcu4>
 
         <!-- Device 2 - Used to evaluate signals of DCU4 Interfaces -->
-        <mb1>
+        <mb1><!-- NOT IMPLEMENTED YET -->
             <!-- Hostname or IP-Address of ModbusTCP Slave device -->
             <host>10.1.254.10</host>
             <!-- Port of ModbusTCP Slave device -->

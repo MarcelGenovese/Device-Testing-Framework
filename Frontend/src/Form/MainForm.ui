@@ -176,6 +176,7 @@
    <addaction name="actionStop"/>
    <addaction name="separator"/>
    <addaction name="actionLoad_Program"/>
+   <addaction name="actionUnload"/>
    <addaction name="actionAbout"/>
    <addaction name="actionLogout"/>
    <addaction name="actionDisconnect"/>
@@ -187,7 +188,7 @@
      <x>0</x>
      <y>0</y>
      <width>800</width>
-     <height>26</height>
+     <height>25</height>
     </rect>
    </property>
    <widget class="QMenu" name="menuFile">
@@ -332,6 +333,9 @@
    </property>
   </action>
   <action name="actionStart">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
    <property name="icon">
     <iconset resource="../../img.qrc">
      <normaloff>:/img/start_32x32.png</normaloff>:/img/start_32x32.png</iconset>
@@ -344,6 +348,9 @@
    </property>
   </action>
   <action name="actionPause">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
    <property name="icon">
     <iconset resource="../../img.qrc">
      <normaloff>:/img/pause_32x32.png</normaloff>:/img/pause_32x32.png</iconset>
@@ -356,6 +363,9 @@
    </property>
   </action>
   <action name="actionStop">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
    <property name="icon">
     <iconset resource="../../img.qrc">
      <normaloff>:/img/stop_32x32.png</normaloff>:/img/stop_32x32.png</iconset>
@@ -389,6 +399,18 @@
    </property>
    <property name="shortcut">
     <string>Ctrl+Space</string>
+   </property>
+  </action>
+  <action name="actionUnload">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
+   <property name="icon">
+    <iconset resource="../../img.qrc">
+     <normaloff>:/img/unload.png</normaloff>:/img/unload.png</iconset>
+   </property>
+   <property name="text">
+    <string>Unload</string>
    </property>
   </action>
  </widget>

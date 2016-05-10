@@ -15,6 +15,7 @@
 #include "Request/ProgramPauseRequest.hpp"
 #include "Request/ProgramsRequest.hpp"
 #include "Request/ProgramLoadRequest.hpp"
+#include "Request/ProgramUnloadRequest.hpp"
 #include <QInputDialog>
 
 namespace DTF {
@@ -65,6 +66,23 @@ MainForm::MainForm(QWidget *parent) :
 
     connect(CORE->backend()->stateOffline(), &QState::entered,
             this, &MainForm::disconnected);
+
+    connect(CORE->backend(), &Backend::programLoaded,
+            this, &MainForm::programLoaded);
+
+    connect(CORE->backend(), &Backend::programUnloaded,
+            this, &MainForm::programUnloaded);
+
+    connect(CORE->backend(), &Backend::programStopped,
+            this, &MainForm::programStopped);
+
+    connect(CORE->backend(), &Backend::programPaused,
+            this, &MainForm::programPaused);
+
+    connect(CORE->backend(), &Backend::programStarted,
+            this, &MainForm::programStarted);
+
+    programUnloaded();
 }
 
 void MainForm::connected()
@@ -142,10 +160,7 @@ void MainForm::sessionValid()
     }
 
     if(CORE->backend()->session().isMaster()) {
-        m_ui->actionPause->setEnabled(true);
-        m_ui->actionStart->setEnabled(true);
-        m_ui->actionStop->setEnabled(true);
-        m_ui->actionLoad_Program->setEnabled(true);
+        checkProgramControls();
 
         m_statusSessionType.setText(tr("Master"));
         m_statusSessionType.setEnabled(false);
@@ -224,6 +239,10 @@ void MainForm::requestCompleted(Request::Request request)
         case Request::Request::getRequestType("ProgramLoadRequest"):
             requestProgramLoad(request);
         break;
+
+        case Request::Request::getRequestType("ProgramUnloadRequest"):
+            requestProgramUnload(request);
+        break;
     }
 }
 
@@ -234,7 +253,7 @@ void MainForm::requestLogout(Request::Request request)
                 this, &MainForm::sessionInvalid);
         close();
     } else
-        on_actionDisconnect_triggered(); // Anything went wrong so disconnect
+        on_actionDisconnect_triggered(); // Something went wrong so disconnect
 }
 
 void MainForm::requestProgramStart(Request::Request request)
@@ -242,7 +261,7 @@ void MainForm::requestProgramStart(Request::Request request)
     if(request.success()) {
         m_overlay.message(tr("Start Program"), tr("Programm has been started."));
     } else {
-        m_overlay.message(tr("Start Program"), tr("Error starting program."));
+        m_overlay.message(tr("Start Program"), request.lastError(), ":/img/warning.png");
     }
 }
 
@@ -277,7 +296,7 @@ void MainForm::requestPrograms(Request::Request request)
         } else
             m_overlay.hide();
     } else if(m_programsRequested) {
-        m_overlay.message(tr("Load program"), tr("Error loading program."));
+        m_overlay.message(tr("Load program"), request.lastError());
     }
 
     m_programsRequested = false;
@@ -288,7 +307,7 @@ void MainForm::requestProgramStop(Request::Request request)
     if(request.success()) {
         m_overlay.message(tr("Stop Program"), tr("Programm has been stopped."));
     } else {
-        m_overlay.message(tr("Stop Program"), tr("Error stopping program."));
+        m_overlay.message(tr("Stop Program"), request.lastError(), ":/img/warning.png");
     }
 }
 
@@ -297,7 +316,7 @@ void MainForm::requestProgramPause(Request::Request request)
     if(request.success()) {
         m_overlay.message(tr("Pause Program"), tr("Programm has been paused."));
     } else {
-        m_overlay.message(tr("Pause Program"), tr("Error pausing program."));
+        m_overlay.message(tr("Pause Program"), request.lastError(), ":/img/warning.png");
     }
 }
 
@@ -306,8 +325,74 @@ void MainForm::requestProgramLoad(Request::Request request)
     if(request.success()) {
         m_overlay.message(tr("Load Program"), tr("Programm has been loaded."));
     } else {
-        m_overlay.message(tr("Load Program"), tr("Error loading program."));
+        m_overlay.message(tr("Load Program"), request.lastError(), ":/img/warning.png");
     }
+}
+
+void MainForm::requestProgramUnload(Request::Request request)
+{
+    if(request.success()) {
+        m_overlay.message(tr("Unload Program"), tr("Programm has been unloaded."));
+    } else {
+        m_overlay.message(tr("Unload Program"), request.lastError(), ":/img/warning.png");
+    }
+}
+
+void MainForm::programUnloaded()
+{
+    if(CORE->backend()->session().isMaster()) {
+        m_ui->actionLoad_Program->setEnabled(true);
+        m_ui->actionUnload->setEnabled(false);
+        m_ui->actionStart->setEnabled(false);
+        m_ui->actionStop->setEnabled(false);
+        m_ui->actionPause->setEnabled(false);
+    }
+}
+
+void MainForm::programLoaded()
+{
+    if(CORE->backend()->session().isMaster()) {
+        m_ui->actionLoad_Program->setEnabled(false);
+        m_ui->actionUnload->setEnabled(true);
+        m_ui->actionStart->setEnabled(true);
+        m_ui->actionStop->setEnabled(false);
+        m_ui->actionPause->setEnabled(false);
+    }
+}
+
+void MainForm::programStarted()
+{
+    if(CORE->backend()->session().isMaster()) {
+        m_ui->actionLoad_Program->setEnabled(false);
+        m_ui->actionUnload->setEnabled(false);
+        m_ui->actionStart->setEnabled(false);
+        m_ui->actionStop->setEnabled(true);
+        m_ui->actionPause->setEnabled(true);
+    }
+}
+
+void MainForm::programStopped()
+{
+    if(CORE->backend()->session().isMaster()) {
+        m_ui->actionLoad_Program->setEnabled(false);
+        m_ui->actionUnload->setEnabled(true);
+        m_ui->actionStart->setEnabled(true);
+        m_ui->actionStop->setEnabled(false);
+        m_ui->actionPause->setEnabled(false);
+    }
+}
+
+void MainForm::programPaused()
+{
+    if(CORE->backend()->session().isMaster()) {
+        m_ui->actionLoad_Program->setEnabled(false);
+        m_ui->actionUnload->setEnabled(false);
+        m_ui->actionStart->setEnabled(false);
+        m_ui->actionStop->setEnabled(false);
+        m_ui->actionPause->setEnabled(true);
+    }
+
+    // Change pause icon here to resume
 }
 
 } // namespace Form
@@ -361,6 +446,31 @@ void DTF::Form::MainForm::clearLayoutContent()
         m_ui->layoutContent->itemAt(i)->widget()->close();
         //m_ui->layoutContent->itemAt(i)->widget()->deleteLater();
         delete m_ui->layoutContent->itemAt(i)->widget();
+    }
+}
+
+void DTF::Form::MainForm::checkProgramControls()
+{
+    QStateMachine *state = CORE->backend()->stateProgram();
+
+    if(state->configuration().contains(CORE->backend()->stateProgramUnloaded())) {
+        programUnloaded();
+    }
+
+    if(state->configuration().contains(CORE->backend()->stateProgramStarted())) {
+        programStarted();
+    }
+
+    if(state->configuration().contains(CORE->backend()->stateProgramStopped())) {
+        programStopped();
+    }
+
+    if(state->configuration().contains(CORE->backend()->stateProgramPaused())) {
+        programPaused();
+    }
+
+    if(state->configuration().contains(CORE->backend()->stateProgramLoaded())) {
+        programLoaded();
     }
 }
 
@@ -435,5 +545,12 @@ void DTF::Form::MainForm::on_actionLoad_Program_triggered()
     m_programsRequested = true;
     m_overlay.show(tr("Load program"), tr("Getting programm list."));
     Request::ProgramsRequest *request = new Request::ProgramsRequest();
+    CORE->backend()->request(request);
+}
+
+void DTF::Form::MainForm::on_actionUnload_triggered()
+{
+    m_overlay.show(tr("Unload program"), tr("Sending request to unload the program."));
+    Request::ProgramUnloadRequest *request = new Request::ProgramUnloadRequest();
     CORE->backend()->request(request);
 }

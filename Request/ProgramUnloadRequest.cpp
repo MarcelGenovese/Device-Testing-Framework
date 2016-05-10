@@ -3,10 +3,9 @@
 namespace DTF {
 namespace Request {
 
-ProgramUnloadRequest::ProgramUnloadRequest(Model::ProgramModel &model)
+ProgramUnloadRequest::ProgramUnloadRequest()
     : Request(Request::getRequestType("ProgramUnloadRequest"))
 {
-    setModel(model);
 }
 
 } // namespace Request
