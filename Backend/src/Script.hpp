@@ -4,6 +4,7 @@
 #include <QObject>
 #include <QList>
 #include "Model/ProgramModel.hpp"
+#include <QtScript/QScriptEngine>
 
 namespace DTF {
 
@@ -30,6 +31,8 @@ private:
     QString m_lastError;
     QString m_currentProgramCode;
     QList<Model::ProgramModel> m_modulesLoaded;
+
+    QScriptEngine m_engine;
 };
 
 } /* Namespace DTF */

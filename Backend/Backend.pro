@@ -9,6 +9,7 @@ QT       += sql
 QT       -= gui
 QT       += websockets
 QT       += network
+QT       += script
 
 TARGET = Backend
 CONFIG   += console

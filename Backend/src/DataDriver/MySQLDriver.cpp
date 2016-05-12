@@ -1191,6 +1191,30 @@ bool MySQLDriver::masterSessionToSlave(QString token)
     return true;
 }
 
+QString MySQLDriver::getProgramCodeById(quint32 id)
+{
+    QMutexLocker lock(&m_mutex);
+    Model::ProgramModel model;
+
+    QSqlQuery sql;
+    sql.prepare(QString("SELECT id, code ") +
+                "FROM program " +
+                "WHERE `id` = :id;");
+
+    sql.bindValue(":id", id);
+    if(!sql.exec()) {
+        model.setLastError(sql.lastError().text());
+        m_lastError = sql.lastError().text();
+        return "";
+    }
+
+    while(sql.next()) {
+        return sql.value(1).toString();
+    }
+
+    return QString();
+}
+
 } // namespace DataDriver
 } // namespace DTF
 

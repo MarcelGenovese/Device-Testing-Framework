@@ -55,6 +55,7 @@ public:
     virtual QList<Model::LogModel> getLogsByFilter(Model::FilterModel filter) = 0;
     virtual bool addLog(Model::LogModel &log) = 0;
     virtual void clearLog() = 0;
+    virtual QString getProgramCodeById(quint32 id) = 0;
 };
 
 } // namsepace DTF

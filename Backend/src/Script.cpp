@@ -1,17 +1,42 @@
 #include "Script.hpp"
+#include "Core.hpp"
+
+#include <QtScript/QScriptSyntaxCheckResult>
 
 namespace DTF {
 
 Script::Script(QObject *parent) : QObject(parent)
 {
-
+    // Bind import function into engine
 }
 
 bool Script::loadProgram(Model::ProgramModel &program)
 {
     m_lastError = "Not implemented yet.";
 
-    return false;
+    // Look if program exists
+    if(CORE->data().findProgramByName(program.name()).isEmpty()) {
+        m_lastError = "Program not found";
+        return false;
+    }
+
+    // Load program code
+    QString code = CORE->data().getProgramCodeById(program.id());
+    if(code.isEmpty()) {
+        m_lastError = "Program code empty";
+        return false;
+    }
+
+    QScriptSyntaxCheckResult result =  m_engine.checkSyntax(code);
+    if(result.state() != QScriptSyntaxCheckResult::Valid) {
+        m_lastError = "Syntax error";
+
+        // Send syntax error request to frontend here !!!!!
+
+        return false;
+    }
+
+    return true;
 }
 
 bool Script::unloadProgram()
