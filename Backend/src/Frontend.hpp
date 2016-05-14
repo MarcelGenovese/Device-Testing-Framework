@@ -33,6 +33,8 @@ public:
     QState *stateProgramStopped();
     QState *stateProgramPaused();
 
+    QList<QWebSocket*> &clients();
+
 signals:
 
 public slots:
@@ -40,6 +42,9 @@ public slots:
     void processTextMessage(QString message);
     void processBinaryMessage(QByteArray message);
     void socketDisconnected();
+
+    void sendProgramStatus(QWebSocket *client);
+    void sendProgramStatusAll();
 
 private:
     QWebSocketServer *m_server = 0;
@@ -77,8 +82,6 @@ private:
     QState m_stateProgramStarted;
     QState m_stateProgramStopped;
     QState m_stateProgramPaused;
-
-    void sendProgramStatus(QWebSocket *client);
 
     void initStateMachine();
 

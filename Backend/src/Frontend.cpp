@@ -66,6 +66,11 @@ QState *Frontend::stateProgramPaused()
     return &m_stateProgramPaused;
 }
 
+QList<QWebSocket *> &Frontend::clients()
+{
+    return m_clients;
+}
+
 
 
 Frontend::~Frontend()
@@ -480,6 +485,7 @@ void Frontend::requestProgramStart(Request::Request &request, QWebSocket *client
 {
     if(CORE->script().startProgram()) {
         request.setSuccess();
+        sendProgramStatusAll();
     } else
         request.setLastError(CORE->script().lastError());
 }
@@ -487,7 +493,9 @@ void Frontend::requestProgramStart(Request::Request &request, QWebSocket *client
 void Frontend::requestProgramStop(Request::Request &request, QWebSocket *client)
 {
     if(CORE->script().stopProgram()) {
+        if(CORE->script().result().toString().isEmpty())
         request.setSuccess();
+        sendProgramStatusAll();
     } else
         request.setLastError(CORE->script().lastError());
 }
@@ -496,6 +504,7 @@ void Frontend::requestProgramPause(Request::Request &request, QWebSocket *client
 {
     if(CORE->script().pauseProgram()) {
         request.setSuccess();
+        sendProgramStatusAll();
     } else
         request.setLastError(CORE->script().lastError());
 }
@@ -508,6 +517,7 @@ void Frontend::requestProgramLoad(Request::Request &request, QWebSocket *client)
         program = CORE->script().programModel();
         request.setModel(program);
         request.setSuccess();
+        sendProgramStatusAll();
     } else
         request.setLastError(CORE->script().lastError());
 }
@@ -516,6 +526,7 @@ void Frontend::requestProgramUnload(Request::Request &request, QWebSocket *clien
 {
     if(CORE->script().unloadProgram()) {
         request.setSuccess();
+        sendProgramStatusAll();
     } else
         request.setLastError(CORE->script().lastError());
 }
@@ -554,9 +565,20 @@ void Frontend::sendProgramStatus(QWebSocket *client)
 
     if(state->configuration().contains(stateProgramStopped())) {
         Request::ProgramStopRequest request;
-        request.setSuccess();
+        auto result = CORE->script().result();
+        if(result.isError()) {
+            request.setLastError(result.toString());
+        } else
+            request.setSuccess();
         this->response(request, client);
         qDebug() << "Stopped";
+    }
+}
+
+void Frontend::sendProgramStatusAll()
+{
+    foreach(auto client, CORE->frontend().clients()) {
+        sendProgramStatus(client);
     }
 }
 
@@ -584,6 +606,9 @@ void Frontend::initStateMachine()
                                          stateProgramStarted());
 
     stateProgram()->start();
+
+    connect(stateProgramStopped(), &QState::entered,
+            this, &Frontend::sendProgramStatusAll);
 
 }
 

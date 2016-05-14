@@ -17,6 +17,7 @@ Script::Script(QObject *parent) : QObject(parent)
 
 Script::~Script()
 {
+    m_thread.quit();
     delete m_engine;
 }
 
@@ -44,12 +45,17 @@ bool Script::loadProgram(Model::ProgramModel &program)
         return false;
     }
 
-    program.setCode(code);
-    m_currentProgram = program;
+    if(m_engine->canEvaluate(code))
+    {
+        program.setCode(code);
+        m_currentProgram = program;
 
-    emit programLoaded();
+        emit programLoaded();
 
-    return true;
+        return true;
+    }
+
+    return false;
 }
 
 bool Script::unloadProgram()
@@ -73,6 +79,13 @@ QString Script::lastError()
     return error;
 }
 
+QScriptValue Script::result()
+{
+    auto result = m_scriptResult;
+    m_scriptResult = QScriptValue();
+    return result;
+}
+
 Model::ProgramModel &Script::programModel()
 {
     return m_currentProgram;
@@ -80,25 +93,28 @@ Model::ProgramModel &Script::programModel()
 
 bool Script::stopProgram()
 {
-    m_lastError = "Not implemented yet.";
-    return false;
+    m_engine->abortEvaluation();
+    m_thread.quit();
+    m_thread.wait(3000);
+    return true;
 }
 
 bool Script::pauseProgram()
 {
-    m_lastError = "Not implemented yet.";
     return false;
 }
 
 bool Script::startProgram()
 {
-    m_lastError = "Not implemented yet.";
-    return false;
+    m_thread.start();
+    emit programStarted();
+    return true;
 }
 
 void Script::engineEval()
 {
     m_scriptResult = m_engine->evaluate(m_currentProgram.code());
+    m_thread.quit();
 }
 
 void Script::engineStop()

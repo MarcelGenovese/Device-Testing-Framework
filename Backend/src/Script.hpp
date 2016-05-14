@@ -22,6 +22,8 @@ public:
 
     QString lastError();
 
+    QScriptValue result();
+
     Model::ProgramModel &programModel();
 
 signals:
