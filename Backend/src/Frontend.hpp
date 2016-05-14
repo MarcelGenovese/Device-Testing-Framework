@@ -7,6 +7,7 @@
 #include <QList>
 #include <QByteArray>
 #include <QTimer>
+#include <QStateMachine>
 #include "ConfigChild.hpp"
 
 #include "Request/Request.hpp"
@@ -24,6 +25,13 @@ public:
     explicit Frontend(QObject *parent = 0);
     ~Frontend();
     bool load(ConfigChild config);
+
+    QStateMachine *stateProgram();
+    QState *stateProgramLoaded();
+    QState *stateProgramUnloaded();
+    QState *stateProgramStarted();
+    QState *stateProgramStopped();
+    QState *stateProgramPaused();
 
 signals:
 
@@ -62,6 +70,17 @@ private:
     void requestProgramPause(Request::Request &request, QWebSocket *client);
     void requestProgramLoad(Request::Request &request, QWebSocket *client);
     void requestProgramUnload(Request::Request &request, QWebSocket *client);
+
+    QStateMachine m_stateProgram;
+    QState m_stateProgramLoaded;
+    QState m_stateProgramUnloaded;
+    QState m_stateProgramStarted;
+    QState m_stateProgramStopped;
+    QState m_stateProgramPaused;
+
+    void sendProgramStatus(QWebSocket *client);
+
+    void initStateMachine();
 
 
 private slots:

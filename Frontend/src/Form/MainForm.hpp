@@ -93,6 +93,8 @@ private:
     bool m_programsRequested = false;
 
     void checkProgramControls();
+
+    void resetProgramControls();
 };
 
 

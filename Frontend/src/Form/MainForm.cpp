@@ -171,6 +171,7 @@ void MainForm::sessionValid()
         m_ui->actionStart->setEnabled(false);
         m_ui->actionStop->setEnabled(false);
         m_ui->actionLoad_Program->setEnabled(false);
+        m_ui->actionUnload->setEnabled(false);
 
         m_statusSessionType.setText(tr("Slave"));
         m_statusSessionType.setEnabled(true);
@@ -384,6 +385,7 @@ void MainForm::programStopped()
 
 void MainForm::programPaused()
 {
+    resetProgramControls();
     if(CORE->backend()->session().isMaster()) {
         m_ui->actionLoad_Program->setEnabled(false);
         m_ui->actionUnload->setEnabled(false);
@@ -472,6 +474,15 @@ void DTF::Form::MainForm::checkProgramControls()
     if(state->configuration().contains(CORE->backend()->stateProgramLoaded())) {
         programLoaded();
     }
+}
+
+void DTF::Form::MainForm::resetProgramControls()
+{
+    m_ui->actionLoad_Program->setEnabled(false);
+    m_ui->actionUnload->setEnabled(false);
+    m_ui->actionStart->setEnabled(false);
+    m_ui->actionStop->setEnabled(false);
+    m_ui->actionPause->setEnabled(false);
 }
 
 void DTF::Form::MainForm::on_actionPrograms_triggered()

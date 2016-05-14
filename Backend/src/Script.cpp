@@ -8,12 +8,20 @@ namespace DTF {
 Script::Script(QObject *parent) : QObject(parent)
 {
     // Bind import function into engine
+    m_engine = new QScriptEngine();
+    moveToThread(&m_thread);
+
+    connect(&m_thread, &QThread::started,  this, &Script::engineEval);
+    connect(&m_thread, &QThread::finished, this, &Script::engineStop);
+}
+
+Script::~Script()
+{
+    delete m_engine;
 }
 
 bool Script::loadProgram(Model::ProgramModel &program)
 {
-    m_lastError = "Not implemented yet.";
-
     // Look if program exists
     if(CORE->data().findProgramByName(program.name()).isEmpty()) {
         m_lastError = "Program not found";
@@ -27,7 +35,7 @@ bool Script::loadProgram(Model::ProgramModel &program)
         return false;
     }
 
-    QScriptSyntaxCheckResult result =  m_engine.checkSyntax(code);
+    QScriptSyntaxCheckResult result =  m_engine->checkSyntax(code);
     if(result.state() != QScriptSyntaxCheckResult::Valid) {
         m_lastError = "Syntax error";
 
@@ -36,16 +44,17 @@ bool Script::loadProgram(Model::ProgramModel &program)
         return false;
     }
 
+    program.setCode(code);
+    m_currentProgram = program;
+
+    emit programLoaded();
+
     return true;
 }
 
 bool Script::unloadProgram()
 {
     m_lastError = "Not implemented yet.";
-
-    m_currentProgramCode.clear();
-    unloadModules();
-
     return false;
 }
 
@@ -64,6 +73,11 @@ QString Script::lastError()
     return error;
 }
 
+Model::ProgramModel &Script::programModel()
+{
+    return m_currentProgram;
+}
+
 bool Script::stopProgram()
 {
     m_lastError = "Not implemented yet.";
@@ -80,6 +94,16 @@ bool Script::startProgram()
 {
     m_lastError = "Not implemented yet.";
     return false;
+}
+
+void Script::engineEval()
+{
+    m_scriptResult = m_engine->evaluate(m_currentProgram.code());
+}
+
+void Script::engineStop()
+{
+    emit programStopped();
 }
 
 } /* Namespace DTF */

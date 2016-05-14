@@ -9,15 +9,61 @@
 #include <QTimer>
 #include "Model/LogModel.hpp"
 #include "Model/FilterModel.hpp"
+#include "Script.hpp"
+
+#include "Request/ProgramLoadRequest.hpp"
+#include "Request/ProgramUnloadRequest.hpp"
+#include "Request/ProgramStartRequest.hpp"
+#include "Request/ProgramStopRequest.hpp"
+#include "Request/ProgramPauseRequest.hpp"
 
 namespace DTF {
 
 
 
 Frontend::Frontend(QObject *parent)
-    : QObject(parent)
+    : QObject(parent),
+      m_stateProgramStarted(&m_stateProgramLoaded),
+      m_stateProgramStopped(&m_stateProgramLoaded),
+      m_stateProgramPaused(&m_stateProgramLoaded)
 {
+    stateProgramLoaded()->setInitialState(stateProgramStopped());
+    stateProgram()->addState(stateProgramLoaded());
+    stateProgram()->addState(stateProgramUnloaded());
+    stateProgram()->setInitialState(stateProgramUnloaded());
 
+    QTimer::singleShot(0, this, &Frontend::initStateMachine);
+}
+
+QStateMachine *Frontend::stateProgram()
+{
+    return &m_stateProgram;
+}
+
+
+QState *Frontend::stateProgramLoaded()
+{
+    return &m_stateProgramLoaded;
+}
+
+QState *Frontend::stateProgramUnloaded()
+{
+    return &m_stateProgramUnloaded;
+}
+
+QState *Frontend::stateProgramStarted()
+{
+    return &m_stateProgramStarted;
+}
+
+QState *Frontend::stateProgramStopped()
+{
+    return &m_stateProgramStopped;
+}
+
+QState *Frontend::stateProgramPaused()
+{
+    return &m_stateProgramPaused;
 }
 
 
@@ -196,6 +242,9 @@ void Frontend::requestLogin(Request::Request &request, QWebSocket *client)
     // Send session to frontend here ....
     Request::SessionCreatedRequest response(session);
     this->response(response, client);
+
+    // Send program status to frontend here!
+    sendProgramStatus(client);
 
     request.setSuccess();
 }
@@ -456,6 +505,8 @@ void Frontend::requestProgramLoad(Request::Request &request, QWebSocket *client)
     Model::ProgramModel program = request.getModel<Model::ProgramModel>();
 
     if(CORE->script().loadProgram(program)) {
+        program = CORE->script().programModel();
+        request.setModel(program);
         request.setSuccess();
     } else
         request.setLastError(CORE->script().lastError());
@@ -467,6 +518,73 @@ void Frontend::requestProgramUnload(Request::Request &request, QWebSocket *clien
         request.setSuccess();
     } else
         request.setLastError(CORE->script().lastError());
+}
+
+void Frontend::sendProgramStatus(QWebSocket *client)
+{
+    auto state = stateProgram();
+
+    if(state->configuration().contains(stateProgramLoaded())) {
+        Request::ProgramLoadRequest request(CORE->script().programModel());
+        request.setSuccess();
+        this->response(request, client);
+        qDebug() << "Loaded";
+    }
+
+    if(state->configuration().contains(stateProgramUnloaded())) {
+        Request::ProgramUnloadRequest request;
+        request.setSuccess();
+        this->response(request, client);
+        qDebug() << "Unloaded";
+    }
+
+    if(state->configuration().contains(stateProgramPaused())) {
+        Request::ProgramPauseRequest request;
+        request.setSuccess();
+        this->response(request, client);
+        qDebug() << "Paused";
+    }
+
+    if(state->configuration().contains(stateProgramStarted())) {
+        Request::ProgramStartRequest request;
+        request.setSuccess();
+        this->response(request, client);
+        qDebug() << "Started";
+    }
+
+    if(state->configuration().contains(stateProgramStopped())) {
+        Request::ProgramStopRequest request;
+        request.setSuccess();
+        this->response(request, client);
+        qDebug() << "Stopped";
+    }
+}
+
+void Frontend::initStateMachine()
+{
+    stateProgramUnloaded()->addTransition(&CORE->script(), &Script::programLoaded,
+                                           stateProgramLoaded());
+
+    stateProgramLoaded()->addTransition(&CORE->script(), &Script::programUnloaded,
+                                         stateProgramUnloaded());
+
+    stateProgramStarted()->addTransition(&CORE->script(), &Script::programStopped,
+                                         stateProgramStopped());
+
+    stateProgramStarted()->addTransition(&CORE->script(), &Script::programPaused,
+                                         stateProgramPaused());
+
+    stateProgramPaused()->addTransition(&CORE->script(), &Script::programStarted,
+                                         stateProgramStarted());
+
+    stateProgramPaused()->addTransition(&CORE->script(), &Script::programStopped,
+                                         stateProgramStopped());
+
+    stateProgramStopped()->addTransition(&CORE->script(), &Script::programStarted,
+                                         stateProgramStarted());
+
+    stateProgram()->start();
+
 }
 
 void Frontend::processBinaryMessage(QByteArray message)

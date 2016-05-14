@@ -3,6 +3,7 @@
 
 #include <QObject>
 #include <QList>
+#include <QThread>
 #include "Model/ProgramModel.hpp"
 #include <QtScript/QScriptEngine>
 
@@ -13,6 +14,7 @@ class Script : public QObject
     Q_OBJECT
 public:
     explicit Script(QObject *parent = 0);
+    ~Script();
 
     bool loadProgram(Model::ProgramModel &program);
     bool unloadProgram();
@@ -20,19 +22,35 @@ public:
 
     QString lastError();
 
+    Model::ProgramModel &programModel();
+
 signals:
+    void programLoaded();
+    void programUnloaded();
+    void programPaused();
+    void programStopped();
+    void programStarted();
 
 public slots:
     bool stopProgram();
     bool pauseProgram();
     bool startProgram();
 
+private slots:
+    void engineEval();
+    void engineStop();
+
 private:
     QString m_lastError;
-    QString m_currentProgramCode;
+    Model::ProgramModel m_currentProgram;
     QList<Model::ProgramModel> m_modulesLoaded;
 
-    QScriptEngine m_engine;
+    QScriptEngine *m_engine;
+    QScriptValue m_scriptResult;
+
+    QThread m_thread;
+
+
 };
 
 } /* Namespace DTF */
