@@ -25,7 +25,8 @@ SOURCES += \
     src/Form/AccountControlForm.cpp \
     src/Form/ProgramControlForm.cpp \
     src/Form/ModuleControlForm.cpp \
-    src/Form/LogControlForm.cpp
+    src/Form/LogControlForm.cpp \
+    src/Form/DesignerForm.cpp
 
 HEADERS  += \
     src/Core.hpp \
@@ -37,7 +38,8 @@ HEADERS  += \
     src/Form/AccountControlForm.hpp \
     src/Form/ProgramControlForm.hpp \
     src/Form/ModuleControlForm.hpp \
-    src/Form/LogControlForm.hpp
+    src/Form/LogControlForm.hpp \
+    src/Form/DesignerForm.hpp
 
 include(../Model/Model.pri)
 include(../Request/Request.pri)
@@ -53,7 +55,8 @@ FORMS += \
     src/Form/AccountControlForm.ui \
     src/Form/ProgramControlForm.ui \
     src/Form/ModuleControlForm.ui \
-    src/Form/LogControlForm.ui
+    src/Form/LogControlForm.ui \
+    src/Form/DesignerForm.ui
 
 RESOURCES += \
     img.qrc \

@@ -33,6 +33,8 @@ private slots:
 
     void on_btnRemove_clicked();
 
+    void on_btnEdit_clicked();
+
 private:
     Ui::ProgramControlForm *m_ui;
 

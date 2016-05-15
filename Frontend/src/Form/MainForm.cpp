@@ -57,6 +57,8 @@ MainForm::MainForm(QWidget *parent) :
     m_ui->statusbar->addWidget(&m_statusSessionType);
     m_ui->statusbar->addWidget(&m_statusAccountIcon);
     m_ui->statusbar->addWidget(&m_statusAccountName);
+    m_ui->statusbar->addWidget(&m_statusProgramIcon);
+    m_ui->statusbar->addWidget(&m_statusProgramName);
 
     connect(&m_statusSessionType, &QToolButton::clicked,
             this, &MainForm::on_statusSessionType_clicked);
@@ -331,6 +333,7 @@ void MainForm::requestProgramUnload(Request::Request request)
 {
     if(request.success()) {
         m_overlay.message(tr("Unload Program"), tr("Programm has been unloaded."));
+        m_statusProgramName.setText(tr("-unloaded-"));
     } else {
         m_overlay.message(tr("Unload Program"), request.lastError(), ":/img/warning.png");
     }
@@ -344,6 +347,10 @@ void MainForm::programUnloaded()
         m_ui->actionStart->setEnabled(false);
         m_ui->actionStop->setEnabled(false);
         m_ui->actionPause->setEnabled(false);
+
+        m_statusProgramName.setText(tr("No program loaded"));
+        m_statusProgramIcon.setPixmap(
+                    QPixmap::fromImage(QImage(":/img/priority_2.png")));
     }
 }
 
@@ -355,6 +362,10 @@ void MainForm::programLoaded()
         m_ui->actionStart->setEnabled(true);
         m_ui->actionStop->setEnabled(false);
         m_ui->actionPause->setEnabled(false);
+
+        m_statusProgramName.setText(CORE->backend()->program().name());
+        m_statusProgramIcon.setPixmap(
+                    QPixmap::fromImage(QImage(":/img/refresh_16x16.png")));
     }
 }
 

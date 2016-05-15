@@ -32,9 +32,11 @@ void ModuleControlForm::on_lstPrograms_itemSelectionChanged()
         if(program.id()) {
             m_ui->btnSave->setEnabled(true);
             m_ui->btnRemove->setEnabled(true);
+            m_ui->btnEdit->setEnabled(true);
         } else {
             m_ui->btnSave->setEnabled(false);
             m_ui->btnRemove->setEnabled(false);
+            m_ui->btnEdit->setEnabled(false);
         }
     }
 }

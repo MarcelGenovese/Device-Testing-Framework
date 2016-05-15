@@ -72,6 +72,8 @@ public:
     bool slaveSessionToMaster(QString token);
     bool masterSessionToSlave(QString token);
     QString getProgramCodeById(quint32 id);
+    bool autoloadProgram(Model::ProgramModel program);
+    Model::ProgramModel findAutoloadProgram();
 };
 
 } // namespace DataDriver

@@ -716,7 +716,8 @@ QList<Model::ProgramModel> MySQLDriver::findAllPrograms()
                 "module," +
                 "created," +
                 "modified,"+
-                "version "+
+                "version,"+
+                "autoload "
                 "FROM program WHERE module = 0 ORDER BY name;");
 
     if(!sql.exec()) {
@@ -734,6 +735,7 @@ QList<Model::ProgramModel> MySQLDriver::findAllPrograms()
         model.setCreated(sql.value(5).toDateTime());
         model.setModified(sql.value(6).toDateTime());
         model.setVersion(sql.value(7).toUInt());
+        model.setAutoload(sql.value(8).toBool());
 
         lock.unlock();
         model.setAccount(findAccountById(sql.value(3).toUInt()));
@@ -833,7 +835,7 @@ bool MySQLDriver::saveProgram(Model::ProgramModel &program)
     // If program exist, persist data
     QMutexLocker lock(&m_mutex);
     QSqlQuery sql;
-    QString sqlString = QString("UPDATE program SET ") +
+    QString sqlString = QString("UPDATE program SET autoload = 0,") +
                                 "text = :text," +
                                 "version = :version WHERE id = :id";
 
@@ -848,6 +850,12 @@ bool MySQLDriver::saveProgram(Model::ProgramModel &program)
         m_lastError = sql.lastError().text();
         qDebug() << m_lastError;
         return false;
+    }
+
+    if(program.autoload()) {
+        lock.unlock();
+        autoloadProgram(program);
+        lock.relock();
     }
 
     return true;
@@ -889,12 +897,13 @@ bool MySQLDriver::addProgram(Model::ProgramModel &program)
     QMutexLocker lock(&m_mutex);
     QSqlQuery sql;
     QString sqlString = QString("INSERT INTO program (name, text, account,"
-                                "module, version) VALUES(") +
+                                "module, version, autoload) VALUES(") +
             ":name," +
             ":text," +
             ":account," +
             ":module," +
-            ":version" +
+            ":version," +
+            ":autoload"
             ");";
 
 
@@ -910,6 +919,13 @@ bool MySQLDriver::addProgram(Model::ProgramModel &program)
         m_lastError = sql.lastError().text();
         qDebug() << m_lastError;
         return false;
+    }
+
+    if(program.autoload()) {
+        lock.unlock();
+        program = findProgramByName(program.name());
+        autoloadProgram(program);
+        lock.relock();
     }
 
     return true;
@@ -928,7 +944,8 @@ Model::ProgramModel MySQLDriver::findProgramByName(QString name)
                 "module," +
                 "version," +
                 "created,"+
-                "modified "+
+                "modified,"+
+                "autoload "
                 "FROM program " +
                 "WHERE `name` = :name AND `module` = 0;");
 
@@ -952,6 +969,7 @@ Model::ProgramModel MySQLDriver::findProgramByName(QString name)
         model.setVersion(sql.value(5).toUInt());
         model.setCreated(sql.value(6).toDateTime());
         model.setModified(sql.value(7).toDateTime());
+        model.setAutoload(sql.value(8).toUInt());
 
         lock.unlock();
         model.setAccount(findAccountById(sql.value(3).toUInt()));
@@ -1213,6 +1231,86 @@ QString MySQLDriver::getProgramCodeById(quint32 id)
     }
 
     return QString();
+}
+
+bool MySQLDriver::autoloadProgram(Model::ProgramModel program)
+{qDebug() << "Autoload !!!!!!!!!!!!!!!!";
+    QMutexLocker lock(&m_mutex);
+    QSqlQuery sql;
+    QString sqlString = QString("UPDATE program SET ") +
+                                "autoload = 0";
+
+    sql.prepare(sqlString);
+
+    if(!sql.exec()) {
+        m_lastError = sql.lastError().text();
+        qDebug() << m_lastError;
+        return false;
+    }
+
+
+    sqlString = QString("UPDATE program SET ") +
+                                "autoload = 1 " +
+                                "WHERE id = :id";
+
+
+    sql.prepare(sqlString);
+    sql.bindValue(":id",        program.id());
+
+    if(!sql.exec()) {
+        m_lastError = sql.lastError().text();
+        qDebug() << m_lastError;
+        return false;
+    }
+
+    return true;
+}
+
+Model::ProgramModel MySQLDriver::findAutoloadProgram()
+{
+    QMutexLocker lock(&m_mutex);
+    Model::ProgramModel model;
+
+    QSqlQuery sql;
+    sql.prepare(QString("SELECT id,") +
+                "name," +
+                "text," +
+                "account," +
+                "module," +
+                "version," +
+                "created,"+
+                "modified,"+
+                "autoload "
+                "FROM program " +
+                "WHERE `autoload`;");
+
+    if(!sql.exec()) {
+        model.setLastError(sql.lastError().text());
+        m_lastError = sql.lastError().text();
+        return model;
+    }
+
+    while(sql.next()) {
+        model.setId(sql.value(0).toUInt());
+        model.setName(sql.value(1).toString());
+        model.setText(sql.value(2).toString());
+
+        if(sql.value(4).toBool())
+            model.setModule();
+        else
+            model.setProgram();
+
+        model.setVersion(sql.value(5).toUInt());
+        model.setCreated(sql.value(6).toDateTime());
+        model.setModified(sql.value(7).toDateTime());
+        model.setAutoload(sql.value(8).toUInt());
+
+        lock.unlock();
+        model.setAccount(findAccountById(sql.value(3).toUInt()));
+        lock.relock();
+    }
+
+    return model;
 }
 
 } // namespace DataDriver

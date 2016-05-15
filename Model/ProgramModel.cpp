@@ -103,6 +103,26 @@ quint16 ProgramModel::version()
     return value(VERSION).toInt();
 }
 
+void ProgramModel::enableAutoload()
+{
+    setValue(AUTOLOAD, 1);
+}
+
+void ProgramModel::disableAutoload()
+{
+    setValue(AUTOLOAD, 0);
+}
+
+quint8 ProgramModel::autoload()
+{
+    return value(AUTOLOAD).toBool();
+}
+
+void ProgramModel::setAutoload(bool enable)
+{
+    setValue(AUTOLOAD, enable);
+}
+
 } // namespace Model
 } // namespace DTF
 

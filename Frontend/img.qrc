@@ -36,5 +36,6 @@
         <file>img/admin_16x16.png</file>
         <file>img/user_16x16.png</file>
         <file>img/unload.png</file>
+        <file>img/edit.png</file>
     </qresource>
 </RCC>

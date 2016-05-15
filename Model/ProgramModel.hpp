@@ -30,6 +30,10 @@ public:
     void setProgram();
     void setVersion(quint16 version);
     quint16 version();
+    void enableAutoload();
+    void disableAutoload();
+    quint8 autoload();
+    void setAutoload(bool enable);
 
     QDateTime created();
     void setCreated(const QDateTime &value);
@@ -48,7 +52,8 @@ private:
         CODE,
         CREATED,
         MODIFIED,
-        VERSION
+        VERSION,
+        AUTOLOAD
     };
 };
 

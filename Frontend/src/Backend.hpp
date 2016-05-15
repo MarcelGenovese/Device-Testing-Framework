@@ -10,6 +10,7 @@
 #include "Model/HostModel.hpp"
 #include "Model/SessionModel.hpp"
 #include "Model/AccountModel.hpp"
+#include "Model/ProgramModel.hpp"
 
 #define REQUEST_WATCHDOG     1
 #define CONNECTION_TIMEOUT   5
@@ -56,6 +57,9 @@ public:
     void requestProgramPause(Request::Request request);
     void requestProgramLoad(Request::Request request);
     void requestProgramUnload(Request::Request request);
+
+    Model::ProgramModel program() const;
+    void setProgram(const Model::ProgramModel &program);
 
 signals:
     void sessionChanged();
@@ -124,6 +128,8 @@ private:
 
     Model::HostModel m_currentHost;
     Model::SessionModel m_session;
+
+    Model::ProgramModel m_program;
 
 #ifdef QT_DEBUG
     void showState() {

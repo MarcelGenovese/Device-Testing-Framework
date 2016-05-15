@@ -88,6 +88,8 @@ private:
     QLabel m_statusAccountIcon;
     QLabel m_statusAccountName;
     QToolButton m_statusSessionType;
+    QLabel m_statusProgramIcon;
+    QLabel m_statusProgramName;
 
     bool m_sessionInvalid = true;
     bool m_programsRequested = false;

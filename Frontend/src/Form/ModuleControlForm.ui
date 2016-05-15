@@ -196,19 +196,6 @@
    </item>
    <item>
     <layout class="QGridLayout" name="gridLayout_2">
-     <item row="0" column="2">
-      <spacer name="horizontalSpacer_2">
-       <property name="orientation">
-        <enum>Qt::Horizontal</enum>
-       </property>
-       <property name="sizeHint" stdset="0">
-        <size>
-         <width>40</width>
-         <height>20</height>
-        </size>
-       </property>
-      </spacer>
-     </item>
      <item row="0" column="0">
       <widget class="QToolButton" name="btnRemove">
        <property name="enabled">
@@ -223,14 +210,25 @@
        </property>
       </widget>
      </item>
-     <item row="0" column="3">
+     <item row="0" column="1">
+      <widget class="QToolButton" name="toolButton">
+       <property name="text">
+        <string>Add</string>
+       </property>
+       <property name="icon">
+        <iconset resource="../../img.qrc">
+         <normaloff>:/img/add_16x16.png</normaloff>:/img/add_16x16.png</iconset>
+       </property>
+      </widget>
+     </item>
+     <item row="0" column="4">
       <widget class="QPushButton" name="pushButton">
        <property name="text">
         <string>Cancel</string>
        </property>
       </widget>
      </item>
-     <item row="0" column="4">
+     <item row="0" column="5">
       <widget class="QPushButton" name="btnSave">
        <property name="enabled">
         <bool>false</bool>
@@ -244,14 +242,27 @@
        </property>
       </widget>
      </item>
-     <item row="0" column="1">
-      <widget class="QToolButton" name="toolButton">
+     <item row="0" column="3">
+      <spacer name="horizontalSpacer_2">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+       <property name="sizeHint" stdset="0">
+        <size>
+         <width>40</width>
+         <height>20</height>
+        </size>
+       </property>
+      </spacer>
+     </item>
+     <item row="0" column="2">
+      <widget class="QToolButton" name="btnEdit">
        <property name="text">
-        <string>Add</string>
+        <string>...</string>
        </property>
        <property name="icon">
         <iconset resource="../../img.qrc">
-         <normaloff>:/img/add_16x16.png</normaloff>:/img/add_16x16.png</iconset>
+         <normaloff>:/img/edit.png</normaloff>:/img/edit.png</iconset>
        </property>
       </widget>
      </item>

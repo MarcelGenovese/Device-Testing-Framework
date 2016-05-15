@@ -74,6 +74,8 @@ bool Core::bootstrap()
         return exit(EXIT_FAILURE);
     }
 
+    // Autoload program
+    QTimer::singleShot(0, this, &Core::autoloadProgram);
 
     emit postBootstrap();
 
@@ -101,7 +103,18 @@ bool Core::exit(int returnCode)
     return false;
 }
 
-
+void Core::autoloadProgram()
+{
+    // Autoload program
+    Model::ProgramModel program = data().findAutoloadProgram();
+    if(program.id()) {
+        log() << "[CORE] Loading autoload program " + program.name();
+        if(!CORE->script().loadProgram(program)) {
+            log() << "[CORE] Error loading autoload program " + program.name();
+            log() << "[SCRIPT] Error: " << script().lastError();
+        }
+    }
+}
 
 IDataDriver &Core::data()
 {

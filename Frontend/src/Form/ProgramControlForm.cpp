@@ -9,6 +9,7 @@
 #include "Request/ProgramsRequest.hpp"
 #include <QList>
 #include <QDesktopWidget>
+#include "DesignerForm.hpp"
 
 namespace DTF {
 namespace Form {
@@ -28,13 +29,16 @@ void ProgramControlForm::on_lstPrograms_itemSelectionChanged()
         m_ui->txtCreated->setText(program.created().toString());
         m_ui->txtModified->setText(program.modified().toString());
         m_ui->txtTitle->setEnabled(false);
+        m_ui->chkAutoload->setChecked(program.autoload());
 
         if(program.id()) {
             m_ui->btnSave->setEnabled(true);
             m_ui->btnRemove->setEnabled(true);
+            m_ui->btnEdit->setEnabled(true);
         } else {
             m_ui->btnSave->setEnabled(false);
             m_ui->btnRemove->setEnabled(false);
+            m_ui->btnEdit->setEnabled(false);
         }
     }
 }
@@ -185,6 +189,7 @@ void ProgramControlForm::sendProgramSaveRequest()
     program.setName(m_ui->txtTitle->text());
     program.setText(m_ui->txtDescription->text());
     program.setVersion(m_ui->txtVersion->text().toInt());
+    program.setAutoload(m_ui->chkAutoload->isChecked());
 
     Request::ProgramSaveRequest* request =
             new Request::ProgramSaveRequest(program);
@@ -217,6 +222,7 @@ void ProgramControlForm::sendProgramAddRequest()
     program.setName(m_ui->txtTitle->text());
     program.setText(m_ui->txtDescription->text());
     program.setVersion(m_ui->txtVersion->text().toInt());
+    program.setAutoload(m_ui->chkAutoload->isChecked());
     program.setProgram();
 
     Request::ProgramAddRequest* request =
@@ -276,4 +282,15 @@ void DTF::Form::ProgramControlForm::on_btnSave_clicked()
 void DTF::Form::ProgramControlForm::on_btnRemove_clicked()
 {
     sendProgramDeleteRequest();
+}
+
+void DTF::Form::ProgramControlForm::on_btnEdit_clicked()
+{
+    Model::ProgramModel program =
+            m_ui->lstPrograms->currentItem()
+            ->data(Qt::UserRole).value<Model::ProgramModel>();
+
+    DesignerForm *form = new DesignerForm(program);
+
+    this->deleteLater();
 }

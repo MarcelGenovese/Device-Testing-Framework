@@ -376,6 +376,16 @@ void Backend::socketTimeout()
     emit socketError(tr("Socket timeout"));
 }
 
+Model::ProgramModel Backend::program() const
+{
+    return m_program;
+}
+
+void Backend::setProgram(const Model::ProgramModel &program)
+{
+    m_program = program;
+}
+
 void Backend::setSessionInvalid()
 {
     m_session = Model::SessionModel();
@@ -452,6 +462,9 @@ void Backend::requestProgramPause(Request::Request request)
 void Backend::requestProgramLoad(Request::Request request)
 {
     if(request.success()) {
+        Model::ProgramModel program = request.getModel<Model::ProgramModel>();
+        setProgram(program);
+
         emit programLoaded();
     }
 }

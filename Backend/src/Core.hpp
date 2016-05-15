@@ -48,6 +48,7 @@ public slots:
     bool bootstrap();
     void quit();
     bool exit(int returnCode);
+    void autoloadProgram();
 };
 
 } // Namespace DTF
