@@ -116,6 +116,7 @@ bool Script::stopProgram()
 
 bool Script::pauseProgram()
 {
+    m_lastError = "Not implemented yet.";
     return false;
 }
 

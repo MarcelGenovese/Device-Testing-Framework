@@ -110,8 +110,10 @@ void Core::autoloadProgram()
     if(program.id()) {
         log() << "[CORE] Loading autoload program " + program.name();
         if(!CORE->script().loadProgram(program)) {
-            log() << "[CORE] Error loading autoload program " + program.name();
-            log() << "[SCRIPT] Error: " << script().lastError();
+            log().error("[CORE] Error loading autoload program " + program.name());
+            log().warning("[SCRIPT] " + program.name() + ": " + script().lastError());
+        } else {
+            CORE->script().startProgram();
         }
     }
 }

@@ -27,6 +27,7 @@ MainForm::MainForm(QWidget *parent) :
     m_overlay(this)
 {
     m_ui->setupUi(this);
+    m_ui->lblTestingContent->hide();
 
     connect(CORE->backend()->stateSessionValid(), &QState::entered,
             this, &MainForm::sessionValid);
@@ -349,6 +350,7 @@ void MainForm::programUnloaded()
         m_ui->actionPause->setEnabled(false);
 
         m_statusProgramName.setText(tr("No program loaded"));
+        m_ui->lblTestingContent->show();
         m_statusProgramIcon.setPixmap(
                     QPixmap::fromImage(QImage(":/img/priority_2.png")));
     }
@@ -364,6 +366,7 @@ void MainForm::programLoaded()
         m_ui->actionPause->setEnabled(false);
 
         m_statusProgramName.setText(CORE->backend()->program().name());
+        m_ui->lblTestingContent->hide();
         m_statusProgramIcon.setPixmap(
                     QPixmap::fromImage(QImage(":/img/refresh_16x16.png")));
     }

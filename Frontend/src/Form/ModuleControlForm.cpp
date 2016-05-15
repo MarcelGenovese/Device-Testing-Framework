@@ -279,3 +279,14 @@ void DTF::Form::ModuleControlForm::on_btnRemove_clicked()
 {
     sendProgramDeleteRequest();
 }
+
+void DTF::Form::ModuleControlForm::on_btnEdit_clicked()
+{
+    Model::ProgramModel program =
+            m_ui->lstPrograms->currentItem()
+            ->data(Qt::UserRole).value<Model::ProgramModel>();
+
+    DesignerForm *form = new DesignerForm(program);
+
+    this->deleteLater();
+}

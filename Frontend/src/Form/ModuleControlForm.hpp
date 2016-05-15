@@ -4,6 +4,7 @@
 #include <QWidget>
 #include "../Request/Request.hpp"
 #include "MG/Qt/Overlay.hpp"
+#include "DesignerForm.hpp"
 
 namespace DTF {
 namespace Form {
@@ -32,6 +33,8 @@ private slots:
     void on_toolButton_clicked();
 
     void on_btnRemove_clicked();
+
+    void on_btnEdit_clicked();
 
 private:
     Ui::ModuleControlForm *m_ui;

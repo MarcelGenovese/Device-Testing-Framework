@@ -51,14 +51,14 @@
            </spacer>
           </item>
           <item>
-           <widget class="QLabel" name="label">
+           <widget class="QLabel" name="lblTestingContent">
             <property name="font">
              <font>
               <pointsize>32</pointsize>
              </font>
             </property>
             <property name="text">
-             <string>TESTING CONTENT HERE</string>
+             <string>Please load a program!</string>
             </property>
            </widget>
           </item>
