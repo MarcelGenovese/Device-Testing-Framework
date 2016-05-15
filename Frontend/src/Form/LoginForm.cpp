@@ -449,3 +449,8 @@ void LoginForm::on_frmLogin_finished(int result)
 
 } // namespace Form
 } // namespace DTF
+
+void DTF::Form::LoginForm::on_lstAccounts_currentIndexChanged(int index)
+{
+    m_ui->txtPassword->setFocus();
+}

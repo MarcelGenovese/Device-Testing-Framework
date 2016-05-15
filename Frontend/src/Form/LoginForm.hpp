@@ -61,6 +61,8 @@ private slots:
     void disconnected();
     void connect();
 
+    void on_lstAccounts_currentIndexChanged(int index);
+
 private:
     Ui::LoginForm *m_ui;
     MG::Qt::Overlay m_overlay;

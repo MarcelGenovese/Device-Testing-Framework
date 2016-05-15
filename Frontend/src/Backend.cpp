@@ -421,6 +421,10 @@ void Backend::requestProcessRequest(Request::Request request)
         case Request::Request::getRequestType("ProgramLoadRequest"):
             requestProgramLoad(request);
         break;
+
+        case Request::Request::getRequestType("ProgramUnloadRequest"):
+            requestProgramUnload(request);
+        break;
     }
 }
 

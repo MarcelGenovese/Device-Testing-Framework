@@ -67,22 +67,22 @@ MainForm::MainForm(QWidget *parent) :
     connect(CORE->backend()->stateOffline(), &QState::entered,
             this, &MainForm::disconnected);
 
-    connect(CORE->backend(), &Backend::programLoaded,
+    connect(CORE->backend()->stateProgramLoaded(), &QState::entered,
             this, &MainForm::programLoaded);
 
-    connect(CORE->backend(), &Backend::programUnloaded,
+    connect(CORE->backend()->stateProgramUnloaded(), &QState::entered,
             this, &MainForm::programUnloaded);
 
-    connect(CORE->backend(), &Backend::programStopped,
+    connect(CORE->backend()->stateProgramStopped(), &QState::entered,
             this, &MainForm::programStopped);
 
-    connect(CORE->backend(), &Backend::programPaused,
+    connect(CORE->backend()->stateProgramPaused(), &QState::entered,
             this, &MainForm::programPaused);
 
-    connect(CORE->backend(), &Backend::programStarted,
+    connect(CORE->backend()->stateProgramStarted(), &QState::entered,
             this, &MainForm::programStarted);
 
-    programUnloaded();
+    checkProgramControls();
 }
 
 void MainForm::connected()
@@ -167,11 +167,7 @@ void MainForm::sessionValid()
         m_statusSessionTypeIcon.setPixmap(
                     QPixmap::fromImage(QImage(":/img/unlock_16x16.png")));
     } else {
-        m_ui->actionPause->setEnabled(false);
-        m_ui->actionStart->setEnabled(false);
-        m_ui->actionStop->setEnabled(false);
-        m_ui->actionLoad_Program->setEnabled(false);
-        m_ui->actionUnload->setEnabled(false);
+        resetProgramControls();
 
         m_statusSessionType.setText(tr("Slave"));
         m_statusSessionType.setEnabled(true);
@@ -200,6 +196,7 @@ void MainForm::sessionChanged()
                           tr("You have gained master privileges from ") +
                           CORE->backend()->session().transformUsername() + " now!",
                           ":/img/warning.png");
+        checkProgramControls();
     } else {
         m_overlay.message(tr("Session changed"),
                           tr("You lost master privileges by ") +
@@ -340,7 +337,7 @@ void MainForm::requestProgramUnload(Request::Request request)
 }
 
 void MainForm::programUnloaded()
-{
+{qDebug() << "Unloaded!!!!";
     if(CORE->backend()->session().isMaster()) {
         m_ui->actionLoad_Program->setEnabled(true);
         m_ui->actionUnload->setEnabled(false);
@@ -351,7 +348,7 @@ void MainForm::programUnloaded()
 }
 
 void MainForm::programLoaded()
-{
+{qDebug() << "Loaded!!!!";
     if(CORE->backend()->session().isMaster()) {
         m_ui->actionLoad_Program->setEnabled(false);
         m_ui->actionUnload->setEnabled(true);
@@ -362,7 +359,7 @@ void MainForm::programLoaded()
 }
 
 void MainForm::programStarted()
-{
+{qDebug() << "Started!!!!";
     if(CORE->backend()->session().isMaster()) {
         m_ui->actionLoad_Program->setEnabled(false);
         m_ui->actionUnload->setEnabled(false);
@@ -373,7 +370,7 @@ void MainForm::programStarted()
 }
 
 void MainForm::programStopped()
-{
+{qDebug() << "Stopped!!!!";
     if(CORE->backend()->session().isMaster()) {
         m_ui->actionLoad_Program->setEnabled(false);
         m_ui->actionUnload->setEnabled(true);
@@ -459,20 +456,20 @@ void DTF::Form::MainForm::checkProgramControls()
         programUnloaded();
     }
 
-    if(state->configuration().contains(CORE->backend()->stateProgramStarted())) {
-        programStarted();
-    }
-
-    if(state->configuration().contains(CORE->backend()->stateProgramStopped())) {
-        programStopped();
-    }
-
-    if(state->configuration().contains(CORE->backend()->stateProgramPaused())) {
-        programPaused();
-    }
-
     if(state->configuration().contains(CORE->backend()->stateProgramLoaded())) {
         programLoaded();
+
+        if(state->configuration().contains(CORE->backend()->stateProgramStarted())) {
+            programStarted();
+        }
+
+        if(state->configuration().contains(CORE->backend()->stateProgramStopped())) {
+            programStopped();
+        }
+
+        if(state->configuration().contains(CORE->backend()->stateProgramPaused())) {
+            programPaused();
+        }
     }
 }
 

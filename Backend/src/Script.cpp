@@ -60,8 +60,20 @@ bool Script::loadProgram(Model::ProgramModel &program)
 
 bool Script::unloadProgram()
 {
-    m_lastError = "Not implemented yet.";
-    return false;
+    if(m_engine->isEvaluating()) {
+        m_lastError = "Cannot unload. Program is still running.";
+        return false;
+    }
+
+    m_currentProgram = Model::ProgramModel();
+    unloadModules();
+
+    delete m_engine;
+    m_engine = new QScriptEngine();
+
+    emit programUnloaded();
+
+    return true;
 }
 
 bool Script::unloadModules()
@@ -96,6 +108,9 @@ bool Script::stopProgram()
     m_engine->abortEvaluation();
     m_thread.quit();
     m_thread.wait(3000);
+
+    emit programStopped();
+
     return true;
 }
 

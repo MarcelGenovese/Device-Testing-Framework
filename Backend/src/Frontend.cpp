@@ -485,7 +485,6 @@ void Frontend::requestProgramStart(Request::Request &request, QWebSocket *client
 {
     if(CORE->script().startProgram()) {
         request.setSuccess();
-        sendProgramStatusAll();
     } else
         request.setLastError(CORE->script().lastError());
 }
@@ -495,7 +494,6 @@ void Frontend::requestProgramStop(Request::Request &request, QWebSocket *client)
     if(CORE->script().stopProgram()) {
         if(CORE->script().result().toString().isEmpty())
         request.setSuccess();
-        sendProgramStatusAll();
     } else
         request.setLastError(CORE->script().lastError());
 }
@@ -504,7 +502,6 @@ void Frontend::requestProgramPause(Request::Request &request, QWebSocket *client
 {
     if(CORE->script().pauseProgram()) {
         request.setSuccess();
-        sendProgramStatusAll();
     } else
         request.setLastError(CORE->script().lastError());
 }
@@ -517,7 +514,6 @@ void Frontend::requestProgramLoad(Request::Request &request, QWebSocket *client)
         program = CORE->script().programModel();
         request.setModel(program);
         request.setSuccess();
-        sendProgramStatusAll();
     } else
         request.setLastError(CORE->script().lastError());
 }
@@ -526,7 +522,6 @@ void Frontend::requestProgramUnload(Request::Request &request, QWebSocket *clien
 {
     if(CORE->script().unloadProgram()) {
         request.setSuccess();
-        sendProgramStatusAll();
     } else
         request.setLastError(CORE->script().lastError());
 }
@@ -540,6 +535,29 @@ void Frontend::sendProgramStatus(QWebSocket *client)
         request.setSuccess();
         this->response(request, client);
         qDebug() << "Loaded";
+
+        if(state->configuration().contains(stateProgramPaused())) {
+            Request::ProgramPauseRequest request;
+            request.setSuccess();
+            this->response(request, client);
+            qDebug() << "Paused";
+        }
+
+        if(state->configuration().contains(stateProgramStarted())) {
+            Request::ProgramStartRequest request;
+            request.setSuccess();
+            this->response(request, client);
+            qDebug() << "Started";
+        }
+
+        if(state->configuration().contains(stateProgramStopped())) {
+            Request::ProgramStopRequest request;
+            auto result = CORE->script().result();
+            request.setLastError(result.toString());
+            request.setSuccess();
+            this->response(request, client);
+            qDebug() << "Stopped";
+        }
     }
 
     if(state->configuration().contains(stateProgramUnloaded())) {
@@ -547,31 +565,6 @@ void Frontend::sendProgramStatus(QWebSocket *client)
         request.setSuccess();
         this->response(request, client);
         qDebug() << "Unloaded";
-    }
-
-    if(state->configuration().contains(stateProgramPaused())) {
-        Request::ProgramPauseRequest request;
-        request.setSuccess();
-        this->response(request, client);
-        qDebug() << "Paused";
-    }
-
-    if(state->configuration().contains(stateProgramStarted())) {
-        Request::ProgramStartRequest request;
-        request.setSuccess();
-        this->response(request, client);
-        qDebug() << "Started";
-    }
-
-    if(state->configuration().contains(stateProgramStopped())) {
-        Request::ProgramStopRequest request;
-        auto result = CORE->script().result();
-        if(result.isError()) {
-            request.setLastError(result.toString());
-        } else
-            request.setSuccess();
-        this->response(request, client);
-        qDebug() << "Stopped";
     }
 }
 
@@ -610,6 +603,17 @@ void Frontend::initStateMachine()
     connect(stateProgramStopped(), &QState::entered,
             this, &Frontend::sendProgramStatusAll);
 
+    connect(stateProgramStarted(), &QState::entered,
+            this, &Frontend::sendProgramStatusAll);
+
+    connect(stateProgramPaused(), &QState::entered,
+            this, &Frontend::sendProgramStatusAll);
+
+    connect(stateProgramLoaded(), &QState::entered,
+            this, &Frontend::sendProgramStatusAll);
+
+    connect(stateProgramUnloaded(), &QState::entered,
+            this, &Frontend::sendProgramStatusAll);
 }
 
 void Frontend::processBinaryMessage(QByteArray message)
