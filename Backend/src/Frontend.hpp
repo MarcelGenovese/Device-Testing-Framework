@@ -75,6 +75,8 @@ private:
     void requestProgramPause(Request::Request &request, QWebSocket *client);
     void requestProgramLoad(Request::Request &request, QWebSocket *client);
     void requestProgramUnload(Request::Request &request, QWebSocket *client);
+    void requestProgramCode(Request::Request &request, QWebSocket *client);
+    void requestProgramCodeSave(Request::Request &request, QWebSocket *client);
 
     QStateMachine m_stateProgram;
     QState m_stateProgramLoaded;

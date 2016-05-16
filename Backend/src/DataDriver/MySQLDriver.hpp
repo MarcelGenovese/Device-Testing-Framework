@@ -74,6 +74,7 @@ public:
     QString getProgramCodeById(quint32 id);
     bool autoloadProgram(Model::ProgramModel program);
     Model::ProgramModel findAutoloadProgram();
+    bool setProgramCodeById(Model::ProgramModel model);
 };
 
 } // namespace DataDriver

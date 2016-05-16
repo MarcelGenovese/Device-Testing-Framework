@@ -813,7 +813,6 @@ bool MySQLDriver::saveProgram(Model::ProgramModel &program)
     // Check if account exists
     if(!program.name().isEmpty()) {
         Model::ProgramModel model;
-        qDebug() << program.isModule();
         if(program.isModule())
             model = findModuleByName(program.name());
        else
@@ -1234,7 +1233,7 @@ QString MySQLDriver::getProgramCodeById(quint32 id)
 }
 
 bool MySQLDriver::autoloadProgram(Model::ProgramModel program)
-{qDebug() << "Autoload !!!!!!!!!!!!!!!!";
+{
     QMutexLocker lock(&m_mutex);
     QSqlQuery sql;
     QString sqlString = QString("UPDATE program SET ") +
@@ -1311,6 +1310,57 @@ Model::ProgramModel MySQLDriver::findAutoloadProgram()
     }
 
     return model;
+}
+
+bool MySQLDriver::setProgramCodeById(Model::ProgramModel program)
+{
+    // Check if account exists
+    if(!program.name().isEmpty()) {
+        Model::ProgramModel model;
+        if(program.isModule())
+            model = findModuleByName(program.name());
+       else
+            model = findProgramByName(program.name());
+        if(model.lastError().length()) {
+            m_lastError = model.lastError();
+            return false;
+        }
+
+        if(!model.id()) {
+            program.setLastError("Program not found " + program.name());
+            return false;
+        }
+    } else {
+        program.setLastError("No program name set.");
+        return false;
+    }
+
+    // If program exist, persist data
+    QMutexLocker lock(&m_mutex);
+    QSqlQuery sql;
+    QString sqlString = QString("UPDATE program SET ") +
+                                "code = :code " +
+                                "WHERE id = :id";
+
+
+    sql.prepare(sqlString);
+
+    sql.bindValue(":code",      program.code());
+    sql.bindValue(":id",        program.id());
+
+    if(!sql.exec()) {
+        m_lastError = sql.lastError().text();
+        qDebug() << m_lastError;
+        return false;
+    }
+
+    if(program.autoload()) {
+        lock.unlock();
+        autoloadProgram(program);
+        lock.relock();
+    }
+
+    return true;
 }
 
 } // namespace DataDriver

@@ -526,6 +526,33 @@ void Frontend::requestProgramUnload(Request::Request &request, QWebSocket *clien
         request.setLastError(CORE->script().lastError());
 }
 
+void Frontend::requestProgramCode(Request::Request &request, QWebSocket *client)
+{
+    Model::ProgramModel program = request.getModel<Model::ProgramModel>();
+
+    QString code = CORE->data().getProgramCodeById(program.id());
+    program.setCode(code);
+    request.setModel(program);
+
+    if(code.length()) {
+        request.setSuccess();
+    } else {
+        request.setLastError("Code empty.");
+    }
+}
+
+void Frontend::requestProgramCodeSave(Request::Request &request, QWebSocket *client)
+{
+    Model::ProgramModel program = request.getModel<Model::ProgramModel>();
+
+    bool result = CORE->data().setProgramCodeById(program);
+
+    if(result)
+        request.setSuccess();
+    else
+        request.setLastError(CORE->data().lastError());
+}
+
 void Frontend::sendProgramStatus(QWebSocket *client)
 {
     auto state = stateProgram();
@@ -706,6 +733,12 @@ void Frontend::processBinaryMessage(QByteArray message)
 
             case Request::Request::getRequestType("ProgramUnloadRequest"):
                 requestProgramUnload(request, client); break;
+
+            case Request::Request::getRequestType("ProgramCodeRequest"):
+                requestProgramCode(request, client); break;
+
+            case Request::Request::getRequestType("ProgramCodeSaveRequest"):
+                requestProgramCodeSave(request, client); break;
 
             default:
     #ifdef QT_DEBUG

@@ -56,6 +56,7 @@ public:
     virtual bool addLog(Model::LogModel &log) = 0;
     virtual void clearLog() = 0;
     virtual QString getProgramCodeById(quint32 id) = 0;
+    virtual bool setProgramCodeById(Model::ProgramModel model) = 0;
     virtual bool autoloadProgram(Model::ProgramModel program) = 0;
     virtual Model::ProgramModel findAutoloadProgram() = 0;
 };

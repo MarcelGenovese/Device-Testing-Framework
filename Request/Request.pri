@@ -21,7 +21,9 @@ HEADERS += \
     $$PWD/ProgramUnloadRequest.hpp \
     $$PWD/ProgramStartRequest.hpp \
     $$PWD/ProgramPauseRequest.hpp \
-    $$PWD/ProgramStopRequest.hpp
+    $$PWD/ProgramStopRequest.hpp \
+    $$PWD/ProgramCodeRequest.hpp \
+    $$PWD/ProgramCodeSaveRequest.hpp
 
 SOURCES += \
     $$PWD/Request.cpp \
@@ -46,4 +48,6 @@ SOURCES += \
     $$PWD/ProgramUnloadRequest.cpp \
     $$PWD/ProgramStartRequest.cpp \
     $$PWD/ProgramPauseRequest.cpp \
-    $$PWD/ProgramStopRequest.cpp
+    $$PWD/ProgramStopRequest.cpp \
+    $$PWD/ProgramCodeRequest.cpp \
+    $$PWD/ProgramCodeSaveRequest.cpp
