@@ -26,6 +26,8 @@ public:
 
     Model::ProgramModel &programModel();
 
+    static QScriptValue scriptInclude(QScriptContext *context, QScriptEngine *engine);
+
 signals:
     void programLoaded();
     void programUnloaded();
@@ -51,6 +53,8 @@ private:
     QScriptValue m_scriptResult;
 
     QThread m_thread;
+
+    void setupEngine();
 
 
 };

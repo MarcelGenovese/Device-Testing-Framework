@@ -9,6 +9,7 @@ Script::Script(QObject *parent) : QObject(parent)
 {
     // Bind import function into engine
     m_engine = new QScriptEngine();
+    setupEngine();
     moveToThread(&m_thread);
 
     connect(&m_thread, &QThread::started,  this, &Script::engineEval);
@@ -70,6 +71,7 @@ bool Script::unloadProgram()
 
     delete m_engine;
     m_engine = new QScriptEngine();
+    setupEngine();
 
     emit programUnloaded();
 
@@ -101,6 +103,14 @@ QScriptValue Script::result()
 Model::ProgramModel &Script::programModel()
 {
     return m_currentProgram;
+}
+
+QScriptValue Script::scriptInclude(QScriptContext *context, QScriptEngine *engine)
+{
+    QString moduleName = context->argument(0).toString();
+    qDebug() << "Import requested: " + moduleName;
+
+    return QScriptValue();
 }
 
 bool Script::stopProgram()
@@ -136,6 +146,12 @@ void Script::engineEval()
 void Script::engineStop()
 {
     emit programStopped();
+}
+
+void Script::setupEngine()
+{
+    QScriptValue funcInclude = m_engine->newFunction(scriptInclude, 1);
+    m_engine->globalObject().setProperty("include", funcInclude);
 }
 
 } /* Namespace DTF */
