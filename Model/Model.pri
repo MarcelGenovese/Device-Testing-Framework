@@ -5,7 +5,8 @@ HEADERS += \
     $$PWD/RoleModel.hpp \
     $$PWD/ProgramModel.hpp \
     $$PWD/LogModel.hpp \
-    $$PWD/FilterModel.hpp
+    $$PWD/FilterModel.hpp \
+    $$PWD/UncaughtExceptionModel.hpp
 
 SOURCES += \
     $$PWD/Model.cpp \
@@ -14,4 +15,5 @@ SOURCES += \
     $$PWD/RoleModel.cpp \
     $$PWD/ProgramModel.cpp \
     $$PWD/LogModel.cpp \
-    $$PWD/FilterModel.cpp
+    $$PWD/FilterModel.cpp \
+    $$PWD/UncaughtExceptionModel.cpp

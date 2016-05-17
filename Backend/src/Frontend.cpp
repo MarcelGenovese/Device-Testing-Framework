@@ -16,6 +16,7 @@
 #include "Request/ProgramStartRequest.hpp"
 #include "Request/ProgramStopRequest.hpp"
 #include "Request/ProgramPauseRequest.hpp"
+#include "Request/ScriptExceptionRequest.hpp"
 
 namespace DTF {
 
@@ -156,6 +157,13 @@ void Frontend::processTextMessage(QString message)
 void Frontend::response(Request::Request &request, QWebSocket *client)
 {
     client->sendBinaryMessage(request.data());
+}
+
+void Frontend::responseAll(Request::Request &request)
+{
+    foreach(auto client, CORE->frontend().clients()) {
+        response(request, client);
+    }
 }
 
 void Frontend::requestModules(Request::Request &request, QWebSocket *client)
@@ -602,8 +610,22 @@ void Frontend::sendProgramStatusAll()
     }
 }
 
+void Frontend::programException()
+{
+    Model::UncaughtExceptionModel model;
+    model.setText(CORE->script().engine()->uncaughtException().toString());
+    model.setLine(CORE->script().engine()->uncaughtExceptionLineNumber());
+    model.setBacktrace(CORE->script().engine()->uncaughtExceptionBacktrace());
+    model.setProgram(CORE->script().programModel());
+    Request::ScriptExceptionRequest request(model);
+    responseAll(request);
+}
+
 void Frontend::initStateMachine()
 {
+    QObject::connect(&CORE->script(), &Script::programException,
+                     this, &Frontend::programException);
+
     stateProgramUnloaded()->addTransition(&CORE->script(), &Script::programLoaded,
                                            stateProgramLoaded());
 

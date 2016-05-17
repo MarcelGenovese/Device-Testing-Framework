@@ -1,5 +1,7 @@
 #include "Backend.hpp"
-
+#include "Request/ScriptExceptionRequest.hpp"
+#include "Form/ScriptExceptionForm.hpp"
+#include "Core.hpp"
 
 namespace DTF {
 
@@ -434,6 +436,12 @@ void Backend::requestProcessRequest(Request::Request request)
 
         case Request::Request::getRequestType("ProgramUnloadRequest"):
             requestProgramUnload(request);
+        break;
+
+        case Request::Request::getRequestType("ScriptExceptionRequest"):
+            Model::UncaughtExceptionModel model = request.getModel<Model::UncaughtExceptionModel>();
+            Form::ScriptExceptionForm *form = new Form::ScriptExceptionForm(model);
+            form->show();
         break;
     }
 }

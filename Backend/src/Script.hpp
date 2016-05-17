@@ -16,6 +16,8 @@ public:
     explicit Script(QObject *parent = 0);
     ~Script();
 
+    QScriptEngine *engine();
+
     bool loadProgram(Model::ProgramModel &program);
     bool unloadProgram();
     bool unloadModules();
@@ -34,6 +36,7 @@ signals:
     void programPaused();
     void programStopped();
     void programStarted();
+    void programException();
 
 public slots:
     bool stopProgram();

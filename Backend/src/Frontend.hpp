@@ -46,6 +46,8 @@ public slots:
     void sendProgramStatus(QWebSocket *client);
     void sendProgramStatusAll();
 
+    void programException();
+
 private:
     QWebSocketServer *m_server = 0;
     QList<QWebSocket*> m_clients;
@@ -53,6 +55,7 @@ private:
     QTimer      m_ping;
 
     void response(Request::Request &request, QWebSocket *client);
+    void responseAll(Request::Request &request);
 
     void requestModules(Request::Request &request, QWebSocket *client);
     void requestPrograms(Request::Request &request, QWebSocket *client);

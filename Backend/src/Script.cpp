@@ -2,6 +2,7 @@
 #include "Core.hpp"
 
 #include <QtScript/QScriptSyntaxCheckResult>
+#include "Request/ScriptExceptionRequest.hpp"
 
 namespace DTF {
 
@@ -20,6 +21,11 @@ Script::~Script()
 {
     m_thread.quit();
     delete m_engine;
+}
+
+QScriptEngine *Script::engine()
+{
+    return m_engine;
 }
 
 bool Script::loadProgram(Model::ProgramModel &program)
@@ -145,6 +151,11 @@ void Script::engineEval()
 
 void Script::engineStop()
 {
+    // Handle exceptions here !
+    if(m_engine->hasUncaughtException()) {
+        emit programException();
+    }
+
     emit programStopped();
 }
 
