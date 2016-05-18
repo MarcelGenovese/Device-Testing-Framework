@@ -114,9 +114,6 @@ QScriptValue Script::scriptInclude(QScriptContext *context, QScriptEngine *engin
     QString moduleName = context->argument(0).toString();
 
     QString moduleCode = CORE->data().getModuleCodeByName(moduleName);
-    if(moduleCode.isEmpty()) {
-        context->throwError(QScriptContext::UnknownError, "Trying to load a empty module: " + moduleName);
-    }
 
     QScriptContext *currentContext = instance()->m_engine->currentContext();
     QScriptContext *parent = currentContext->parentContext();
@@ -127,6 +124,10 @@ QScriptValue Script::scriptInclude(QScriptContext *context, QScriptEngine *engin
       currentContext->setThisObject(currentContext->parentContext()->thisObject());
     }
 
+    if(moduleCode.isEmpty()) {
+        currentContext->parentContext()->throwError(QScriptContext::UnknownError, "Module not found or trying to load a empty module: " + moduleName);
+        return QScriptValue();;
+    }
     instance()->m_engine->evaluate(moduleCode);
 
     if(!instance()->m_engine->hasUncaughtException()) {

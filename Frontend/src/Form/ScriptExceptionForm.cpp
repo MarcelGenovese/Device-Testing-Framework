@@ -11,6 +11,8 @@ ScriptExceptionForm::ScriptExceptionForm(Model::UncaughtExceptionModel &model, Q
 {
     ui->setupUi(this);
 
+    setWindowFlags(Qt::WindowStaysOnTopHint);
+
     this->move(QApplication::desktop()->availableGeometry().center()
                  - this->rect().center());
 
