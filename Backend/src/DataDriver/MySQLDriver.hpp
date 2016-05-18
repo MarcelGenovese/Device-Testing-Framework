@@ -75,6 +75,7 @@ public:
     bool autoloadProgram(Model::ProgramModel program);
     Model::ProgramModel findAutoloadProgram();
     bool setProgramCodeById(Model::ProgramModel model);
+    QString getModuleCodeByName(QString moduleName);
 };
 
 } // namespace DataDriver

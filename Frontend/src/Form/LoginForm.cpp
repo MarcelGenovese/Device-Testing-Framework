@@ -15,6 +15,7 @@
 #include "Request/AccountsRequest.hpp"
 #include "Model/AccountModel.hpp"
 #include "../Core.hpp"
+#include "DesignerForm.hpp"
 
 namespace DTF {
 namespace Form {
@@ -182,6 +183,7 @@ void LoginForm::resizeEvent(QResizeEvent *event)
 
 LoginForm::~LoginForm()
 {
+    DesignerForm::closeAll();
     if(CORE->backend()->session().isValid()) {
         qDebug() << "Session valid";
         CORE->backend()->sessionLogout();

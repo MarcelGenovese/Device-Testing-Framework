@@ -20,8 +20,6 @@ public:
 
     bool loadProgram(Model::ProgramModel &program);
     bool unloadProgram();
-    bool unloadModules();
-
     QString lastError();
 
     QScriptValue result();
@@ -29,6 +27,8 @@ public:
     Model::ProgramModel &programModel();
 
     static QScriptValue scriptInclude(QScriptContext *context, QScriptEngine *engine);
+
+    static Script *instance();
 
 signals:
     void programLoaded();
@@ -50,10 +50,11 @@ private slots:
 private:
     QString m_lastError;
     Model::ProgramModel m_currentProgram;
-    QList<Model::ProgramModel> m_modulesLoaded;
 
     QScriptEngine *m_engine;
     QScriptValue m_scriptResult;
+
+    static Script *m_instance;
 
     QThread m_thread;
 

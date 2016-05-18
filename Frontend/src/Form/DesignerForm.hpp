@@ -26,6 +26,8 @@ public:
 
     void onRequestFinished(Request::Request request);
 
+    static void closeAll();
+
 private slots:
     void on_btnCancel_clicked();
 

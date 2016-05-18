@@ -895,8 +895,9 @@ bool MySQLDriver::addProgram(Model::ProgramModel &program)
     // If account not exist, persist data
     QMutexLocker lock(&m_mutex);
     QSqlQuery sql;
-    QString sqlString = QString("INSERT INTO program (name, text, account,"
+    QString sqlString = QString("INSERT INTO program (code, name, text, account,"
                                 "module, version, autoload) VALUES(") +
+            "'// Type code here ...'," +
             ":name," +
             ":text," +
             ":account," +
@@ -1361,6 +1362,30 @@ bool MySQLDriver::setProgramCodeById(Model::ProgramModel program)
     }
 
     return true;
+}
+
+QString MySQLDriver::getModuleCodeByName(QString moduleName)
+{
+    QMutexLocker lock(&m_mutex);
+    Model::ProgramModel model;
+
+    QSqlQuery sql;
+    sql.prepare(QString("SELECT code ") +
+                "FROM program " +
+                "WHERE `name` = :name AND `module`;");
+
+    sql.bindValue(":name", moduleName);
+    if(!sql.exec()) {
+        model.setLastError(sql.lastError().text());
+        m_lastError = sql.lastError().text();
+        return "";
+    }
+
+    while(sql.next()) {
+        return sql.value(0).toString();
+    }
+
+    return QString();
 }
 
 } // namespace DataDriver

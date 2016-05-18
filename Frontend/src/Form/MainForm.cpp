@@ -140,6 +140,8 @@ void MainForm::sessionInvalid()
     m_statusSessionType.setEnabled(false);
 
     m_sessionInvalid = true;
+
+    DesignerForm::closeAll();
 }
 
 void MainForm::sessionValid()

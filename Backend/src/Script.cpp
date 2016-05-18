@@ -3,8 +3,11 @@
 
 #include <QtScript/QScriptSyntaxCheckResult>
 #include "Request/ScriptExceptionRequest.hpp"
+#include <QScriptContext>
 
 namespace DTF {
+
+Script *Script::m_instance = 0;
 
 Script::Script(QObject *parent) : QObject(parent)
 {
@@ -15,6 +18,8 @@ Script::Script(QObject *parent) : QObject(parent)
 
     connect(&m_thread, &QThread::started,  this, &Script::engineEval);
     connect(&m_thread, &QThread::finished, this, &Script::engineStop);
+
+    m_instance = this;
 }
 
 Script::~Script()
@@ -73,7 +78,6 @@ bool Script::unloadProgram()
     }
 
     m_currentProgram = Model::ProgramModel();
-    unloadModules();
 
     delete m_engine;
     m_engine = new QScriptEngine();
@@ -84,12 +88,6 @@ bool Script::unloadProgram()
     return true;
 }
 
-bool Script::unloadModules()
-{
-    m_modulesLoaded.clear();
-
-    return true;
-}
 
 QString Script::lastError()
 {
@@ -114,9 +112,33 @@ Model::ProgramModel &Script::programModel()
 QScriptValue Script::scriptInclude(QScriptContext *context, QScriptEngine *engine)
 {
     QString moduleName = context->argument(0).toString();
-    qDebug() << "Import requested: " + moduleName;
+
+    QString moduleCode = CORE->data().getModuleCodeByName(moduleName);
+    if(moduleCode.isEmpty()) {
+        context->throwError(QScriptContext::UnknownError, "Trying to load a empty module: " + moduleName);
+    }
+
+    QScriptContext *currentContext = instance()->m_engine->currentContext();
+    QScriptContext *parent = currentContext->parentContext();
+
+    if(parent!=0)
+    {
+      currentContext->setActivationObject(currentContext->parentContext()->activationObject());
+      currentContext->setThisObject(currentContext->parentContext()->thisObject());
+    }
+
+    instance()->m_engine->evaluate(moduleCode);
+
+    if(!instance()->m_engine->hasUncaughtException()) {
+
+    }
 
     return QScriptValue();
+}
+
+Script *Script::instance()
+{
+    return m_instance;
 }
 
 bool Script::stopProgram()

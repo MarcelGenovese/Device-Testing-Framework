@@ -66,10 +66,18 @@ void DesignerForm::onRequestFinished(Request::Request request)
     if(request.type() == Request::Request::getRequestType("ProgramCodeRequest")) {
         if(request.success()) {
             Model::ProgramModel program = request.getModel<Model::ProgramModel>();
-            txtCode.setPlainText(program.code());
+            if(m_program.id() == program.id())
+                txtCode.setPlainText(program.code());
         } else {
             qDebug() << "Error loading program code.";
         }
+    }
+}
+
+void DesignerForm::closeAll()
+{
+    foreach(auto instance, m_instances) {
+        instance->deleteLater();
     }
 }
 
