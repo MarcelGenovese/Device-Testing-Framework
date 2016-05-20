@@ -3,15 +3,18 @@
 
 #include "../IDeviceDriver.hpp"
 
+#include <QObject>
+#include <QMutex>
+#include <QMutexLocker>
+
 namespace DTF {
 namespace DeviceDriver {
 
-
-
-class Dcu4Driver : IDeviceDriver
+class Dcu4Driver : public QObject, public IDeviceDriver
 {
+    Q_OBJECT
 public:
-    explicit Dcu4Driver(ConfigChild config);
+    explicit Dcu4Driver(ConfigChild config, QObject* parent = 0);
     virtual ~Dcu4Driver() {}
     static IDeviceDriver* create(ConfigChild config)
     {
@@ -20,13 +23,17 @@ public:
 
     // IDeviceDriver interface
     ConfigChild &getConfig();
+    void destroy();
+    QObject *getQObject();
+    void mainLoop();
+
+public slots:
+    QString test();
 
 private:
     ConfigChild m_config;
+    QMutex m_lock;
 
-    // IDeviceDriver interface
-public:
-    void destroy();
 };
 
 

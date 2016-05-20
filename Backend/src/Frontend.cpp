@@ -266,7 +266,7 @@ void Frontend::requestLogout(Request::Request &request, QWebSocket *client)
 {
     Model::SessionModel session =
             client->property("session").value<Model::SessionModel>();
-qDebug() << "logout for : " + session.token();
+
     QVariant sessionObj;
     client->setProperty("session", sessionObj);
 
@@ -298,7 +298,6 @@ qDebug() << "logout for : " + session.token();
                             Model::SessionModel clientSession = sessionPrototype.value<Model::SessionModel>();
 
                             if(slaveSession.token() == clientSession.token()) {
-                                qDebug() << "Sending new session to client with token " + slaveSession.token();
                                 sessionClient->setProperty("session", sessionObj);
                                 this->response(response, sessionClient);
                                 break;
@@ -569,20 +568,17 @@ void Frontend::sendProgramStatus(QWebSocket *client)
         Request::ProgramLoadRequest request(CORE->script().programModel());
         request.setSuccess();
         this->response(request, client);
-        qDebug() << "Loaded";
 
         if(state->configuration().contains(stateProgramPaused())) {
             Request::ProgramPauseRequest request;
             request.setSuccess();
             this->response(request, client);
-            qDebug() << "Paused";
         }
 
         if(state->configuration().contains(stateProgramStarted())) {
             Request::ProgramStartRequest request;
             request.setSuccess();
             this->response(request, client);
-            qDebug() << "Started";
         }
 
         if(state->configuration().contains(stateProgramStopped())) {
@@ -591,7 +587,6 @@ void Frontend::sendProgramStatus(QWebSocket *client)
             request.setLastError(result.toString());
             request.setSuccess();
             this->response(request, client);
-            qDebug() << "Stopped";
         }
     }
 
@@ -599,7 +594,6 @@ void Frontend::sendProgramStatus(QWebSocket *client)
         Request::ProgramUnloadRequest request;
         request.setSuccess();
         this->response(request, client);
-        qDebug() << "Unloaded";
     }
 }
 

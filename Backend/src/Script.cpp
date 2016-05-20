@@ -62,10 +62,17 @@ bool Script::loadProgram(Model::ProgramModel &program)
         program.setCode(code);
         m_currentProgram = program;
 
+        // Init objects and functions here
+        foreach(auto device, CORE->devices().getDevices()) {
+            QScriptValue deviceObj = m_engine->newQObject(device->getDriver()->getQObject());
+            m_engine->globalObject().setProperty(device->getConfig().key(), deviceObj);
+        }
+
         emit programLoaded();
 
         return true;
     }
+
 
     return false;
 }

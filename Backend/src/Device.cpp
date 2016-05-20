@@ -39,8 +39,7 @@ void Device::bootstrap()
 {
     // Do initialization of driver etc. here non blocking or with processEvents()
     while(running()){
-        QThread::msleep(1000);
-
+        getDriver()->mainLoop();
         QCoreApplication::processEvents();
     }
 

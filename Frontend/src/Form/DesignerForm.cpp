@@ -42,10 +42,10 @@ DesignerForm::DesignerForm(Model::ProgramModel program, QWidget *parent) :
         QFontMetrics metrics(font);
         txtCode.setTabStopWidth(4 * metrics.width(' '));
 
-        connect(&txtCode, &MG::Qt::CodeEditor::undoAvailable, this, &DesignerForm::on_txtCode_undoAvailable);
-        connect(&txtCode, &MG::Qt::CodeEditor::redoAvailable, this, &DesignerForm::on_txtCode_redoAvailable);
-        connect(&txtCode, &MG::Qt::CodeEditor::copyAvailable, this, &DesignerForm::on_txtCode_copyAvailable);
-        connect(&txtCode, &MG::Qt::CodeEditor::textChanged,   this, &DesignerForm::on_txtCode_textChanged);
+        connect(&txtCode, &MG::Qt::CodeEditor::undoAvailable, this, &DesignerForm::txtCode_undoAvailable);
+        connect(&txtCode, &MG::Qt::CodeEditor::redoAvailable, this, &DesignerForm::txtCode_redoAvailable);
+        connect(&txtCode, &MG::Qt::CodeEditor::copyAvailable, this, &DesignerForm::txtCode_copyAvailable);
+        connect(&txtCode, &MG::Qt::CodeEditor::textChanged,   this, &DesignerForm::txtCode_textChanged);
 
         txtCode.setStyleSheet("background-color: black; color: white;");
 
@@ -86,10 +86,15 @@ void DesignerForm::closeAll()
 
 void DTF::Form::DesignerForm::on_btnCancel_clicked()
 {
+    disconnect(&txtCode, &MG::Qt::CodeEditor::undoAvailable, this, &DesignerForm::txtCode_undoAvailable);
+    disconnect(&txtCode, &MG::Qt::CodeEditor::redoAvailable, this, &DesignerForm::txtCode_redoAvailable);
+    disconnect(&txtCode, &MG::Qt::CodeEditor::copyAvailable, this, &DesignerForm::txtCode_copyAvailable);
+    disconnect(&txtCode, &MG::Qt::CodeEditor::textChanged,   this, &DesignerForm::txtCode_textChanged);
+
     deleteLater();
 }
 
-void DTF::Form::DesignerForm::on_txtCode_textChanged()
+void DTF::Form::DesignerForm::txtCode_textChanged()
 {
     if(txtCode.toPlainText().length()) {
         QScriptSyntaxCheckResult result = QScriptEngine::checkSyntax(txtCode.toPlainText());
@@ -121,12 +126,12 @@ void DTF::Form::DesignerForm::on_btnRedo_clicked()
     txtCode.redo();
 }
 
-void DTF::Form::DesignerForm::on_txtCode_redoAvailable(bool b)
+void DTF::Form::DesignerForm::txtCode_redoAvailable(bool b)
 {
     ui->btnRedo->setEnabled(b);
 }
 
-void DTF::Form::DesignerForm::on_txtCode_undoAvailable(bool b)
+void DTF::Form::DesignerForm::txtCode_undoAvailable(bool b)
 {
     ui->btnUndo->setEnabled(b);
 }
@@ -141,7 +146,7 @@ void DTF::Form::DesignerForm::on_btnCopy_clicked()
     txtCode.copy();
 }
 
-void DTF::Form::DesignerForm::on_txtCode_copyAvailable(bool b)
+void DTF::Form::DesignerForm::txtCode_copyAvailable(bool b)
 {
     ui->btnCopy->setEnabled(b);
 }

@@ -31,21 +31,21 @@ public:
 private slots:
     void on_btnCancel_clicked();
 
-    void on_txtCode_textChanged();
+    void txtCode_textChanged();
 
     void on_btnUndo_clicked();
 
     void on_btnRedo_clicked();
 
-    void on_txtCode_redoAvailable(bool b);
+    void txtCode_redoAvailable(bool b);
 
-    void on_txtCode_undoAvailable(bool b);
+    void txtCode_undoAvailable(bool b);
 
     void on_btnPaste_clicked();
 
     void on_btnCopy_clicked();
 
-    void on_txtCode_copyAvailable(bool b);
+    void txtCode_copyAvailable(bool b);
 
     void on_btnSave_clicked();
 

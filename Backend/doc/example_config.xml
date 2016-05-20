@@ -38,14 +38,14 @@
         </dcu4>
 
         <!-- Device 2 - Used to evaluate signals of DCU4 Interfaces -->
-        <mb1><!-- NOT IMPLEMENTED YET -->
+        <mb><!-- NOT IMPLEMENTED YET -->
             <!-- Hostname or IP-Address of ModbusTCP Slave device -->
             <host>10.1.254.10</host>
             <!-- Port of ModbusTCP Slave device -->
             <port>502</port>
             <!-- Driver used to communicate to device -->
             <driver>modbustcp</driver>
-        </mb1>
+        </mb>
     </devices>
 
     <!-- Database connection parameters -->

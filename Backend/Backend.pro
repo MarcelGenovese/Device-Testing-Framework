@@ -69,6 +69,8 @@ DISTFILES += \
 include(../Model/Model.pri)
 include(../Request/Request.pri)
 
+unix: LIBS += -lmodbus
+
 INCLUDEPATH += ../
 
 win32: LIBS += -LC:/libssh/lib/ -llibssh

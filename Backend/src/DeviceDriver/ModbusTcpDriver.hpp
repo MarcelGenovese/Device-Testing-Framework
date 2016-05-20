@@ -3,15 +3,21 @@
 
 #include "../IDeviceDriver.hpp"
 
+#include <QObject>
+#include <QThread>
+#include <QMutex>
+#include <QMutexLocker>
+
+#include <modbus/modbus.h>
+
 namespace DTF {
 namespace DeviceDriver {
 
-
-
-class ModbusTcpDriver : public IDeviceDriver
+class ModbusTcpDriver : public QObject, public IDeviceDriver
 {
+    Q_OBJECT
 public:
-    ModbusTcpDriver(ConfigChild config);
+    ModbusTcpDriver(ConfigChild config, QObject* parent = 0);
     virtual ~ModbusTcpDriver() {}
     static IDeviceDriver* create(ConfigChild config)
     {
@@ -20,13 +26,24 @@ public:
 
     // IDeviceDriver interface
     ConfigChild &getConfig();
+    QObject *getQObject();
+    void mainLoop();
+
+public slots:
+    QString lastError();
+    bool connected();
 
 private:
     ConfigChild m_config;
+    QMutex m_lock;
+    modbus_t *m_mb;
+    QString m_lastError;
+    bool connect();
 
     // IDeviceDriver interface
 public:
     void destroy();
+
 };
 
 
