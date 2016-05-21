@@ -3,7 +3,7 @@
 
 #include "IDeviceDriver.hpp"
 #include "ConfigChild.hpp"
-#include "DeviceDriver/Dcu4Driver.hpp"
+#include "DeviceDriver/SSHDriver.hpp"
 #include "DeviceDriver/ModbusTcpDriver.hpp"
 #include "Device.hpp"
 

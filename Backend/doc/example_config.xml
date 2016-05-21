@@ -34,7 +34,7 @@
             <user>root</user>
             <pass>dcu4</pass>
             <!-- Driver used to communiacte to DCU4 Unit -->
-            <driver>dcu4</driver>
+            <driver>ssh</driver>
         </dcu4>
 
         <!-- Device 2 - Used to evaluate signals of DCU4 Interfaces -->
@@ -45,7 +45,21 @@
             <port>502</port>
             <!-- Driver used to communicate to device -->
             <driver>modbustcp</driver>
+            <!-- Request timeout in ms -->
+            <timeout>500</timeout>
         </mb>
+
+        <!-- Device 3 - Development device -->
+        <mbDev><!-- NOT IMPLEMENTED YET -->
+            <!-- Hostname or IP-Address of ModbusTCP Slave device -->
+            <host>192.168.178.201</host>
+            <!-- Port of ModbusTCP Slave device -->
+            <port>502</port>
+            <!-- Driver used to communicate to device -->
+            <driver>modbustcp</driver>
+            <!-- Request timeout in ms -->
+            <timeout>500</timeout>
+        </mbDev>
     </devices>
 
     <!-- Database connection parameters -->

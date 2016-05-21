@@ -1,5 +1,5 @@
-#ifndef DTF_DEVICEDRIVER_DCU4DRIVER_HPP
-#define DTF_DEVICEDRIVER_DCU4DRIVER_HPP
+#ifndef DTF_DEVICEDRIVER_SSHDRIVER_HPP
+#define DTF_DEVICEDRIVER_SSHDRIVER_HPP
 
 #include "../IDeviceDriver.hpp"
 
@@ -10,15 +10,15 @@
 namespace DTF {
 namespace DeviceDriver {
 
-class Dcu4Driver : public QObject, public IDeviceDriver
+class SSHDriver : public QObject, public IDeviceDriver
 {
     Q_OBJECT
 public:
-    explicit Dcu4Driver(ConfigChild config, QObject* parent = 0);
-    virtual ~Dcu4Driver() {}
+    explicit SSHDriver(ConfigChild config, QObject* parent = 0);
+    virtual ~SSHDriver() {}
     static IDeviceDriver* create(ConfigChild config)
     {
-        return new Dcu4Driver(config);
+        return new SSHDriver(config);
     }
 
     // IDeviceDriver interface
@@ -41,4 +41,4 @@ private:
 } // namespace DeviceDriver
 } // namespace DTF
 
-#endif // DTF_DEVICEDRIVER_DCU4DRIVER_HPP
+#endif // DTF_DEVICEDRIVER_SSHRIVER_HPP

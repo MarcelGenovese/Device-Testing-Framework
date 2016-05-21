@@ -7,6 +7,7 @@
 #include <QThread>
 #include <QMutex>
 #include <QMutexLocker>
+#include <QScriptEngine>
 
 #include <modbus/modbus.h>
 
@@ -31,7 +32,15 @@ public:
 
 public slots:
     QString lastError();
-    bool connected();
+
+    QScriptValue readHoldingRegisters(quint16 addr, quint16 count);
+    QScriptValue readInputRegisters(quint16 addr, quint16 count);
+    QScriptValue  readCoilStatus(quint16 addr, quint16 count);
+    QScriptValue  readInputStatus(quint16 addr, quint16 count);
+    bool forceSingleCoil(quint16 addr, bool value);
+    bool forceMultipleCoils(quint16 addr, quint16 count, QScriptValue data);
+    bool presetSingleRegister(quint16 addr, quint16 data);
+    bool presetMultipleRegisters(quint16 addr, quint16 count, QScriptValue data);
 
 private:
     ConfigChild m_config;

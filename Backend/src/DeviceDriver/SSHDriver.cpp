@@ -1,4 +1,4 @@
-#include "Dcu4Driver.hpp"
+#include "SSHDriver.hpp"
 #include "../Core.hpp"
 
 namespace DTF {
@@ -6,35 +6,35 @@ namespace DeviceDriver {
 
 
 
-Dcu4Driver::Dcu4Driver(ConfigChild config, QObject *parent)
+SSHDriver::SSHDriver(ConfigChild config, QObject *parent)
     :QObject(parent), m_config(config)
 {
 }
 
-ConfigChild &Dcu4Driver::getConfig()
+ConfigChild &SSHDriver::getConfig()
 {
     return m_config;
 }
 
-void Dcu4Driver::destroy()
+void SSHDriver::destroy()
 {
     delete this;
 }
 
-QObject *Dcu4Driver::getQObject()
+QObject *SSHDriver::getQObject()
 {
     return this;
 }
 
-void Dcu4Driver::mainLoop()
+void SSHDriver::mainLoop()
 {
     QMutexLocker lock(&m_lock);
     QThread::sleep(1);
 }
 
-QString Dcu4Driver::test()
+QString SSHDriver::test()
 {
-    return "Hallo from dcu4";
+    return "Hallo from SSHDriver";
 }
 
 } // namespace DeviceDriver

@@ -1,6 +1,6 @@
 #include "Devices.hpp"
 #include "Core.hpp"
-#include "DeviceDriver/Dcu4Driver.hpp"
+#include "DeviceDriver/SSHDriver.hpp"
 #include "DeviceDriver/ModbusTcpDriver.hpp"
 
 #include <QTimer>
@@ -12,7 +12,7 @@ namespace DTF
 
 Devices::Devices(QObject *parent) : QObject(parent)
 {
-    registerDriver("dcu4",      DeviceDriver::Dcu4Driver::create);
+    registerDriver("ssh",       DeviceDriver::SSHDriver::create);
     registerDriver("modbustcp", DeviceDriver::ModbusTcpDriver::create);
 }
 

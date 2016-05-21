@@ -34,10 +34,10 @@ SOURCES += \
     src/DataDriver/MySQLDriver.cpp \
     src/Devices.cpp \
     src/Device.cpp \
-    src/DeviceDriver/Dcu4Driver.cpp \
     src/DeviceDriver/ModbusTcpDriver.cpp \
     src/LogDriver/DataDriver.cpp \
-    src/Script.cpp
+    src/Script.cpp \
+    src/DeviceDriver/SSHDriver.cpp
 
 HEADERS += \
     src/Core.hpp \
@@ -56,10 +56,10 @@ HEADERS += \
     src/Devices.hpp \
     src/Device.hpp \
     src/IDeviceDriver.hpp \
-    src/DeviceDriver/Dcu4Driver.hpp \
     src/DeviceDriver/ModbusTcpDriver.hpp \
     src/LogDriver/DataDriver.hpp \
-    src/Script.hpp
+    src/Script.hpp \
+    src/DeviceDriver/SSHDriver.hpp
 
 DISTFILES += \
     doc/example_config.xml \
