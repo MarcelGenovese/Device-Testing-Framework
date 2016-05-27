@@ -70,6 +70,7 @@ include(../Model/Model.pri)
 include(../Request/Request.pri)
 
 unix: LIBS += -lmodbus
+unix: LIBS += -lssh
 
 INCLUDEPATH += ../
 
