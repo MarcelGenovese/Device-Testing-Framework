@@ -14,7 +14,7 @@ public:
   enum ParseReturnType
   {
       OK,
-      ERROR,
+      ERR,
       HELP_REQUESTED,
       VERSION_REQUESTED,
       PARAM_MISSING

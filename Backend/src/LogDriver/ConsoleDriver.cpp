@@ -40,7 +40,7 @@ namespace DTF {
                     << msg.toStdString() << std::endl;
           break;
 
-        case ILogDriver::ERROR:
+        case ILogDriver::ERR:
           std::cerr << "[" << date.toStdString() << "] ERR: "
                     << msg.toStdString() << std::endl;
           break;

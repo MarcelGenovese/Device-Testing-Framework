@@ -9,3 +9,6 @@ Fix error modbus_connect long timeout:
     Install libmodbus 3.1.x
     Now modbus_set_requiest_timeout will affect
     the connection timeout too.
+
+REQUIRED:
+ LibModbus 3.1.X because of working connection timeout

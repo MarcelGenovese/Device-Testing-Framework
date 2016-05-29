@@ -25,7 +25,7 @@ bool Core::bootstrap()
 
     // Initialize console object
     switch(m_console.init()) {
-    case Console::ERROR:
+    case Console::ERR:
     case Console::PARAM_MISSING:
         log().fatal("[Console] " + m_console.lastError());
         return EXIT_FAILURE;
@@ -157,6 +157,11 @@ Devices &Core::devices()
 Script &Core::script()
 {
     return m_script;
+}
+
+QMutex *Core::mutex()
+{
+    return &m_mutex;
 }
 
 

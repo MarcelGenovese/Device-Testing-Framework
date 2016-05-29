@@ -85,7 +85,7 @@ void Log::warning(const QString &msg, const QMap<QString, QVariant> *params)
 
 void Log::error(const QString &msg, const QMap<QString, QVariant> *params)
 {
-    log(msg, ILogDriver::ERROR, params);
+    log(msg, ILogDriver::ERR, params);
 }
 
 

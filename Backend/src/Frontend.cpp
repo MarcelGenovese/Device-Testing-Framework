@@ -7,6 +7,7 @@
 #include "Request/SessionTransformedRequest.hpp"
 #include "Request/SessionGainMasterRequest.hpp"
 #include <QTimer>
+#include "Request/LogoutRequest.hpp"
 #include "Model/LogModel.hpp"
 #include "Model/FilterModel.hpp"
 #include "Script.hpp"
@@ -615,6 +616,11 @@ void Frontend::programException()
     responseAll(request);
 }
 
+void Frontend::disconnectQueue()
+{
+
+}
+
 void Frontend::initStateMachine()
 {
     QObject::connect(&CORE->script(), &Script::programException,
@@ -776,12 +782,23 @@ void Frontend::processBinaryMessage(QByteArray message)
 void Frontend::socketDisconnected()
 {
     QWebSocket *pClient = qobject_cast<QWebSocket *>(sender());
+
+    disconnect(pClient, &QWebSocket::textMessageReceived, this, &Frontend::processTextMessage);
+    disconnect(pClient, &QWebSocket::binaryMessageReceived, this, &Frontend::processBinaryMessage);
+    disconnect(pClient, &QWebSocket::disconnected, this, &Frontend::socketDisconnected);
+    disconnect(pClient, &QWebSocket::pong, this, &Frontend::pong);
+
+    Request::LogoutRequest request;
+    requestLogout(request, pClient);
+
     CORE->log().log("[IFACE] Frontend disconnected [" + pClient->peerAddress().toString() + "]");
     if (pClient) {
         m_clients.removeAll(pClient);
         pClient->deleteLater();
     }
 }
+
+
 
 
 

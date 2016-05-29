@@ -31,6 +31,8 @@ public:
 
     static Core *instance;
 
+    QMutex *mutex();
+
 signals:
     void onShutdown();
     void postBootstrap();
@@ -43,6 +45,8 @@ private:
     Frontend m_frontend;
     Devices m_devices;
     Script m_script;
+
+    QMutex m_mutex;
 
 public slots:
     bool bootstrap();
