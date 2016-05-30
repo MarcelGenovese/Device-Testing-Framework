@@ -48,6 +48,9 @@ public slots:
 
     void programException();
 
+private slots:
+    void disconnectQueue();
+
 private:
     QWebSocketServer *m_server = 0;
     QList<QWebSocket*> m_clients;

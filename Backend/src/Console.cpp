@@ -21,7 +21,7 @@ Console::ParseReturnType Console::init()
   const QCommandLineOption versionOption = m_parser.addVersionOption();
 
   if(!m_parser.parse(qApp->arguments()))
-    return error(ERROR, "Unknown error");
+    return error(ERR, "Unknown error");
 
   if (m_parser.isSet(versionOption)) {
     m_parser.showVersion();

@@ -17,7 +17,7 @@ public:
     DEBUG,
     INFO,
     WARNING,
-    ERROR,
+    ERR,
     FATAL
   };
 
