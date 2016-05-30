@@ -48,6 +48,8 @@ private:
     modbus_t *m_mb;
     QString m_lastError;
     bool connect();
+    quint8 m_retry;
+    quint8 m_wait;
 
     // IDeviceDriver interface
 public:

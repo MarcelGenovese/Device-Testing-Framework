@@ -12,6 +12,15 @@ ModbusTcpDriver::ModbusTcpDriver(ConfigChild config, QObject *parent)
     QString host = config["host"].value().toString();
     quint16 port = config["port"].value().toUInt();
     quint32 timeout = config["timeout"].value().toUInt();
+    m_wait = config["wait"].value().toUInt();
+    m_retry = config["retry"].value().toUInt();
+
+    // Default values
+    if(!m_wait) m_wait = 3;
+    if(!m_retry) m_retry = 3;
+    if(!timeout) timeout = 3000;
+    if(!host.length()) host = "localhost";
+    if(!port) port = 22;
 
     m_mb = modbus_new_tcp(host.toStdString().c_str(), port);
 #ifdef QT_DEBUG
@@ -22,12 +31,13 @@ ModbusTcpDriver::ModbusTcpDriver(ConfigChild config, QObject *parent)
         m_lastError = "Error allocating modbus context";
     }
 
-    modbus_error_recovery_mode rcMode =
-            (modbus_error_recovery_mode)(MODBUS_ERROR_RECOVERY_LINK |
-                                         MODBUS_ERROR_RECOVERY_PROTOCOL);
+    //modbus_error_recovery_mode rcMode =
+    //        (modbus_error_recovery_mode)(MODBUS_ERROR_RECOVERY_LINK |
+    //                                     MODBUS_ERROR_RECOVERY_PROTOCOL);
 
-    modbus_set_error_recovery(m_mb, rcMode);
+    //modbus_set_error_recovery(m_mb, rcMode); // Disabled because of loop in write functions
     modbus_set_response_timeout(m_mb, 0, timeout*1000);
+    connect();
 }
 
 ConfigChild &ModbusTcpDriver::getConfig()
@@ -65,8 +75,13 @@ QString ModbusTcpDriver::lastError()
 QScriptValue ModbusTcpDriver::readHoldingRegisters(quint16 addr, quint16 count)
 {
     uint16_t dest[count];
+    int rc;
 
-    int rc = modbus_read_registers(m_mb, addr, count, &dest[0]);
+    for(int i = 0; i <= m_retry; i++) {
+        rc = modbus_read_registers(m_mb, addr, count, &dest[0]);
+        if(rc != -1) break;
+        connect();
+    }
 
     if(rc == -1) {
         m_lastError = modbus_strerror(errno);
@@ -84,8 +99,13 @@ QScriptValue ModbusTcpDriver::readHoldingRegisters(quint16 addr, quint16 count)
 QScriptValue ModbusTcpDriver::readInputRegisters(quint16 addr, quint16 count)
 {
     uint16_t dest[count];
+    int rc;
 
-    int rc = modbus_read_input_registers(m_mb, addr, count, &dest[0]);
+    for(int i = 0; i <= m_retry; i++) {
+        rc = modbus_read_input_registers(m_mb, addr, count, &dest[0]);
+        if(rc != -1) break;
+        connect();
+    }
 
     if(rc == -1) {
         m_lastError = modbus_strerror(errno);
@@ -103,8 +123,13 @@ QScriptValue ModbusTcpDriver::readInputRegisters(quint16 addr, quint16 count)
 QScriptValue ModbusTcpDriver::readCoilStatus(quint16 addr, quint16 count)
 {
     uint8_t dest[count];
+    int rc;
 
-    int rc = modbus_read_bits(m_mb, addr, count, &dest[0]);
+    for(int i = 0; i <= m_retry; i++) {
+        rc = modbus_read_bits(m_mb, addr, count, &dest[0]);
+        if(rc != -1) break;
+        connect();
+    }
 
     if(rc == -1) {
         m_lastError = modbus_strerror(errno);
@@ -122,8 +147,13 @@ QScriptValue ModbusTcpDriver::readCoilStatus(quint16 addr, quint16 count)
 QScriptValue ModbusTcpDriver::readInputStatus(quint16 addr, quint16 count)
 {
     uint8_t dest[count];
+    int rc;
 
-    int rc = modbus_read_input_bits(m_mb, addr, count, &dest[0]);
+    for(int i = 0; i <= m_retry; i++) {
+        rc = modbus_read_input_bits(m_mb, addr, count, &dest[0]);
+        if(rc != -1) break;
+        connect();
+    }
 
     if(rc == -1) {
         m_lastError = modbus_strerror(errno);
@@ -140,8 +170,11 @@ QScriptValue ModbusTcpDriver::readInputStatus(quint16 addr, quint16 count)
 
 bool ModbusTcpDriver::forceSingleCoil(quint16 addr, bool value)
 {
-    if(modbus_write_bit(m_mb, addr, value) != -1) {
-        return true;
+    for(int i = 0; i <= m_retry; i++) {
+        if(modbus_write_bit(m_mb, addr, value) != -1) {
+            return true;
+        }
+        connect();
     }
 
     m_lastError = modbus_strerror(errno);
@@ -160,8 +193,11 @@ bool ModbusTcpDriver::forceMultipleCoils(quint16 addr, quint16 count, QScriptVal
             rawData[i] = dataArray[i];
         }
 
-        if(modbus_write_bits(m_mb, addr, count, &rawData[0]) != -1) {
-            return true;
+        for(int i = 1; i <= m_retry; i++) {
+            if(modbus_write_bits(m_mb, addr, count, &rawData[0]) != -1) {
+                return true;
+            }
+            connect();
         }
     }
 
@@ -171,8 +207,11 @@ bool ModbusTcpDriver::forceMultipleCoils(quint16 addr, quint16 count, QScriptVal
 
 bool ModbusTcpDriver::presetSingleRegister(quint16 addr, quint16 data)
 {
-    if(modbus_write_register(m_mb, addr, data) != -1) {
-        return true;
+    for(int i = 0; i <= m_retry; i++) {
+        if(modbus_write_register(m_mb, addr, data) != -1) {
+            return true;
+        }
+        connect();
     }
 
     m_lastError = modbus_strerror(errno);
@@ -191,8 +230,11 @@ bool ModbusTcpDriver::presetMultipleRegisters(quint16 addr, quint16 count, QScri
             rawData[i] = dataArray[i];
         }
 
-        if(modbus_write_registers(m_mb, addr, count, &rawData[0]) != -1) {
-            return true;
+        for(int i = 0; i <= m_retry; i++) {
+            if(modbus_write_registers(m_mb, addr, count, &rawData[0]) != -1) {
+                return true;
+            }
+            connect();
         }
     }
 

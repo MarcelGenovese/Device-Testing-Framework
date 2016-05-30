@@ -61,6 +61,10 @@
             <driver>modbustcp</driver>
             <!-- Request timeout in ms -->
             <timeout>500</timeout>
+            <!-- Times the backend will try to reconnect if an error occurs -->
+            <retry>1</retry>
+            <!-- Time in seconds it will wait if an error ocured -->
+            <wait>3</wait>
         </mbDev>
     </devices>
 
