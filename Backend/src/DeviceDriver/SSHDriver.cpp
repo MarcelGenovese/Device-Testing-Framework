@@ -51,9 +51,9 @@ QScriptValue SSHDriver::exec(QString cmd)
 {
     QMutexLocker lock(&m_lock);
 
-    for(int i = 0; i <= m_retry; i++) {qDebug() << "enter loop";
+    for(int i = 0; i <= m_retry; i++) {
 
-        if(!ssh_is_connected(m_ssh) && !connect()) {qDebug() << "connection error" << m_lastError;
+        if(!ssh_is_connected(m_ssh) && !connect()) {
             continue;
         }
 
@@ -62,8 +62,8 @@ QScriptValue SSHDriver::exec(QString cmd)
         startTimer();
         int rc;
         ssh_channel channel = ssh_channel_new(m_ssh);
-qDebug() << "opening channel now ...";
-        while(!timeoutOccured()) {qDebug() << "loop";
+
+        while(!timeoutOccured()) {
             rc = ssh_channel_open_session(channel);
 
             if(rc != SSH_AGAIN) {
@@ -76,7 +76,7 @@ qDebug() << "opening channel now ...";
         ssh_set_blocking(m_ssh, 1);
         stopTimer();
 
-        if(rc != SSH_OK) {qDebug() << "error opening channel";
+        if(rc != SSH_OK) {
             ssh_channel_close(channel);
             ssh_channel_free(channel);
             m_lastError = ssh_get_error(m_ssh);
@@ -86,7 +86,7 @@ qDebug() << "opening channel now ...";
 
         // Execute statement here!!
         rc = ssh_channel_request_exec(channel, cmd.toStdString().c_str());
-        if(rc != SSH_OK) {qDebug() << "error executing statement";
+        if(rc != SSH_OK) {
            m_lastError = ssh_get_error(m_ssh);
            ssh_channel_send_eof(channel);
            ssh_channel_close(channel);
@@ -125,10 +125,9 @@ qDebug() << "opening channel now ...";
         ssh_channel_close(channel);
         ssh_channel_free(channel);
 
-        return QString(buffer).trimmed().left(nbytes-2);
+        return QString(buffer).trimmed();
     }
 
-    qDebug() << "Error executing. For loop exited.";
     if(ssh_is_connected(m_ssh)) {
        disconnect();
     }
@@ -152,7 +151,6 @@ void SSHDriver::stopTimer()
 void SSHDriver::timedout()
 {
     if(m_timerRunning) {
-        qDebug() << "timedout";
         m_timedout = true;
     }
 }
@@ -192,7 +190,6 @@ bool SSHDriver::connect()
 
 void SSHDriver::disconnect()
 {
-    qDebug() << "disconnect";
     ssh_disconnect(m_ssh);
 
     ssh_free(m_ssh);

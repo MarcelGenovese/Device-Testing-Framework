@@ -36,7 +36,7 @@
             <!-- Driver used to communiacte to DCU4 Unit -->
             <driver>ssh</driver>
             <!-- Request timeout in ms -->
-            <timeout>2000</timeout>
+            <timeout>1000</timeout>
             <!-- Times the backend will try to reconnect if an error occurs -->
             <retry>1</retry>
             <!-- Time in seconds it will wait if an error ocured -->

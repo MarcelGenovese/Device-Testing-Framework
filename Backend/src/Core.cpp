@@ -97,6 +97,7 @@ void Core::quit()
 bool Core::exit(int returnCode)
 {
     emit onShutdown();
+    script().engine()->abortEvaluation();
     devices().shutdown();
 
     qApp->exit(returnCode);
