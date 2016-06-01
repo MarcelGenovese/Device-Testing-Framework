@@ -36,11 +36,12 @@ public slots:
 
 private:
     void startTimer();
+    void stopTimer();
     void timedout();
 
     ConfigChild m_config;
     QMutex m_lock;
-    ssh_session m_ssh;
+    ssh_session m_ssh = 0;
     QString m_lastError;
 
     QString m_host;
@@ -54,8 +55,10 @@ private:
     bool connect();
     void disconnect();
 
-    bool m_connected;
+    bool timeoutOccured();
+
     bool m_timedout;
+    bool m_timerRunning;
 };
 
 

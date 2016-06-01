@@ -27,12 +27,12 @@
         <!-- Device 1 - Used to control DCU4 Units -->
         <ssh><!-- NOT IMPLEMENTED YET -->
             <!-- Hostname or IP-Adress of DCU4 Unit -->
-            <host>192.168.0.102</host>
+            <host>192.168.137.186</host>
             <!-- Port of DCU4 Unit -->
             <port>22</port>
             <!-- SSH-LoginRequest credentials of DCU4 Unit -->
             <user>root</user>
-            <pass>8bit=1byte</pass>
+            <pass>dcu4</pass>
             <!-- Driver used to communiacte to DCU4 Unit -->
             <driver>ssh</driver>
             <!-- Request timeout in ms -->
