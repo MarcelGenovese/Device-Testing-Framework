@@ -25,19 +25,23 @@
 
     <devices>
         <!-- Device 1 - Used to control DCU4 Units -->
-        <sshDev><!-- NOT IMPLEMENTED YET -->
+        <ssh><!-- NOT IMPLEMENTED YET -->
             <!-- Hostname or IP-Adress of DCU4 Unit -->
-            <host>192.168.0.11</host>
+            <host>192.168.0.102</host>
             <!-- Port of DCU4 Unit -->
             <port>22</port>
             <!-- SSH-LoginRequest credentials of DCU4 Unit -->
-            <user>test</user>
-            <pass>test</pass>
+            <user>root</user>
+            <pass>8bit=1byte</pass>
             <!-- Driver used to communiacte to DCU4 Unit -->
             <driver>ssh</driver>
             <!-- Request timeout in ms -->
-            <timeout>500</timeout>
-        </sshDev>
+            <timeout>2000</timeout>
+            <!-- Times the backend will try to reconnect if an error occurs -->
+            <retry>1</retry>
+            <!-- Time in seconds it will wait if an error ocured -->
+            <wait>3</wait>
+        </ssh>
 
         <!-- Device 2 - Used to evaluate signals of DCU4 Interfaces -->
         <mb><!-- NOT IMPLEMENTED YET -->

@@ -37,7 +37,10 @@ ModbusTcpDriver::ModbusTcpDriver(ConfigChild config, QObject *parent)
 
     //modbus_set_error_recovery(m_mb, rcMode); // Disabled because of loop in write functions
     modbus_set_response_timeout(m_mb, 0, timeout*1000);
-    connect();
+
+    if(!connect()) {
+        CORE->log().error("Cannot connect to " + host + ":" + QString::number(port));
+    }
 }
 
 ConfigChild &ModbusTcpDriver::getConfig()

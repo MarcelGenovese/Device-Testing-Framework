@@ -8,6 +8,7 @@
 #include <QMutexLocker>
 #include <libssh/libssh.h>
 #include <QScriptEngine>
+#include <QTimer>
 
 namespace DTF {
 namespace DeviceDriver {
@@ -29,13 +30,14 @@ public:
     QObject *getQObject();
     void mainLoop();
 
+public slots:
+    QScriptValue exec(QString cmd);
     QString lastError();
 
-public slots:
-    bool isConnected();
-    QScriptValue exec(QScriptValue cmd);
-
 private:
+    void startTimer();
+    void timedout();
+
     ConfigChild m_config;
     QMutex m_lock;
     ssh_session m_ssh;
@@ -46,6 +48,14 @@ private:
     QString m_pass;
     uint16_t m_port;
     uint32_t m_timeout;
+    quint16 m_retry;
+    quint16 m_wait;
+
+    bool connect();
+    void disconnect();
+
+    bool m_connected;
+    bool m_timedout;
 };
 
 
