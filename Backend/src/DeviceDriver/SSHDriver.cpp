@@ -47,6 +47,8 @@ QString SSHDriver::lastError()
     return error;
 }
 
+//@TODO Return value in addition to return value of process!!!
+//Return also text from stderr not only stdout
 QScriptValue SSHDriver::exec(QString cmd)
 {
     QMutexLocker lock(&m_lock);
@@ -60,7 +62,7 @@ QScriptValue SSHDriver::exec(QString cmd)
         // Try to open channel here with timeout
         ssh_set_blocking(m_ssh, 0);
         startTimer();
-        int rc;
+        int rc = SSH_ERROR;
         ssh_channel channel = ssh_channel_new(m_ssh);
 
         while(!timeoutOccured()) {
@@ -86,31 +88,25 @@ QScriptValue SSHDriver::exec(QString cmd)
 
         // Execute statement here!!
         rc = ssh_channel_request_exec(channel, cmd.toStdString().c_str());
-        if(rc != SSH_OK) {
+        /*if(rc != SSH_OK) {
            m_lastError = ssh_get_error(m_ssh);
            ssh_channel_send_eof(channel);
            ssh_channel_close(channel);
            ssh_channel_free(channel);
            continue;
-        }
+        }*/
 
 
         ///Read bytes here
-        char buffer[512];
+        char bufStdout[256] = {0};
+        char bufStderr[256] = {0};
+
         int nbytes;
-        nbytes = ssh_channel_read(channel, buffer, sizeof(buffer), 0);
+
+        // Read stdin
+        nbytes = ssh_channel_read_timeout(channel, bufStdout, sizeof(bufStdout), 0, m_timeout/1000);
         while (nbytes > 0 && nbytes < 512)
-        {
-          if (write(1, buffer, nbytes) != (unsigned int) nbytes)
-          {
-              m_lastError = ssh_get_error(m_ssh);
-              ssh_channel_send_eof(channel);
-              ssh_channel_close(channel);
-              ssh_channel_free(channel);
-              continue;
-          }
-          nbytes = ssh_channel_read(channel, buffer, sizeof(buffer), 0);
-        }
+            nbytes = ssh_channel_read_timeout(channel, bufStdout, sizeof(bufStdout), 0, m_timeout/1000);
 
         if (nbytes < 0)
         {
@@ -118,14 +114,35 @@ QScriptValue SSHDriver::exec(QString cmd)
             ssh_channel_send_eof(channel);
             ssh_channel_close(channel);
             ssh_channel_free(channel);
-            continue;
+            return false;
+        }
+
+        // Read stderr
+        nbytes = ssh_channel_read_timeout(channel, bufStderr, sizeof(bufStderr), 1, m_timeout/1000);
+        while (nbytes > 0 && nbytes < 512)
+            nbytes = ssh_channel_read_timeout(channel, bufStderr, sizeof(bufStderr), 1, m_timeout/1000);
+
+        if (nbytes < 0)
+        {
+            m_lastError = ssh_get_error(m_ssh);
+            ssh_channel_send_eof(channel);
+            ssh_channel_close(channel);
+            ssh_channel_free(channel);
+            return false;
         }
 
         ssh_channel_send_eof(channel);
         ssh_channel_close(channel);
         ssh_channel_free(channel);
 
-        return QString(buffer).trimmed();
+        QString strStdout = QString(bufStdout).trimmed();
+        QString strStderr = QString(bufStderr).trimmed();
+
+        QList<QString> result;
+        result << strStdout;
+        result << strStderr;
+
+        return qScriptValueFromSequence(CORE->script().engine(), result);
     }
 
     if(ssh_is_connected(m_ssh)) {

@@ -88,12 +88,12 @@ QScriptValue ModbusTcpDriver::readHoldingRegisters(quint16 addr, quint16 count)
 
     if(rc == -1) {
         m_lastError = modbus_strerror(errno);
-        return QScriptValue();
+        return false;
     }
 
     QList<quint16> result;
     for(int i = 0; i < count; i++) {
-        result << dest[i];
+        result << (dest[i]/2);
     }
 
     return qScriptValueFromSequence(CORE->script().engine(), result);
@@ -112,12 +112,12 @@ QScriptValue ModbusTcpDriver::readInputRegisters(quint16 addr, quint16 count)
 
     if(rc == -1) {
         m_lastError = modbus_strerror(errno);
-        return QScriptValue();
+        return false;
     }
 
     QList<quint16> result;
     for(int i = 0; i < count; i++) {
-        result << dest[i];
+        result << (dest[i]/2);
     }
 
     return qScriptValueFromSequence(CORE->script().engine(), result);
@@ -136,7 +136,7 @@ QScriptValue ModbusTcpDriver::readCoilStatus(quint16 addr, quint16 count)
 
     if(rc == -1) {
         m_lastError = modbus_strerror(errno);
-        return QScriptValue();
+        return false;
     }
 
     QList<quint8> result;
@@ -160,7 +160,7 @@ QScriptValue ModbusTcpDriver::readInputStatus(quint16 addr, quint16 count)
 
     if(rc == -1) {
         m_lastError = modbus_strerror(errno);
-        return QScriptValue();
+        return false;
     }
 
     QList<quint8> result;
