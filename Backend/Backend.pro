@@ -37,7 +37,8 @@ SOURCES += \
     src/DeviceDriver/ModbusTcpDriver.cpp \
     src/LogDriver/DataDriver.cpp \
     src/Script.cpp \
-    src/DeviceDriver/SSHDriver.cpp
+    src/DeviceDriver/SSHDriver.cpp \
+    src/Report.cpp
 
 HEADERS += \
     src/Core.hpp \
@@ -59,7 +60,8 @@ HEADERS += \
     src/DeviceDriver/ModbusTcpDriver.hpp \
     src/LogDriver/DataDriver.hpp \
     src/Script.hpp \
-    src/DeviceDriver/SSHDriver.hpp
+    src/DeviceDriver/SSHDriver.hpp \
+    src/Report.hpp
 
 DISTFILES += \
     doc/example_config.xml \

@@ -160,6 +160,11 @@ Script &Core::script()
     return m_script;
 }
 
+Report &Core::report()
+{
+    return m_report;
+}
+
 QMutex *Core::mutex()
 {
     return &m_mutex;

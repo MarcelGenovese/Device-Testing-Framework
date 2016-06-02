@@ -6,7 +6,9 @@ HEADERS += \
     $$PWD/ProgramModel.hpp \
     $$PWD/LogModel.hpp \
     $$PWD/FilterModel.hpp \
-    $$PWD/UncaughtExceptionModel.hpp
+    $$PWD/UncaughtExceptionModel.hpp \
+    $$PWD/ReportModel.hpp \
+    $$PWD/TestModel.hpp
 
 SOURCES += \
     $$PWD/Model.cpp \
@@ -16,4 +18,6 @@ SOURCES += \
     $$PWD/ProgramModel.cpp \
     $$PWD/LogModel.cpp \
     $$PWD/FilterModel.cpp \
-    $$PWD/UncaughtExceptionModel.cpp
+    $$PWD/UncaughtExceptionModel.cpp \
+    $$PWD/ReportModel.cpp \
+    $$PWD/TestModel.cpp

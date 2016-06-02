@@ -68,6 +68,10 @@ bool Script::loadProgram(Model::ProgramModel &program)
             m_engine->globalObject().setProperty(device->getConfig().key(), deviceObj);
         }
 
+        // Init reporting object
+        QScriptValue reportObj = m_engine->newQObject(&CORE->report());
+        m_engine->globalObject().setProperty("report", reportObj);
+
         emit programLoaded();
 
         return true;

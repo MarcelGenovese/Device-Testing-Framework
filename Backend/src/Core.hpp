@@ -10,6 +10,7 @@
 #include "Frontend.hpp"
 #include "Devices.hpp"
 #include "Script.hpp"
+#include "Report.hpp"
 
 namespace DTF
 {
@@ -28,6 +29,7 @@ public:
     Frontend &frontend();
     Devices &devices();
     Script &script();
+    Report &report();
 
     static Core *instance;
 
@@ -45,6 +47,7 @@ private:
     Frontend m_frontend;
     Devices m_devices;
     Script m_script;
+    Report m_report;
 
     QMutex m_mutex;
 
