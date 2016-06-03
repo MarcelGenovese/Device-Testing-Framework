@@ -1388,6 +1388,21 @@ QString MySQLDriver::getModuleCodeByName(QString moduleName)
     return QString();
 }
 
+Model::ReportModel MySQLDriver::createReport(Model::ReportModel &report)
+{
+
+}
+
+bool MySQLDriver::finishReport(Model::ReportModel &report)
+{
+
+}
+
+bool MySQLDriver::saveTest(Model::TestModel &test)
+{
+
+}
+
 } // namespace DataDriver
 } // namespace DTF
 

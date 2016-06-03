@@ -10,6 +10,8 @@
 #include "Model/ProgramModel.hpp"
 #include "Model/LogModel.hpp"
 #include "Model/FilterModel.hpp"
+#include "Model/ReportModel.hpp"
+#include "Model/TestModel.hpp"
 
 namespace DTF {
 
@@ -60,6 +62,9 @@ public:
     virtual bool setProgramCodeById(Model::ProgramModel model) = 0;
     virtual bool autoloadProgram(Model::ProgramModel program) = 0;
     virtual Model::ProgramModel findAutoloadProgram() = 0;
+    virtual Model::ReportModel createReport(Model::ReportModel &report) = 0;
+    virtual bool finishReport(Model::ReportModel &report) = 0;
+    virtual bool saveTest(Model::TestModel &test) = 0;
 };
 
 } // namsepace DTF
