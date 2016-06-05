@@ -17,26 +17,26 @@ public:
     void setTitle(QString title);
     void setDescription(QString description);
     void setUnit(QString unit);
-    void setMin(float min);
-    void setMax(float max);
-    void setResult(float result);
+    void setMin(double min);
+    void setMax(double max);
+    void setResult(double result);
     void setSerial(QString serial);
     void setCreated(QDateTime time);
     void setFinished(QDateTime time);
-    void setExpected(float expected);
+    void setExpected(double expected);
 
     quint32 id();
     ReportModel report();
     QString title();
     QString description();
     QString unit();
-    float min();
-    float max();
-    float result();
+    double min();
+    double max();
+    double result();
     QDateTime created();
     QDateTime finished();
     QString serial();
-    float expected();
+    double expected();
 
 private:
     enum {

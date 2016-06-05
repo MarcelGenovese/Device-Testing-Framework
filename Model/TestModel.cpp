@@ -33,17 +33,17 @@ void TestModel::setUnit(QString unit)
     setValue(UNIT, unit);
 }
 
-void TestModel::setMin(float min)
+void TestModel::setMin(double min)
 {
     setValue(MIN, min);
 }
 
-void TestModel::setMax(float max)
+void TestModel::setMax(double max)
 {
     setValue(MAX, max);
 }
 
-void TestModel::setResult(float result)
+void TestModel::setResult(double result)
 {
     setValue(RESULT, result);
 }
@@ -63,7 +63,7 @@ void TestModel::setFinished(QDateTime time)
     setValue(FINISHED, time);
 }
 
-void TestModel::setExpected(float expected)
+void TestModel::setExpected(double expected)
 {
     setValue(EXPECTED, expected);
 }
@@ -93,19 +93,19 @@ QString TestModel::unit()
     return value(UNIT).toString();
 }
 
-float TestModel::min()
+double TestModel::min()
 {
-    return value(MIN).toFloat();
+    return value(MIN).todouble();
 }
 
-float TestModel::max()
+double TestModel::max()
 {
-    return value(MAX).toFloat();
+    return value(MAX).todouble();
 }
 
-float TestModel::result()
+double TestModel::result()
 {
-    return value(RESULT).toFloat();
+    return value(RESULT).todouble();
 }
 
 QDateTime TestModel::created()
@@ -123,9 +123,9 @@ QString TestModel::serial()
     return value(SERIAL).toString();
 }
 
-float TestModel::expected()
+double TestModel::expected()
 {
-    return value(EXPECTED).toFloat();
+    return value(EXPECTED).todouble();
 }
 
 } // namespace Model

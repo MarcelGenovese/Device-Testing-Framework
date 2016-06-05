@@ -1544,7 +1544,7 @@ QList<Model::ReportModel> MySQLDriver::getReportsByFilter(Model::FilterModel fil
                 "account, " +
                 "locked, " +
                 "serial, " +
-                "result "
+                "result " +
                 "FROM report " + strFilter + " ORDER BY created DESC "+limit+";");
 
     if(filter.text().length()) {
@@ -1681,9 +1681,9 @@ Model::TestModel MySQLDriver::findTestById(quint32 testId)
         model.setTitle(sql.value(2).toString());
         model.setDescription(sql.value(3).toString());
         model.setUnit(sql.value(4).toString());
-        model.setMin(sql.value(5).toFloat());
-        model.setMax(sql.value(6).toFloat());
-        model.setResult(sql.value(7).toFloat());
+        model.setMin(sql.value(5).toDouble());
+        model.setMax(sql.value(6).toDouble());
+        model.setResult(sql.value(7).toDouble());
         model.setCreated(sql.value(8).toDateTime());
         model.setFinished(sql.value(9).toDateTime());
 
@@ -1729,11 +1729,10 @@ QList<Model::TestModel> MySQLDriver::findTestsByReport(Model::ReportModel report
         model.setUnit(sql.value(4).toString());
         model.setMin(sql.value(5).toDouble());
         model.setMax(sql.value(6).toDouble());
-        //qDebug() << sql.value(7).toDouble();
-        model.setResult(sql.value(7).toReal());
+        model.setResult(sql.value(7).toDouble());
         model.setCreated(sql.value(8).toDateTime());
         model.setFinished(sql.value(9).toDateTime());
-        model.setExpected(sql.value(10).toFloat());
+        model.setExpected(sql.value(10).toDouble());
         model.setReport(report);
 
         models << model;
