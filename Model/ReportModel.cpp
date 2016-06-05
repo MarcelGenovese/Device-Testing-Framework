@@ -28,6 +28,31 @@ void ReportModel::setAccount(AccountModel account)
     serializeToKey(ACCOUNT, account);
 }
 
+void ReportModel::setSerial(QString serial)
+{
+    setValue(SERIAL, serial);
+}
+
+void ReportModel::lock()
+{
+    setValue(LOCKED, true);
+}
+
+void ReportModel::setResult(quint8 result)
+{
+    setValue(RESULT, result);
+}
+
+void ReportModel::setCreated(QDateTime date)
+{
+    setValue(CREATED, date);
+}
+
+void ReportModel::setFinished(QDateTime date)
+{
+    setValue(FINISHED, date);
+}
+
 quint32 ReportModel::id()
 {
     return value(ID).toUInt();
@@ -63,6 +88,16 @@ QDateTime ReportModel::created()
 QDateTime ReportModel::finished()
 {
     return value(FINISHED).toDateTime();
+}
+
+QString ReportModel::serial()
+{
+    return value(SERIAL).toString();
+}
+
+quint8 ReportModel::result()
+{
+    return value(RESULT).toUInt();
 }
 
 } // namespace Model

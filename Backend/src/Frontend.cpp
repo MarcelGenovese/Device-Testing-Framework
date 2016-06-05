@@ -561,6 +561,21 @@ void Frontend::requestProgramCodeSave(Request::Request &request, QWebSocket *cli
         request.setLastError(CORE->data().lastError());
 }
 
+void Frontend::requestReports(Request::Request &request, QWebSocket *client)
+{
+    QList<Model::ReportModel> reports;
+    Model::FilterModel filter = request.getModel<Model::FilterModel>();
+
+    reports = CORE->data().getReportsByFilter(filter);
+
+    if(CORE->data().lastError().length()) {
+        request.setLastError(CORE->data().lastError());
+    } else {
+        request.setModels(reports);
+        request.setSuccess();
+    }
+}
+
 void Frontend::sendProgramStatus(QWebSocket *client)
 {
     auto state = stateProgram();
@@ -761,6 +776,9 @@ void Frontend::processBinaryMessage(QByteArray message)
 
             case Request::Request::getRequestType("ProgramCodeSaveRequest"):
                 requestProgramCodeSave(request, client); break;
+
+            case Request::Request::getRequestType("ReportsRequest"):
+                requestReports(request, client); break;
 
             default:
     #ifdef QT_DEBUG

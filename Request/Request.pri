@@ -24,7 +24,8 @@ HEADERS += \
     $$PWD/ProgramStopRequest.hpp \
     $$PWD/ProgramCodeRequest.hpp \
     $$PWD/ProgramCodeSaveRequest.hpp \
-    $$PWD/ScriptExceptionRequest.hpp
+    $$PWD/ScriptExceptionRequest.hpp \
+    $$PWD/ReportsRequest.hpp
 
 SOURCES += \
     $$PWD/Request.cpp \
@@ -52,4 +53,5 @@ SOURCES += \
     $$PWD/ProgramStopRequest.cpp \
     $$PWD/ProgramCodeRequest.cpp \
     $$PWD/ProgramCodeSaveRequest.cpp \
-    $$PWD/ScriptExceptionRequest.cpp
+    $$PWD/ScriptExceptionRequest.cpp \
+    $$PWD/ReportsRequest.cpp

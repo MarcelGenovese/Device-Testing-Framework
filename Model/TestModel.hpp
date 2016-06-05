@@ -20,6 +20,10 @@ public:
     void setMin(float min);
     void setMax(float max);
     void setResult(float result);
+    void setSerial(QString serial);
+    void setCreated(QDateTime time);
+    void setFinished(QDateTime time);
+    void setExpected(float expected);
 
     quint32 id();
     ReportModel report();
@@ -31,6 +35,8 @@ public:
     float result();
     QDateTime created();
     QDateTime finished();
+    QString serial();
+    float expected();
 
 private:
     enum {
@@ -43,7 +49,9 @@ private:
         MAX,
         RESULT,
         CREATED,
-        FINISHED
+        FINISHED,
+        SERIAL,
+        EXPECTED
     };
 };
 

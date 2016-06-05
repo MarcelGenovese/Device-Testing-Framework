@@ -8,6 +8,7 @@
 #include "ProgramControlForm.hpp"
 #include "ModuleControlForm.hpp"
 #include "LogControlForm.hpp"
+#include "ReportControlForm.hpp"
 #include "Request/SessionGainMasterRequest.hpp"
 #include <QMessageBox>
 #include "Request/ProgramStartRequest.hpp"
@@ -343,7 +344,7 @@ void MainForm::requestProgramUnload(Request::Request request)
 }
 
 void MainForm::programUnloaded()
-{qDebug() << "Unloaded!!!!";
+{
     if(CORE->backend()->session().isMaster()) {
         m_ui->actionLoad_Program->setEnabled(true);
         m_ui->actionUnload->setEnabled(false);
@@ -359,7 +360,7 @@ void MainForm::programUnloaded()
 }
 
 void MainForm::programLoaded()
-{qDebug() << "Loaded!!!!";
+{
     if(CORE->backend()->session().isMaster()) {
         m_ui->actionLoad_Program->setEnabled(false);
         m_ui->actionUnload->setEnabled(true);
@@ -375,7 +376,7 @@ void MainForm::programLoaded()
 }
 
 void MainForm::programStarted()
-{qDebug() << "Started!!!!";
+{
     if(CORE->backend()->session().isMaster()) {
         m_ui->actionLoad_Program->setEnabled(false);
         m_ui->actionUnload->setEnabled(false);
@@ -386,7 +387,7 @@ void MainForm::programStarted()
 }
 
 void MainForm::programStopped()
-{qDebug() << "Stopped!!!!";
+{
     if(CORE->backend()->session().isMaster()) {
         m_ui->actionLoad_Program->setEnabled(false);
         m_ui->actionUnload->setEnabled(true);
@@ -437,7 +438,7 @@ void DTF::Form::MainForm::on_actionLogout_triggered()
 
 void DTF::Form::MainForm::on_actionAccounts_triggered()
 {
-    clearLayoutContent();
+    //clearLayoutContent();
     if(!m_ui->layoutContent->count()) {
         AccountControlForm *form = new AccountControlForm();
 
@@ -445,8 +446,8 @@ void DTF::Form::MainForm::on_actionAccounts_triggered()
         form->show();
         //m_ui->pages->setCurrentIndex(1);
 
-        connect(form, &AccountControlForm::destroyed,
-                this, &MainForm::showContent);
+        //connect(form, &AccountControlForm::destroyed,
+          //      this, &MainForm::showContent);
     }
 }
 
@@ -500,7 +501,7 @@ void DTF::Form::MainForm::resetProgramControls()
 
 void DTF::Form::MainForm::on_actionPrograms_triggered()
 {
-    clearLayoutContent();
+    //clearLayoutContent();
     if(!m_ui->layoutContent->count()) {
         ProgramControlForm *form = new ProgramControlForm();
 
@@ -508,14 +509,14 @@ void DTF::Form::MainForm::on_actionPrograms_triggered()
         form->show();
         //m_ui->pages->setCurrentIndex(1);
 
-        connect(form, &ProgramControlForm::destroyed,
-                this, &MainForm::showContent);
+        //connect(form, &ProgramControlForm::destroyed,
+                //this, &MainForm::showContent);
     }
 }
 
 void DTF::Form::MainForm::on_actionModules_triggered()
 {
-    clearLayoutContent();
+    //clearLayoutContent();
     if(!m_ui->layoutContent->count()) {
         ModuleControlForm *form = new ModuleControlForm();
 
@@ -523,14 +524,14 @@ void DTF::Form::MainForm::on_actionModules_triggered()
         form->show();
         //m_ui->pages->setCurrentIndex(1);
 
-        connect(form, &ModuleControlForm::destroyed,
-                this, &MainForm::showContent);
+        //connect(form, &ModuleControlForm::destroyed,
+          //      this, &MainForm::showContent);
     }
 }
 
 void DTF::Form::MainForm::on_actionLog_triggered()
 {
-    clearLayoutContent();
+    //clearLayoutContent();
     if(!m_ui->layoutContent->count()) {
         LogControlForm *form = new LogControlForm();
 
@@ -538,8 +539,8 @@ void DTF::Form::MainForm::on_actionLog_triggered()
         form->show();
         //m_ui->pages->setCurrentIndex(1);
 
-        connect(form, &LogControlForm::destroyed,
-                this, &MainForm::showContent);
+        //connect(form, &LogControlForm::destroyed,
+          //      this, &MainForm::showContent);
     }
 }
 
@@ -577,4 +578,19 @@ void DTF::Form::MainForm::on_actionUnload_triggered()
     m_overlay.show(tr("Unload program"), tr("Sending request to unload the program."));
     Request::ProgramUnloadRequest *request = new Request::ProgramUnloadRequest();
     CORE->backend()->request(request);
+}
+
+void DTF::Form::MainForm::on_actionReport_triggered()
+{
+    //clearLayoutContent();
+    if(!m_ui->layoutContent->count()) {
+        ReportControlForm *form = new ReportControlForm();
+
+        //m_ui->layoutContent->addWidget(form);
+        form->show();
+        //m_ui->pages->setCurrentIndex(1);
+
+        //connect(form, &ReportControlForm::destroyed,
+          //      this, &MainForm::showContent);
+    }
 }

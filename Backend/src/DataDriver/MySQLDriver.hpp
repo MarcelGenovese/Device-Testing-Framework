@@ -78,7 +78,13 @@ public:
     QString getModuleCodeByName(QString moduleName);
     Model::ReportModel createReport(Model::ReportModel &report);
     bool finishReport(Model::ReportModel &report);
-    bool saveTest(Model::TestModel &test);
+    Model::TestModel createTest(Model::TestModel &test);
+    bool finishTest(Model::TestModel &test);
+    QList<Model::ReportModel> getReportsByFilter(Model::FilterModel filter);
+    bool deleteReport(Model::ReportModel &model);
+    Model::ReportModel findReportById(quint32 reportId);
+    Model::TestModel findTestById(quint32 testId);
+    QList<Model::TestModel> findTestsByReport(Model::ReportModel report);
 };
 
 } // namespace DataDriver

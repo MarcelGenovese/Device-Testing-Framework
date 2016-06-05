@@ -18,6 +18,11 @@ public:
     void setTitle(QString title);
     void setDescription(QString description);
     void setAccount(AccountModel account);
+    void setSerial(QString serial);
+    void lock();
+    void setResult(quint8 result);
+    void setCreated(QDateTime date);
+    void setFinished(QDateTime date);
 
     quint32 id();
     QString title();
@@ -26,6 +31,8 @@ public:
     bool isLocked();
     QDateTime created();
     QDateTime finished();
+    QString serial();
+    quint8 result();
 
 
 private:
@@ -36,7 +43,9 @@ private:
         CREATED,
         FINISHED,
         ACCOUNT,
-        LOCKED
+        LOCKED,
+        SERIAL,
+        RESULT
     };
 };
 

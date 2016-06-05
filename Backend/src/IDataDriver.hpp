@@ -64,7 +64,13 @@ public:
     virtual Model::ProgramModel findAutoloadProgram() = 0;
     virtual Model::ReportModel createReport(Model::ReportModel &report) = 0;
     virtual bool finishReport(Model::ReportModel &report) = 0;
-    virtual bool saveTest(Model::TestModel &test) = 0;
+    virtual Model::TestModel createTest(Model::TestModel &test) = 0;
+    virtual bool finishTest(Model::TestModel &test) = 0;
+    virtual QList<Model::ReportModel> getReportsByFilter(Model::FilterModel filter) = 0;
+    virtual bool deleteReport(Model::ReportModel &report) = 0;
+    virtual Model::ReportModel findReportById(quint32 reportId) = 0;
+    virtual Model::TestModel findTestById(quint32 testId) = 0;
+    virtual QList<Model::TestModel> findTestsByReport(Model::ReportModel report) = 0;
 };
 
 } // namsepace DTF

@@ -48,6 +48,26 @@ void TestModel::setResult(float result)
     setValue(RESULT, result);
 }
 
+void TestModel::setSerial(QString serial)
+{
+    setValue(SERIAL, serial);
+}
+
+void TestModel::setCreated(QDateTime time)
+{
+    setValue(CREATED, time);
+}
+
+void TestModel::setFinished(QDateTime time)
+{
+    setValue(FINISHED, time);
+}
+
+void TestModel::setExpected(float expected)
+{
+    setValue(EXPECTED, expected);
+}
+
 quint32 TestModel::id()
 {
     return value(ID).toUInt();
@@ -96,6 +116,16 @@ QDateTime TestModel::created()
 QDateTime TestModel::finished()
 {
     return value(FINISHED).toDateTime();
+}
+
+QString TestModel::serial()
+{
+    return value(SERIAL).toString();
+}
+
+float TestModel::expected()
+{
+    return value(EXPECTED).toFloat();
 }
 
 } // namespace Model

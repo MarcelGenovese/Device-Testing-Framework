@@ -1390,17 +1390,356 @@ QString MySQLDriver::getModuleCodeByName(QString moduleName)
 
 Model::ReportModel MySQLDriver::createReport(Model::ReportModel &report)
 {
+    QMutexLocker lock(&m_mutex);
 
+    QSqlQuery sql;
+    sql.prepare(QString("INSERT INTO report (title, description, serial, account) ") +
+                        "VALUES (:title, :desc, :serial, :account);");
+
+    sql.bindValue(":title",    report.title());
+    sql.bindValue(":desc",    report.description());
+    sql.bindValue(":serial",  report.serial());
+    sql.bindValue(":account", report.account().id());
+
+    if(!sql.exec()) {
+        m_lastError = sql.lastError().text();
+        return Model::ReportModel();
+    }
+
+    int reportId = sql.lastInsertId().toUInt();
+    lock.unlock();
+    report = findReportById(reportId);
+    lock.relock();
+    if(!report.id()) // Error ocured ...
+        return Model::ReportModel();
+
+    return report;
 }
 
 bool MySQLDriver::finishReport(Model::ReportModel &report)
 {
+    QSqlQuery sql;
+    report.setResult(2);
 
+    /// Get all tests here and check if they all are success.
+    /// Then set result to 1 (fail) or 2 (pass)
+    QList<Model::TestModel> tests = findTestsByReport(report);
+    foreach(auto test, tests) {
+        if(test.result() < test.min() || test.result() > test.max()) {
+            report.setResult(1);
+            qDebug() << test.min() << test.max() << test.result();
+            break;
+        }
+    }
+
+    QMutexLocker lock(&m_mutex);
+
+    sql.prepare(QString("UPDATE report SET finished = NOW(), locked = 1, result = :result ") +
+                "WHERE `id` = :id;");
+
+    sql.bindValue(":id", report.id());
+    sql.bindValue(":result", report.result());
+    if(!sql.exec()) {
+        m_lastError = sql.lastError().text();
+        return false;
+    }
+
+    return true;
 }
 
-bool MySQLDriver::saveTest(Model::TestModel &test)
+Model::TestModel MySQLDriver::createTest(Model::TestModel &test)
 {
+    QMutexLocker lock(&m_mutex);
 
+    QSqlQuery sql;
+    sql.prepare(QString("INSERT INTO test (report, title, description, unit, min, max, expected) ") +
+                        "VALUES (:report, :title, :desc, :unit, :min, :max, :expected);");
+
+    sql.bindValue(":report",    test.report().id());
+    sql.bindValue(":title",     test.title());
+    sql.bindValue(":desc",      test.description());
+    sql.bindValue(":unit",      test.unit());
+    sql.bindValue(":min",       test.min());
+    sql.bindValue(":max",       test.max());
+    sql.bindValue(":expected",  test.expected());
+
+    if(!sql.exec()) {
+        m_lastError = sql.lastError().text();
+        return Model::TestModel();
+    }
+
+    int testId = sql.lastInsertId().toUInt();
+    lock.unlock();
+    test = findTestById(testId);
+    lock.relock();
+    if(!test.id()) // Error ocured ...
+        return Model::TestModel();
+
+    return test;
+}
+
+bool MySQLDriver::finishTest(Model::TestModel &test)
+{
+    QMutexLocker lock(&m_mutex);
+
+    QSqlQuery sql;
+    sql.prepare(QString("UPDATE test SET finished = NOW(), result = :result ") +
+                "WHERE `id` = :id;");
+
+    sql.bindValue(":id", test.id());
+    sql.bindValue(":result", test.result());
+
+    if(!sql.exec()) {
+        m_lastError = sql.lastError().text();
+        qDebug() << "MYSQL FINISH TEST: " + m_lastError;
+        return false;
+    }
+
+    return true;
+}
+
+QList<Model::ReportModel> MySQLDriver::getReportsByFilter(Model::FilterModel filter)
+{
+    QMutexLocker lock(&m_mutex);
+    QList<Model::ReportModel> result;
+    QList<QString> conditions;
+    QString strFilter;
+
+    if(filter.account().id()) {
+        conditions.append(QString("account = ") + QString::number(filter.account().id()));
+    }
+
+    if(filter.priority() >= 0) {
+        conditions.append(QString("result = ") + QString::number(filter.priority()));
+    }
+
+    if(filter.created().isValid()) {
+        conditions.append(QString("created >= :created"));
+    }
+
+    if(filter.text().length()) {
+        conditions.append("title LIKE :text");
+    }
+
+    if(conditions.count()) {
+        strFilter = "WHERE ";
+        foreach(auto condition, conditions) {
+            strFilter += condition + " AND ";
+        }
+        strFilter.truncate(strFilter.length()-4);
+    }
+
+    QString limit;
+    if(filter.limit() >= 99 || filter.limit() <= 0) {
+        limit = "LIMIT 99";
+    } else
+        limit = "LIMIT " + QString::number(filter.limit());
+
+    QSqlQuery sql;
+    sql.prepare(QString("SELECT id,") +
+                "title," +
+                "description," +
+                "created," +
+                "finished, " +
+                "account, " +
+                "locked, " +
+                "serial, " +
+                "result "
+                "FROM report " + strFilter + " ORDER BY created DESC "+limit+";");
+
+    if(filter.text().length()) {
+        sql.bindValue(":text", "%"+filter.text()+"%");
+    }
+
+    if(filter.created().isValid()) {
+        sql.bindValue(":created", filter.created().toString("yyyy-MM-dd hh:mm:ss"));
+    }
+
+    if(!sql.exec()) {
+        m_lastError = sql.lastError().text();
+        qDebug() << m_lastError;
+        return result;
+    }
+
+    while(sql.next()) {
+        Model::ReportModel model;
+        model.setId(sql.value(0).toUInt());
+        model.setTitle(sql.value(1).toString());
+        model.setDescription(sql.value(2).toString());
+        model.setCreated(sql.value(3).toDateTime());
+        model.setFinished(sql.value(4).toDateTime());
+        if(sql.value(6).toBool()) model.lock();
+        model.setSerial(sql.value(7).toString());
+        model.setResult(sql.value(8).toUInt());
+
+        lock.unlock();
+        model.setAccount(findAccountById(sql.value(5).toUInt()));
+        lock.relock();
+
+        result << model;
+    }
+
+    return result;
+}
+
+bool MySQLDriver::deleteReport(Model::ReportModel &model)
+{
+    QMutexLocker lock(&m_mutex);
+
+    QSqlQuery sql;
+    sql.prepare(QString("DELETE FROM report ") +
+                "WHERE `id` = :id;");
+
+    sql.bindValue(":id", model.id());
+    if(!sql.exec()) {
+        model.setLastError(sql.lastError().text());
+        return false;
+    }
+
+    sql.prepare(QString("DELETE FROM test ") +
+                "WHERE `report` = :report;");
+
+    sql.bindValue(":report", model.id());
+    if(!sql.exec()) {
+        model.setLastError(sql.lastError().text());
+        return false;
+    }
+
+    model = Model::ReportModel();
+    return true;
+}
+
+Model::ReportModel MySQLDriver::findReportById(quint32 reportId)
+{
+    QMutexLocker lock(&m_mutex);
+    Model::ReportModel model;
+
+    QSqlQuery sql;
+    sql.prepare(QString("SELECT id,") +
+                "title," +
+                "description," +
+                "created," +
+                "finished," +
+                "account," +
+                "locked,"+
+                "serial,"+
+                "result "+
+                "FROM report " +
+                "WHERE `id` = :id;");
+
+    sql.bindValue(":id", reportId);
+    if(!sql.exec()) {
+        model.setLastError(sql.lastError().text());
+        return model;
+    }
+
+    while(sql.next()) {
+        model.setId(sql.value(0).toUInt());
+        model.setTitle(sql.value(1).toString());
+        model.setDescription(sql.value(2).toString());
+        model.setCreated(sql.value(3).toDateTime());
+        model.setFinished(sql.value(4).toDateTime());
+        if(sql.value(6).toBool()) model.lock();
+        model.setSerial(sql.value(7).toString());
+        model.setResult(sql.value(8).toBool());
+
+        lock.unlock();
+        model.setAccount(findAccountById(sql.value(5).toUInt()));
+        lock.relock();
+    }
+
+    return model;
+}
+
+Model::TestModel MySQLDriver::findTestById(quint32 testId)
+{
+    QMutexLocker lock(&m_mutex);
+    Model::TestModel model;
+
+    QSqlQuery sql;
+    sql.prepare(QString("SELECT id,") +
+                "report," +
+                "title," +
+                "description," +
+                "unit," +
+                "min," +
+                "max,"+
+                "result,"+
+                "created, "+
+                "finished "
+                "FROM test " +
+                "WHERE `id` = :id;");
+
+    sql.bindValue(":id", testId);
+    if(!sql.exec()) {
+        model.setLastError(sql.lastError().text());
+        return model;
+    }
+
+    while(sql.next()) {
+        model.setId(sql.value(0).toUInt());
+        model.setTitle(sql.value(2).toString());
+        model.setDescription(sql.value(3).toString());
+        model.setUnit(sql.value(4).toString());
+        model.setMin(sql.value(5).toFloat());
+        model.setMax(sql.value(6).toFloat());
+        model.setResult(sql.value(7).toFloat());
+        model.setCreated(sql.value(8).toDateTime());
+        model.setFinished(sql.value(9).toDateTime());
+
+        lock.unlock();
+        model.setReport(findReportById(sql.value(1).toUInt()));
+        lock.relock();
+    }
+
+    return model;
+}
+
+QList<Model::TestModel> MySQLDriver::findTestsByReport(Model::ReportModel report)
+{
+    QMutexLocker lock(&m_mutex);
+    QList<Model::TestModel> models;
+
+    QSqlQuery sql;
+    sql.prepare(QString("SELECT id,") +
+                "report," +
+                "title," +
+                "description," +
+                "unit," +
+                "min," +
+                "max,"+
+                "result,"+
+                "created, "+
+                "finished, "+
+                "expected "
+                "FROM test " +
+                "WHERE `report` = :report;");
+
+    sql.bindValue(":report", report.id());
+    if(!sql.exec()) {
+        m_lastError = sql.lastError().text();
+        return models;
+    }
+
+    while(sql.next()) {
+        Model::TestModel model;
+        model.setId(sql.value(0).toUInt());
+        model.setTitle(sql.value(2).toString());
+        model.setDescription(sql.value(3).toString());
+        model.setUnit(sql.value(4).toString());
+        model.setMin(sql.value(5).toDouble());
+        model.setMax(sql.value(6).toDouble());
+        //qDebug() << sql.value(7).toDouble();
+        model.setResult(sql.value(7).toReal());
+        model.setCreated(sql.value(8).toDateTime());
+        model.setFinished(sql.value(9).toDateTime());
+        model.setExpected(sql.value(10).toFloat());
+        model.setReport(report);
+
+        models << model;
+    }
+
+    return models;
 }
 
 } // namespace DataDriver

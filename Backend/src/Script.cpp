@@ -70,7 +70,7 @@ bool Script::loadProgram(Model::ProgramModel &program)
 
         // Init reporting object
         QScriptValue reportObj = m_engine->newQObject(&CORE->report());
-        m_engine->globalObject().setProperty("report", reportObj);
+        m_engine->globalObject().setProperty("REPORT", reportObj);
 
         emit programLoaded();
 

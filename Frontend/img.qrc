@@ -41,5 +41,6 @@
         <file>img/redo.png</file>
         <file>img/paste.png</file>
         <file>img/copy.png</file>
+        <file>img/success_16x16.png</file>
     </qresource>
 </RCC>
