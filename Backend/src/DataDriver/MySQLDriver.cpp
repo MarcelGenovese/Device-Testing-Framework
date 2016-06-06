@@ -1657,21 +1657,20 @@ Model::TestModel MySQLDriver::findTestById(quint32 testId)
     Model::TestModel model;
 
     QSqlQuery sql;
-    sql.prepare(QString("SELECT id,") +
-                "report," +
-                "title," +
-                "description," +
-                "unit," +
-                "min," +
-                "max,"+
-                "result,"+
-                "created, "+
-                "finished "
-                "FROM test " +
-                "WHERE `id` = :id;");
+    QString query = QString("SELECT id,") +
+            "report," +
+            "title," +
+            "description," +
+            "unit," +
+            "min," +
+            "max,"+
+            "result,"+
+            "created, "+
+            "finished "
+            "FROM test " +
+            "WHERE `id` = " + QString::number(testId) + ";";
 
-    sql.bindValue(":id", testId);
-    if(!sql.exec()) {
+    if(!sql.exec(query)) {
         model.setLastError(sql.lastError().text());
         return model;
     }
@@ -1701,7 +1700,7 @@ QList<Model::TestModel> MySQLDriver::findTestsByReport(Model::ReportModel report
     QList<Model::TestModel> models;
 
     QSqlQuery sql;
-    sql.prepare(QString("SELECT id,") +
+    QString query = QString("SELECT id,") +
                 "report," +
                 "title," +
                 "description," +
@@ -1713,10 +1712,9 @@ QList<Model::TestModel> MySQLDriver::findTestsByReport(Model::ReportModel report
                 "finished, "+
                 "expected "
                 "FROM test " +
-                "WHERE `report` = :report;");
+                "WHERE `report` = " + QString::number(report.id()) + ";";
 
-    sql.bindValue(":report", report.id());
-    if(!sql.exec()) {
+    if(!sql.exec(query)) {
         m_lastError = sql.lastError().text();
         return models;
     }

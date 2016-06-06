@@ -95,17 +95,17 @@ QString TestModel::unit()
 
 double TestModel::min()
 {
-    return value(MIN).todouble();
+    return value(MIN).toDouble();
 }
 
 double TestModel::max()
 {
-    return value(MAX).todouble();
+    return value(MAX).toDouble();
 }
 
 double TestModel::result()
 {
-    return value(RESULT).todouble();
+    return value(RESULT).toDouble();
 }
 
 QDateTime TestModel::created()
@@ -125,7 +125,7 @@ QString TestModel::serial()
 
 double TestModel::expected()
 {
-    return value(EXPECTED).todouble();
+    return value(EXPECTED).toDouble();
 }
 
 } // namespace Model
