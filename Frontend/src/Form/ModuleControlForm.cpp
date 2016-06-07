@@ -290,3 +290,8 @@ void DTF::Form::ModuleControlForm::on_btnEdit_clicked()
 
     this->deleteLater();
 }
+
+void DTF::Form::ModuleControlForm::on_lstPrograms_doubleClicked(const QModelIndex &index)
+{
+    on_btnEdit_clicked();
+}

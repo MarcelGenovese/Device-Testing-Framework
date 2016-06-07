@@ -18,11 +18,14 @@
     <widget class="QLabel" name="label">
      <property name="font">
       <font>
-       <pointsize>20</pointsize>
+       <pointsize>-1</pointsize>
       </font>
      </property>
+     <property name="styleSheet">
+      <string notr="true">margin:10px;font-size:38px;</string>
+     </property>
      <property name="text">
-      <string>Report Control</string>
+      <string>REPORT CONTORL</string>
      </property>
     </widget>
    </item>

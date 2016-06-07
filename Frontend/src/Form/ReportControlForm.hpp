@@ -28,6 +28,28 @@ private slots:
     void sendReportRequest();
     void sendAccountsRequest();
 
+    void on_chkTextFilter_clicked();
+
+    void on_chkPiority_clicked();
+
+    void on_chkDateTime_clicked();
+
+    void on_chkAccount_clicked();
+
+    void on_chkLimit_clicked();
+
+    void on_txtTextFilter_textChanged(const QString &arg1);
+
+    void on_btnPass_clicked();
+
+    void on_txtDateTime_timeChanged(const QTime &time);
+
+    void on_lstAccounts_currentTextChanged(const QString &arg1);
+
+    void on_txtLimit_valueChanged(int arg1);
+
+    void on_btnFail_clicked();
+
 private:
     Ui::ReportControlForm *m_ui;
 };

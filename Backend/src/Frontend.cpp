@@ -105,6 +105,7 @@ bool Frontend::load(ConfigChild config)
     m_server = new QWebSocketServer("Device Testing Framework",
                                     QWebSocketServer::NonSecureMode, this);
     bool retVal = m_server->listen(QHostAddress(iface), port);
+    CORE->log().info("Listening on " + iface + ":" + QString::number(port));
 
     if(!retVal) {
         CORE->log().error("[IFACE] Error listening on " +

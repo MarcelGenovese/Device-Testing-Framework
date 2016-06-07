@@ -141,8 +141,8 @@ void Overlay::generateUi()
     m_svg->setFixedSize(120, 120);
     m_text1 = new QLabel();
     m_text2 = new QLabel();
-    m_text1->setStyleSheet("font-size: 19px;");
-    m_text2->setStyleSheet("font-size: 14px;");
+    m_text1->setStyleSheet("font-size: 19px; color: white;");
+    m_text2->setStyleSheet("font-size: 14px; color: white;");
 
     layoutMain->addWidget(m_text1);
     layoutMain->addWidget(m_text2);

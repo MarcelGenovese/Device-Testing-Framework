@@ -36,6 +36,8 @@ private slots:
 
     void on_btnEdit_clicked();
 
+    void on_lstPrograms_doubleClicked(const QModelIndex &index);
+
 private:
     Ui::ModuleControlForm *m_ui;
 

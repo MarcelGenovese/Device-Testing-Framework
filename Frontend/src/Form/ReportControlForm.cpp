@@ -25,8 +25,8 @@ ReportControlForm::ReportControlForm(QWidget *parent) :
     m_ui->lstReport->setColumnWidth(1, 25);
     m_ui->lstReport->setColumnWidth(2, 100);
     m_ui->lstReport->setColumnWidth(3, 80);
-    m_ui->lstReport->setColumnWidth(4, 120);
-    m_ui->lstReport->setColumnWidth(5, 120);
+    m_ui->lstReport->setColumnWidth(4, 130);
+    m_ui->lstReport->setColumnWidth(5, 130);
     m_ui->lstReport->setColumnWidth(6, 120);
     m_ui->lstReport->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_ui->lstReport->setSelectionMode(QAbstractItemView::SingleSelection);
@@ -139,7 +139,7 @@ void DTF::Form::ReportControlForm::sendReportRequest()
     if(m_ui->chkPiority->isChecked()) {
         // Implement filter by result here
         if(m_ui->btnFail->isChecked()) filter.setPriority(1);
-        if(m_ui->btnPass->isCheckable()) filter.setPriority(2);
+        if(m_ui->btnPass->isChecked()) filter.setPriority(2);
     }
 
     if(m_ui->chkDateTime->isChecked()) {
@@ -164,4 +164,70 @@ void DTF::Form::ReportControlForm::sendAccountsRequest()
 {
     Request::AccountsRequest* request = new Request::AccountsRequest();
     CORE->backend()->request(request);
+}
+
+void DTF::Form::ReportControlForm::on_chkTextFilter_clicked()
+{
+    if(m_ui->chkTextFilter->isChecked())
+        sendReportRequest();
+}
+
+void DTF::Form::ReportControlForm::on_chkPiority_clicked()
+{
+    if(m_ui->chkPiority->isChecked())
+        sendReportRequest();
+}
+
+void DTF::Form::ReportControlForm::on_chkDateTime_clicked()
+{
+    if(m_ui->chkDateTime->isChecked())
+        sendReportRequest();
+}
+
+void DTF::Form::ReportControlForm::on_chkAccount_clicked()
+{
+    if(m_ui->chkAccount->isChecked())
+        sendReportRequest();
+}
+
+void DTF::Form::ReportControlForm::on_chkLimit_clicked()
+{
+    if(m_ui->chkLimit->isChecked())
+        sendReportRequest();
+}
+
+void DTF::Form::ReportControlForm::on_txtTextFilter_textChanged(const QString &arg1)
+{
+    if(m_ui->chkTextFilter->isChecked())
+        sendReportRequest();
+}
+
+void DTF::Form::ReportControlForm::on_btnPass_clicked()
+{
+    if(m_ui->chkPiority->isChecked())
+        sendReportRequest();
+}
+
+void DTF::Form::ReportControlForm::on_txtDateTime_timeChanged(const QTime &time)
+{
+    if(m_ui->chkDateTime->isChecked())
+        sendReportRequest();
+}
+
+void DTF::Form::ReportControlForm::on_lstAccounts_currentTextChanged(const QString &arg1)
+{
+    if(m_ui->chkAccount->isChecked())
+        sendReportRequest();
+}
+
+void DTF::Form::ReportControlForm::on_txtLimit_valueChanged(int arg1)
+{
+    if(m_ui->chkLimit->isChecked())
+        sendReportRequest();
+}
+
+void DTF::Form::ReportControlForm::on_btnFail_clicked()
+{
+    if(m_ui->chkPiority->isChecked())
+        sendReportRequest();
 }
