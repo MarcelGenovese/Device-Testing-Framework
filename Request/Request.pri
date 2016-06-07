@@ -28,9 +28,10 @@ HEADERS += \
     $$PWD/ReportsRequest.hpp \
     $$PWD/ReportDeleteRequest.hpp \
     $$PWD/InterfacesRequest.hpp \
-    $$PWD/InterfaceDeleteRequest.hpp \
     $$PWD/InterfaceAddRequest.hpp \
-    $$PWD/InterfaceSaveRequest.hpp
+    $$PWD/InterfaceCodeRequest.hpp \
+    $$PWD/InterfaceDelRequest.hpp \
+    $$PWD/InterfaceSavRequest.hpp
 
 SOURCES += \
     $$PWD/Request.cpp \
@@ -62,6 +63,7 @@ SOURCES += \
     $$PWD/ReportsRequest.cpp \
     $$PWD/ReportDeleteRequest.cpp \
     $$PWD/InterfacesRequest.cpp \
-    $$PWD/InterfaceDeleteRequest.cpp \
     $$PWD/InterfaceAddRequest.cpp \
-    $$PWD/InterfaceSaveRequest.cpp
+    $$PWD/InterfaceCodeRequest.cpp \
+    $$PWD/InterfaceDelRequest.cpp \
+    $$PWD/InterfaceSavRequest.cpp

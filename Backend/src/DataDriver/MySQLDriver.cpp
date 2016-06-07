@@ -1739,6 +1739,33 @@ QList<Model::TestModel> MySQLDriver::findTestsByReport(Model::ReportModel report
     return models;
 }
 
+QList<Model::InterfaceModel> MySQLDriver::findAllInterfaces()
+{
+    QList<Model::InterfaceModel> models;
+
+    return models;
+}
+
+Model::InterfaceModel MySQLDriver::findInterfaceByName(QString interfaceName)
+{
+
+}
+
+bool MySQLDriver::deleteInterface(Model::InterfaceModel &interface)
+{
+
+}
+
+bool MySQLDriver::addInterface(Model::InterfaceModel &interface)
+{
+
+}
+
+bool MySQLDriver::saveInterface(Model::InterfaceModel &interfacel)
+{
+
+}
+
 } // namespace DataDriver
 } // namespace DTF
 

@@ -42,8 +42,8 @@ namespace Form {
 
         void processInterfacesRequest(Request::Request &request);
         void sendInterfacesRequest();
-        void sendInterfaceSaveRequest();
-        void sendInterfaceDeleteRequest();
+        void sendInterfaceSavRequest();
+        void sendInterfaceDelRequest();
         void sendInterfaceAddRequest();
 
         bool m_lockEdit = false;

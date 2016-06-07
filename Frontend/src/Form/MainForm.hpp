@@ -79,6 +79,8 @@ private slots:
 
     void on_actionReport_triggered();
 
+    void on_actionActionInterface_triggered();
+
 private:
     Ui::MainForm *m_ui;
     MG::Qt::Overlay m_overlay;

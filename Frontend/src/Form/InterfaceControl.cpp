@@ -4,8 +4,8 @@
 #include "../Core.hpp"
 #include "Model/InterfaceModel.hpp"
 #include "Request/InterfaceAddRequest.hpp"
-#include "Request/InterfaceDeleteRequest.hpp"
-#include "Request/InterfaceSaveRequest.hpp"
+#include "Request/InterfaceDelRequest.hpp"
+#include "Request/InterfaceSavRequest.hpp"
 #include "Request/InterfacesRequest.hpp"
 #include <QList>
 #include <QDesktopWidget>
@@ -120,7 +120,7 @@ void InterfaceControl::onRequestFinished(Request::Request request)
         return;
     }
 
-    if(request.type() == Request::Request::getRequestType("InterfaceDeleteRequest")) {
+    if(request.type() == Request::Request::getRequestType("InterfaceDelRequest")) {
         if(!request.success())
             CORE->frmMain()->overlay()->message("Error deleting Interface", request.lastError(), ":/img/warning.png");
             else
@@ -129,7 +129,7 @@ void InterfaceControl::onRequestFinished(Request::Request request)
         return;
     }
 
-    if(request.type() == Request::Request::getRequestType("InterfaceSaveRequest")) {
+    if(request.type() == Request::Request::getRequestType("InterfaceSavRequest")) {
         if(!request.success())
             CORE->frmMain()->overlay()->message("Error saving Interface", request.lastError(), ":/img/warning.png");
         else
@@ -176,7 +176,7 @@ void InterfaceControl::sendInterfacesRequest()
     CORE->backend()->request(new Request::InterfacesRequest());
 }
 
-void InterfaceControl::sendInterfaceSaveRequest()
+void InterfaceControl::sendInterfaceSavRequest()
 {
     CORE->frmMain()->overlay()->show(tr("Saving Interface"));
 
@@ -187,13 +187,13 @@ void InterfaceControl::sendInterfaceSaveRequest()
     interface.setTitle(m_ui->txtTitle->text());
     interface.setVersion(m_ui->txtVersion->text());
 
-    Request::InterfaceSaveRequest* request =
-            new Request::InterfaceSaveRequest(interface);
+    Request::InterfaceSavRequest* request =
+            new Request::InterfaceSavRequest(interface);
 
     CORE->backend()->request(request);
 }
 
-void InterfaceControl::sendInterfaceDeleteRequest()
+void InterfaceControl::sendInterfaceDelRequest()
 {
     Model::InterfaceModel interface =
             m_ui->lstInterfaces->currentItem()
@@ -204,8 +204,8 @@ void InterfaceControl::sendInterfaceDeleteRequest()
 
     CORE->frmMain()->overlay()->show(tr("Deleting Interface"));
 
-    Request::InterfaceDeleteRequest* request =
-            new Request::InterfaceDeleteRequest(interface);
+    Request::InterfaceDelRequest* request =
+            new Request::InterfaceDelRequest(interface);
     CORE->backend()->request(request);
 }
 
@@ -269,12 +269,12 @@ void DTF::Form::InterfaceControl::on_btnSave_clicked()
     if(m_ui->btnSave->text() == tr("Add"))
         sendInterfaceAddRequest();
     else
-        sendInterfaceSaveRequest();
+        sendInterfaceSavRequest();
 }
 
 void DTF::Form::InterfaceControl::on_btnRemove_clicked()
 {
-    sendInterfaceDeleteRequest();
+    sendInterfaceDelRequest();
 }
 
 void DTF::Form::InterfaceControl::on_btnEdit_clicked()

@@ -270,3 +270,14 @@ void DTF::Form::ReportControlForm::on_lstReport_doubleClicked(const QModelIndex 
 {
     on_toolButton_clicked();
 }
+
+void DTF::Form::ReportControlForm::on_lstReport_currentItemChanged(QTableWidgetItem *current, QTableWidgetItem *previous)
+{
+    if(current) {
+        m_ui->btnClear->setEnabled(true);
+        m_ui->toolButton->setEnabled(true);
+    } else {
+        m_ui->btnClear->setEnabled(false);
+        m_ui->toolButton->setEnabled(false);
+    }
+}

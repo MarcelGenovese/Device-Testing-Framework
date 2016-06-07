@@ -86,6 +86,12 @@ private:
     void requestReports(Request::Request &request, QWebSocket *client);
     void requestReportDelete(Request::Request &request, QWebSocket *client);
 
+    void requestInterfaces(Request::Request &request, QWebSocket *client);
+    void requestInterfaceDel(Request::Request &request, QWebSocket *client);
+    void requestInterfaceAdd(Request::Request &request, QWebSocket *client);
+    void requestInterfaceSav(Request::Request &request, QWebSocket *client);
+    void requestInterfaceCode(Request::Request &request, QWebSocket *client);
+
     QStateMachine m_stateProgram;
     QState m_stateProgramLoaded;
     QState m_stateProgramUnloaded;

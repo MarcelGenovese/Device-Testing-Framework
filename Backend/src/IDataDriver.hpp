@@ -12,6 +12,7 @@
 #include "Model/FilterModel.hpp"
 #include "Model/ReportModel.hpp"
 #include "Model/TestModel.hpp"
+#include "Model/InterfaceModel.hpp"
 
 namespace DTF {
 
@@ -71,6 +72,11 @@ public:
     virtual Model::ReportModel findReportById(quint32 reportId) = 0;
     virtual Model::TestModel findTestById(quint32 testId) = 0;
     virtual QList<Model::TestModel> findTestsByReport(Model::ReportModel report) = 0;
+    virtual QList<Model::InterfaceModel> findAllInterfaces() = 0;
+    virtual Model::InterfaceModel findInterfaceByName(QString interfaceName) = 0;
+    virtual bool deleteInterface(Model::InterfaceModel &interface) = 0;
+    virtual bool addInterface(Model::InterfaceModel &interface) = 0;
+    virtual bool saveInterface(Model::InterfaceModel &interfacel) = 0;
 };
 
 } // namsepace DTF
