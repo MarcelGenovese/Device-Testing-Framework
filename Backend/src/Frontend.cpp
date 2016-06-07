@@ -577,6 +577,19 @@ void Frontend::requestReports(Request::Request &request, QWebSocket *client)
     }
 }
 
+void Frontend::requestReportDelete(Request::Request &request, QWebSocket *client)
+{
+    Model::ReportModel report = request.getModel<Model::ReportModel>();
+
+    bool result = CORE->data().deleteReport(report);
+
+    if(!result) {
+        request.setLastError(CORE->data().lastError());
+    } else {
+        request.setSuccess();
+    }
+}
+
 void Frontend::sendProgramStatus(QWebSocket *client)
 {
     auto state = stateProgram();
@@ -780,6 +793,9 @@ void Frontend::processBinaryMessage(QByteArray message)
 
             case Request::Request::getRequestType("ReportsRequest"):
                 requestReports(request, client); break;
+
+            case Request::Request::getRequestType("ReportDeleteRequest"):
+                requestReportDelete(request, client); break;
 
             default:
     #ifdef QT_DEBUG

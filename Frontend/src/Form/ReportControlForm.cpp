@@ -5,6 +5,7 @@
 #include "Request/LogClearRequest.hpp"
 #include "Request/AccountsRequest.hpp"
 #include "Request/ReportsRequest.hpp"
+#include "Request/ReportDeleteRequest.hpp"
 #include "../Core.hpp"
 #include <QMessageBox>
 #include "Model/FilterModel.hpp"
@@ -12,6 +13,7 @@
 #include "Model/ReportModel.hpp"
 #include <QIcon>
 #include <QDesktopWidget>
+#include <QDesktopServices>
 
 namespace DTF {
 namespace Form {
@@ -77,6 +79,18 @@ void ReportControlForm::onRequestFinished(Request::Request request)
         }
     }
 
+    if(request.type() == Request::Request::getRequestType("ReportDeleteRequest")) {
+        if(request.success()) {
+            sendReportRequest();
+            CORE->frmMain()->overlay()->message(tr("Report deleted"),
+                              request.lastError(), ":/img/success.png");
+        } else
+            CORE->frmMain()->overlay()->message(tr("Error deleting report"),
+                              request.lastError(), ":/img/warning.png");
+
+        return;
+    }
+
     if(request.type() == Request::Request::getRequestType("ReportsRequest")) {
         if(!request.success()) {
             CORE->frmMain()->overlay()->message(tr("Reports error"),
@@ -114,7 +128,7 @@ void ReportControlForm::onRequestFinished(Request::Request request)
                 }
             }
 
-            QTimer::singleShot(10000, this, &ReportControlForm::sendReportRequest);
+            QTimer::singleShot(300000, this, &ReportControlForm::sendReportRequest);
         }
     }
 }
@@ -168,31 +182,31 @@ void DTF::Form::ReportControlForm::sendAccountsRequest()
 
 void DTF::Form::ReportControlForm::on_chkTextFilter_clicked()
 {
-    if(m_ui->chkTextFilter->isChecked())
+    //if(m_ui->chkTextFilter->isChecked())
         sendReportRequest();
 }
 
 void DTF::Form::ReportControlForm::on_chkPiority_clicked()
 {
-    if(m_ui->chkPiority->isChecked())
+    //if(m_ui->chkPiority->isChecked())
         sendReportRequest();
 }
 
 void DTF::Form::ReportControlForm::on_chkDateTime_clicked()
 {
-    if(m_ui->chkDateTime->isChecked())
+    //if(m_ui->chkDateTime->isChecked())
         sendReportRequest();
 }
 
 void DTF::Form::ReportControlForm::on_chkAccount_clicked()
 {
-    if(m_ui->chkAccount->isChecked())
+    //if(m_ui->chkAccount->isChecked())
         sendReportRequest();
 }
 
 void DTF::Form::ReportControlForm::on_chkLimit_clicked()
 {
-    if(m_ui->chkLimit->isChecked())
+    //if(m_ui->chkLimit->isChecked())
         sendReportRequest();
 }
 
@@ -230,4 +244,29 @@ void DTF::Form::ReportControlForm::on_btnFail_clicked()
 {
     if(m_ui->chkPiority->isChecked())
         sendReportRequest();
+}
+
+void DTF::Form::ReportControlForm::on_btnClear_clicked()
+{
+    Model::ReportModel report;
+    report.setId(m_ui->lstReport->item(m_ui->lstReport->currentRow(), 0)->text().toUInt());
+    Request::ReportDeleteRequest *request = new Request::ReportDeleteRequest(report);
+    CORE->backend()->request(request);
+}
+
+void DTF::Form::ReportControlForm::on_toolButton_2_clicked()
+{
+    sendReportRequest();
+}
+
+void DTF::Form::ReportControlForm::on_toolButton_clicked()
+{
+    quint32 id = m_ui->lstReport->item(m_ui->lstReport->currentRow(), 0)->text().toUInt();
+    QString url = "http://" + CORE->backend()->currentHost()->host() + "/report/" + QString::number(id);
+    QDesktopServices::openUrl(url);
+}
+
+void DTF::Form::ReportControlForm::on_lstReport_doubleClicked(const QModelIndex &index)
+{
+    on_toolButton_clicked();
 }

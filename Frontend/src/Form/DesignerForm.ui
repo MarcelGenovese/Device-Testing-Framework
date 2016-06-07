@@ -2,6 +2,9 @@
 <ui version="4.0">
  <class>DTF::Form::DesignerForm</class>
  <widget class="QWidget" name="DTF::Form::DesignerForm">
+  <property name="windowModality">
+   <enum>Qt::NonModal</enum>
+  </property>
   <property name="geometry">
    <rect>
     <x>0</x>

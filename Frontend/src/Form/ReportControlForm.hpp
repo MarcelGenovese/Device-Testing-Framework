@@ -50,6 +50,14 @@ private slots:
 
     void on_btnFail_clicked();
 
+    void on_btnClear_clicked();
+
+    void on_toolButton_2_clicked();
+
+    void on_toolButton_clicked();
+
+    void on_lstReport_doubleClicked(const QModelIndex &index);
+
 private:
     Ui::ReportControlForm *m_ui;
 };

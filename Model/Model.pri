@@ -8,7 +8,8 @@ HEADERS += \
     $$PWD/FilterModel.hpp \
     $$PWD/UncaughtExceptionModel.hpp \
     $$PWD/ReportModel.hpp \
-    $$PWD/TestModel.hpp
+    $$PWD/TestModel.hpp \
+    $$PWD/InterfaceModel.hpp
 
 SOURCES += \
     $$PWD/Model.cpp \
@@ -20,4 +21,5 @@ SOURCES += \
     $$PWD/FilterModel.cpp \
     $$PWD/UncaughtExceptionModel.cpp \
     $$PWD/ReportModel.cpp \
-    $$PWD/TestModel.cpp
+    $$PWD/TestModel.cpp \
+    $$PWD/InterfaceModel.cpp

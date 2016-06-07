@@ -25,7 +25,12 @@ HEADERS += \
     $$PWD/ProgramCodeRequest.hpp \
     $$PWD/ProgramCodeSaveRequest.hpp \
     $$PWD/ScriptExceptionRequest.hpp \
-    $$PWD/ReportsRequest.hpp
+    $$PWD/ReportsRequest.hpp \
+    $$PWD/ReportDeleteRequest.hpp \
+    $$PWD/InterfacesRequest.hpp \
+    $$PWD/InterfaceDeleteRequest.hpp \
+    $$PWD/InterfaceAddRequest.hpp \
+    $$PWD/InterfaceSaveRequest.hpp
 
 SOURCES += \
     $$PWD/Request.cpp \
@@ -54,4 +59,9 @@ SOURCES += \
     $$PWD/ProgramCodeRequest.cpp \
     $$PWD/ProgramCodeSaveRequest.cpp \
     $$PWD/ScriptExceptionRequest.cpp \
-    $$PWD/ReportsRequest.cpp
+    $$PWD/ReportsRequest.cpp \
+    $$PWD/ReportDeleteRequest.cpp \
+    $$PWD/InterfacesRequest.cpp \
+    $$PWD/InterfaceDeleteRequest.cpp \
+    $$PWD/InterfaceAddRequest.cpp \
+    $$PWD/InterfaceSaveRequest.cpp
