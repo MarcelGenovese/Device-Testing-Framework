@@ -7,6 +7,7 @@
 #include <QMutex>
 #include <QObject>
 #include "Model/AccountModel.hpp"
+#include "Model/InterfaceModel.hpp"
 
 namespace DTF {
 namespace DataDriver {
@@ -85,6 +86,12 @@ public:
     Model::ReportModel findReportById(quint32 reportId);
     Model::TestModel findTestById(quint32 testId);
     QList<Model::TestModel> findTestsByReport(Model::ReportModel report);
+
+    QList<Model::InterfaceModel> findAllInterfaces();
+    Model::InterfaceModel findInterfaceByName(QString interfaceName);
+    bool deleteInterface(Model::InterfaceModel &interface);
+    bool addInterface(Model::InterfaceModel &interface);
+    bool saveInterface(Model::InterfaceModel &interfacel);
 };
 
 } // namespace DataDriver

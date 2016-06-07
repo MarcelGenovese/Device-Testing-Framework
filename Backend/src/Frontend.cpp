@@ -590,6 +590,39 @@ void Frontend::requestReportDelete(Request::Request &request, QWebSocket *client
     }
 }
 
+void Frontend::requestInterfaces(Request::Request &request, QWebSocket *client)
+{
+    Q_UNUSED(client)
+    auto interfaces = CORE->data().findAllInterfaces();
+
+    if(CORE->data().lastError().isEmpty()) {
+        request.setModels(interfaces);
+        request.setSuccess();
+    } else {
+        request.setLastError(CORE->data().lastError());
+    }
+}
+
+void Frontend::requestInterfaceDel(Request::Request &request, QWebSocket *client)
+{
+
+}
+
+void Frontend::requestInterfaceAdd(Request::Request &request, QWebSocket *client)
+{
+
+}
+
+void Frontend::requestInterfaceSav(Request::Request &request, QWebSocket *client)
+{
+
+}
+
+void Frontend::requestInterfaceCode(Request::Request &request, QWebSocket *client)
+{
+
+}
+
 void Frontend::sendProgramStatus(QWebSocket *client)
 {
     auto state = stateProgram();
@@ -796,6 +829,21 @@ void Frontend::processBinaryMessage(QByteArray message)
 
             case Request::Request::getRequestType("ReportDeleteRequest"):
                 requestReportDelete(request, client); break;
+
+            case Request::Request::getRequestType("InterfacesRequest"):
+                requestInterfaces(request, client); break;
+
+            case Request::Request::getRequestType("InterfaceDelRequest"):
+                requestInterfaceDel(request, client); break;
+
+            case Request::Request::getRequestType("InterfaceAddRequest"):
+                requestInterfaceAdd(request, client); break;
+
+            case Request::Request::getRequestType("InterfaceSavRequest"):
+                requestInterfaceSav(request, client); break;
+
+            case Request::Request::getRequestType("InterfaceCodeRequest"):
+                requestInterfaceCode(request, client); break;
 
             default:
     #ifdef QT_DEBUG

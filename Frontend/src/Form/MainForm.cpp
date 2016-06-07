@@ -8,6 +8,7 @@
 #include "ProgramControlForm.hpp"
 #include "ModuleControlForm.hpp"
 #include "LogControlForm.hpp"
+#include "InterfaceControl.hpp"
 #include "ReportControlForm.hpp"
 #include "Request/SessionGainMasterRequest.hpp"
 #include <QMessageBox>
@@ -592,5 +593,20 @@ void DTF::Form::MainForm::on_actionReport_triggered()
 
         //connect(form, &ReportControlForm::destroyed,
           //      this, &MainForm::showContent);
+    }
+}
+
+void DTF::Form::MainForm::on_actionActionInterface_triggered()
+{
+    //clearLayoutContent();
+    if(!m_ui->layoutContent->count()) {
+        InterfaceControl *form = new InterfaceControl();
+
+        //m_ui->layoutContent->addWidget(form);
+        form->show();
+        //m_ui->pages->setCurrentIndex(1);
+
+        //connect(form, &ProgramControlForm::destroyed,
+                //this, &MainForm::showContent);
     }
 }

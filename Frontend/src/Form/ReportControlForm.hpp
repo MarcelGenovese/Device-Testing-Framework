@@ -2,6 +2,7 @@
 #define DTF_FORM_REPORTCONTROLFORM_HPP
 
 #include <QWidget>
+#include <QTableWidgetItem>
 #include "Request/Request.hpp"
 
 namespace DTF {
@@ -57,6 +58,8 @@ private slots:
     void on_toolButton_clicked();
 
     void on_lstReport_doubleClicked(const QModelIndex &index);
+
+    void on_lstReport_currentItemChanged(QTableWidgetItem *current, QTableWidgetItem *previous);
 
 private:
     Ui::ReportControlForm *m_ui;
