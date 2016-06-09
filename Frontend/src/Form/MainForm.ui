@@ -218,6 +218,7 @@
     <addaction name="actionPrograms"/>
     <addaction name="actionModules"/>
     <addaction name="actionActionInterface"/>
+    <addaction name="actionTemplates"/>
     <addaction name="actionLog"/>
    </widget>
    <widget class="QMenu" name="menuProgram">
@@ -429,7 +430,22 @@
      <normaloff>:/img/interface.png</normaloff>:/img/interface.png</iconset>
    </property>
    <property name="text">
-    <string>Interface</string>
+    <string>Interfaces</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+I</string>
+   </property>
+  </action>
+  <action name="actionTemplates">
+   <property name="icon">
+    <iconset resource="../../img.qrc">
+     <normaloff>:/img/template.png</normaloff>:/img/template.png</iconset>
+   </property>
+   <property name="text">
+    <string>Templates</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+T</string>
    </property>
   </action>
  </widget>

@@ -28,7 +28,7 @@ void InterfaceModel::setCode(QString code)
     setValue(CODE, code);
 }
 
-void InterfaceModel::setAccount(AccountModel &account)
+void InterfaceModel::setAccount(AccountModel account)
 {
     serializeToKey(ACCOUNT, account);
 }

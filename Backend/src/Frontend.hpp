@@ -88,7 +88,7 @@ private:
 
     void requestInterfaces(Request::Request &request, QWebSocket *client);
     void requestInterfaceDel(Request::Request &request, QWebSocket *client);
-    void requestInterfaceAdd(Request::Request &request, QWebSocket *client);
+    void requestInterfaceAdd(Request::Request &request, Model::SessionModel &session);
     void requestInterfaceSav(Request::Request &request, QWebSocket *client);
     void requestInterfaceCode(Request::Request &request, QWebSocket *client);
 

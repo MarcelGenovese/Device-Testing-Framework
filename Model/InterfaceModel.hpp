@@ -19,7 +19,7 @@ public:
     void setTitle(QString title);
     void setVersion(QString version);
     void setCode(QString code);
-    void setAccount(AccountModel &account);
+    void setAccount(AccountModel account);
     void setCreated(QDateTime date);
     void setModified(QDateTime date);
 

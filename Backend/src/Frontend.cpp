@@ -434,8 +434,7 @@ void Frontend::requestLogs(Request::Request &request, QWebSocket *client)
 
 void Frontend::requestLogClear(Request::Request &request, QWebSocket *client)
 {
-    CORE->data().clearLog();
-    if(CORE->data().lastError().length()) {
+    if(!CORE->data().clearLog()) {
         request.setLastError(CORE->data().lastError());
     } else {
         request.setSuccess();
@@ -605,12 +604,36 @@ void Frontend::requestInterfaces(Request::Request &request, QWebSocket *client)
 
 void Frontend::requestInterfaceDel(Request::Request &request, QWebSocket *client)
 {
+    Q_UNUSED(client)
+    auto iface = request.getModel<Model::InterfaceModel>();
 
+    if(!CORE->data().deleteInterface(iface)) {
+        if(iface.lastError().length())
+            request.setLastError(iface.lastError());
+        else
+            iface.setLastError(CORE->data().lastError());
+
+        return;
+    }
+
+    request.setSuccess();
 }
 
-void Frontend::requestInterfaceAdd(Request::Request &request, QWebSocket *client)
+void Frontend::requestInterfaceAdd(Request::Request &request, Model::SessionModel &session)
 {
+    auto iface = request.getModel<Model::InterfaceModel>();
+    iface.setAccount(session.account());
 
+    if(!CORE->data().addInterface(iface)) {
+        if(iface.lastError().length())
+            request.setLastError(iface.lastError());
+        else
+            iface.setLastError(CORE->data().lastError());
+
+        return;
+    }
+
+    request.setSuccess();
 }
 
 void Frontend::requestInterfaceSav(Request::Request &request, QWebSocket *client)
@@ -837,7 +860,7 @@ void Frontend::processBinaryMessage(QByteArray message)
                 requestInterfaceDel(request, client); break;
 
             case Request::Request::getRequestType("InterfaceAddRequest"):
-                requestInterfaceAdd(request, client); break;
+                requestInterfaceAdd(request, session); break;
 
             case Request::Request::getRequestType("InterfaceSavRequest"):
                 requestInterfaceSav(request, client); break;

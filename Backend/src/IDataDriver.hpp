@@ -57,7 +57,7 @@ public:
     virtual Model::ProgramModel findModuleByName(QString name) = 0;
     virtual QList<Model::LogModel> getLogsByFilter(Model::FilterModel filter) = 0;
     virtual bool addLog(Model::LogModel &log) = 0;
-    virtual void clearLog() = 0;
+    virtual bool clearLog() = 0;
     virtual QString getProgramCodeById(quint32 id) = 0;
     virtual QString getModuleCodeByName(QString moduleName) = 0;
     virtual bool setProgramCodeById(Model::ProgramModel model) = 0;

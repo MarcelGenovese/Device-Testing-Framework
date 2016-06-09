@@ -68,7 +68,7 @@ public:
     Model::ProgramModel findModuleByName(QString name);
     QList<Model::LogModel> getLogsByFilter(Model::FilterModel filter);
     bool addLog(Model::LogModel &log);
-    void clearLog();
+    bool clearLog();
     Model::SessionModel findValidSlaveSession();
     bool slaveSessionToMaster(QString token);
     bool masterSessionToSlave(QString token);

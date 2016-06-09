@@ -43,5 +43,6 @@
         <file>img/copy.png</file>
         <file>img/success_16x16.png</file>
         <file>img/interface.png</file>
+        <file>img/template.png</file>
     </qresource>
 </RCC>

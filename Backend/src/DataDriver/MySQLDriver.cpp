@@ -1128,13 +1128,20 @@ bool MySQLDriver::addLog(Model::LogModel &log)
     return true;
 }
 
-void MySQLDriver::clearLog()
+bool MySQLDriver::clearLog()
 {
     QMutexLocker lock(&m_mutex);
 
     QSqlQuery sql;
     sql.prepare(QString("TRUNCATE log;"));
     sql.exec();
+
+    if(!sql.exec()) {
+        m_lastError = sql.lastError().text();
+        return false;
+    }
+
+    return true;
 }
 
 Model::SessionModel MySQLDriver::findValidSlaveSession()
