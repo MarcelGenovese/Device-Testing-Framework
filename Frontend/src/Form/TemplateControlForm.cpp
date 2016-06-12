@@ -19,6 +19,9 @@ void TemplateControlForm::on_lstTemplates_itemSelectionChanged()
     if(!m_lockEdit) {
         QListWidgetItem *current = m_ui->lstTemplates->currentItem();
 
+        if(!current)
+            return;
+
         Model::TemplateModel Template =
                 current->data(Qt::UserRole).value<Model::TemplateModel>();
 
@@ -74,7 +77,7 @@ void TemplateControlForm::processTemplatesRequest(
     if(!currentSelected.isEmpty()) {
         QList<QListWidgetItem*> items;
         items = m_ui->lstTemplates->findItems(currentSelected, Qt::MatchExactly);
-        if(items[0] && items[0]->text() == currentSelected) {
+        if(items.count() && items[0] && items[0]->text() == currentSelected) {
             m_ui->lstTemplates->setCurrentItem(items[0]);
         }
     } else if(m_ui->lstTemplates->count()) {
@@ -285,7 +288,7 @@ void DTF::Form::TemplateControlForm::on_btnEdit_clicked()
             m_ui->lstTemplates->currentItem()
             ->data(Qt::UserRole).value<Model::TemplateModel>();
 
-    //HtmlDesignerForm *form = new HtmlDesignerForm(Template);
+    HtmlDesignerForm *form = new HtmlDesignerForm(Template);
 
     this->deleteLater();
 }

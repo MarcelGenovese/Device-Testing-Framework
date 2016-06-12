@@ -18,6 +18,9 @@ void ModuleControlForm::on_lstPrograms_itemSelectionChanged()
     if(!m_lockEdit) {
         QListWidgetItem *current = m_ui->lstPrograms->currentItem();
 
+        if(!current)
+            return;
+
         Model::ProgramModel program =
                 current->data(Qt::UserRole).value<Model::ProgramModel>();
 
@@ -74,7 +77,7 @@ void ModuleControlForm::processModulesRequest(
     if(!currentSelected.isEmpty()) {
         QList<QListWidgetItem*> items;
         items = m_ui->lstPrograms->findItems(currentSelected, Qt::MatchExactly);
-        if(items[0] && items[0]->text() == currentSelected) {
+        if(items.count() && items[0] && items[0]->text() == currentSelected) {
             m_ui->lstPrograms->setCurrentItem(items[0]);
         }
     } else if(m_ui->lstPrograms->count()) {

@@ -7,7 +7,8 @@ HEADERS += \
     $$PWD/Qt/Image.hpp \
     $$PWD/Qt/LineNumberArea.hpp \
     $$PWD/Qt/CodeEditor.hpp \
-    $$PWD/Qt/JsHighlighter.hpp
+    $$PWD/Qt/JsHighlighter.hpp \
+    $$PWD/Qt/HtmlHighlighter.hpp
 
 SOURCES += \
     $$PWD/Qt/Overlay.cpp \
@@ -15,7 +16,8 @@ SOURCES += \
     $$PWD/Qt/Settings.cpp \
     $$PWD/Qt/Image.cpp \
     $$PWD/Qt/CodeEditor.cpp \
-    $$PWD/Qt/JsHighlighter.cpp
+    $$PWD/Qt/JsHighlighter.cpp \
+    $$PWD/Qt/HtmlHighlighter.cpp
 
 INCLUDEPATH += $$PWD/../
 

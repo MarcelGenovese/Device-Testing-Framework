@@ -19,6 +19,9 @@ void InterfaceControl::on_lstInterfaces_itemSelectionChanged()
     if(!m_lockEdit) {
         QListWidgetItem *current = m_ui->lstInterfaces->currentItem();
 
+        if(!current)
+            return;
+
         Model::InterfaceModel interface =
                 current->data(Qt::UserRole).value<Model::InterfaceModel>();
 
@@ -74,7 +77,7 @@ void InterfaceControl::processInterfacesRequest(
     if(!currentSelected.isEmpty()) {
         QList<QListWidgetItem*> items;
         items = m_ui->lstInterfaces->findItems(currentSelected, Qt::MatchExactly);
-        if(items[0] && items[0]->text() == currentSelected) {
+        if(items.count() && items[0] && items[0]->text() == currentSelected) {
             m_ui->lstInterfaces->setCurrentItem(items[0]);
         }
     } else if(m_ui->lstInterfaces->count()) {

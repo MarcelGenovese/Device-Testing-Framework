@@ -109,7 +109,7 @@ void AccountControlForm::processAccountsRequest(
     if(!currentSelected.isEmpty()) {
         QList<QListWidgetItem*> items;
         items = m_ui->lstAccounts->findItems(currentSelected, Qt::MatchExactly);
-        if(items[0] && items[0]->text() == currentSelected) {
+        if(items.count() && items[0] && items[0]->text() == currentSelected) {
             m_ui->lstAccounts->setCurrentItem(items[0]);
         }
     } else  if(m_ui->lstAccounts->count()) {
@@ -241,6 +241,9 @@ void AccountControlForm::on_lstAccounts_itemSelectionChanged()
 {
     if(!m_lockEdit) {
         QListWidgetItem *current = m_ui->lstAccounts->currentItem();
+
+        if(!current)
+            return;
 
         Model::AccountModel account =
                 current->data(Qt::UserRole).value<Model::AccountModel>();
