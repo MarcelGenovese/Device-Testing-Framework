@@ -13,6 +13,7 @@
 #include "Model/ReportModel.hpp"
 #include "Model/TestModel.hpp"
 #include "Model/InterfaceModel.hpp"
+#include "Model/TemplateModel.hpp"
 
 namespace DTF {
 
@@ -79,6 +80,14 @@ public:
     virtual bool saveInterface(Model::InterfaceModel &interfacel) = 0;
     virtual QString getInterfaceCodeById(quint32 id) = 0;
     virtual bool setInterfaceCodeById(Model::InterfaceModel model) = 0;
+
+    virtual QList<Model::TemplateModel> findAllTemplates() = 0;
+    virtual Model::TemplateModel findTemplateByName(QString interfaceName) = 0;
+    virtual bool deleteTemplate(Model::TemplateModel &interface) = 0;
+    virtual bool addTemplate(Model::TemplateModel &interface) = 0;
+    virtual bool saveTemplate(Model::TemplateModel &interfacel) = 0;
+    virtual QString getTemplateCodeById(quint32 id) = 0;
+    virtual bool setTemplateCodeById(Model::TemplateModel model) = 0;
 };
 
 } // namsepace DTF

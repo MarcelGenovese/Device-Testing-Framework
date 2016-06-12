@@ -53,6 +53,11 @@ void ReportModel::setFinished(QDateTime date)
     setValue(FINISHED, date);
 }
 
+void ReportModel::setTpl(QString tpl)
+{
+    setValue(TEMPLATE, tpl);
+}
+
 quint32 ReportModel::id()
 {
     return value(ID).toUInt();
@@ -98,6 +103,11 @@ QString ReportModel::serial()
 quint8 ReportModel::result()
 {
     return value(RESULT).toUInt();
+}
+
+QString ReportModel::tpl()
+{
+    return value(TEMPLATE).toString();
 }
 
 } // namespace Model

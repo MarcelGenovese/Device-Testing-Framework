@@ -17,7 +17,7 @@ public:
 signals:
 
 public slots:
-    quint32 create(QString serial, QString title, QString description);
+    quint32 create(QString serial, QString title, QString description, QString tpl);
     bool finish(quint32 reportId);
 
     quint32 createTest(quint32 reportId, QString title, QString description, QString unit, float min, float max, float expected);

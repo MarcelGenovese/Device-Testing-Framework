@@ -23,6 +23,7 @@ public:
     void setResult(quint8 result);
     void setCreated(QDateTime date);
     void setFinished(QDateTime date);
+    void setTpl(QString tpl);
 
     quint32 id();
     QString title();
@@ -33,6 +34,7 @@ public:
     QDateTime finished();
     QString serial();
     quint8 result();
+    QString tpl();
 
 
 private:
@@ -45,7 +47,8 @@ private:
         ACCOUNT,
         LOCKED,
         SERIAL,
-        RESULT
+        RESULT,
+        TEMPLATE
     };
 };
 

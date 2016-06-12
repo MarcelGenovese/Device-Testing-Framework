@@ -25,6 +25,7 @@
 #include <QTextStream>
 #include "Model/UncaughtExceptionModel.hpp"
 #include "ScriptExceptionForm.hpp"
+#include "TemplateControlForm.hpp"
 
 namespace DTF {
 namespace Form {
@@ -659,3 +660,18 @@ void DTF::Form::MainForm::on_actionActionInterface_triggered()
     }
 }
 
+
+void DTF::Form::MainForm::on_actionTemplates_triggered()
+{
+    //clearLayoutContent();
+    if(!m_ui->layoutContent->count()) {
+        TemplateControlForm *form = new TemplateControlForm();
+
+        //m_ui->layoutContent->addWidget(form);
+        form->show();
+        //m_ui->pages->setCurrentIndex(1);
+
+        //connect(form, &ProgramControlForm::destroyed,
+                //this, &MainForm::showContent);
+    }
+}

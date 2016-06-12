@@ -94,6 +94,14 @@ public:
     bool saveInterface(Model::InterfaceModel &interfacel);
     QString getInterfaceCodeById(quint32 id);
     bool setInterfaceCodeById(Model::InterfaceModel model);
+
+    QList<Model::TemplateModel> findAllTemplates();
+    Model::TemplateModel findTemplateByName(QString interfaceName);
+    bool deleteTemplate(Model::TemplateModel &interface);
+    bool addTemplate(Model::TemplateModel &interface);
+    bool saveTemplate(Model::TemplateModel &interfacel);
+    QString getTemplateCodeById(quint32 id);
+    bool setTemplateCodeById(Model::TemplateModel model);
 };
 
 } // namespace DataDriver

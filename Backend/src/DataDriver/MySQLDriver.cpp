@@ -1400,13 +1400,17 @@ Model::ReportModel MySQLDriver::createReport(Model::ReportModel &report)
     QMutexLocker lock(&m_mutex);
 
     QSqlQuery sql;
-    sql.prepare(QString("INSERT INTO report (title, description, serial, account) ") +
-                        "VALUES (:title, :desc, :serial, :account);");
+    sql.prepare(QString("INSERT INTO report (title, description, serial, account, template) ") +
+                        "VALUES (:title, :desc, :serial, :account, :template);");
 
-    sql.bindValue(":title",    report.title());
-    sql.bindValue(":desc",    report.description());
-    sql.bindValue(":serial",  report.serial());
-    sql.bindValue(":account", report.account().id());
+    if(report.tpl().isEmpty())
+        report.setTpl("default");
+
+    sql.bindValue(":title",     report.title());
+    sql.bindValue(":desc",      report.description());
+    sql.bindValue(":serial",    report.serial());
+    sql.bindValue(":account",   report.account().id());
+    sql.bindValue(":template",  report.tpl());
 
     if(!sql.exec()) {
         m_lastError = sql.lastError().text();
@@ -1852,7 +1856,7 @@ bool MySQLDriver::addInterface(Model::InterfaceModel &iface)
             return false;
         }
     } else {
-        iface.setLastError("No program title set.");
+        iface.setLastError("No interface title set.");
         return false;
     }
 
@@ -1967,6 +1971,242 @@ bool MySQLDriver::setInterfaceCodeById(Model::InterfaceModel iface)
 
     sql.bindValue(":code",      iface.code());
     sql.bindValue(":id",        iface.id());
+
+    if(!sql.exec()) {
+        m_lastError = sql.lastError().text();
+        return false;
+    }
+
+    return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////
+/// \brief MySQLDriver::findAllTemplates
+/// \return
+///////
+
+QList<Model::TemplateModel> MySQLDriver::findAllTemplates()
+{
+    QMutexLocker lock(&m_mutex);
+    QList<Model::TemplateModel> result;
+
+    QSqlQuery sql;
+    sql.prepare(QString("SELECT id,") +
+                "name," +
+                "version," +
+                "account," +
+                "created," +
+                "modified "+
+                "FROM template ORDER BY name;");
+
+    if(!sql.exec()) {
+        m_lastError = sql.lastError().text();
+        return result;
+    }
+
+    while(sql.next()) {
+        Model::TemplateModel model;
+        model.setId(sql.value(0).toUInt());
+        model.setName(sql.value(1).toString());
+        model.setVersion(sql.value(2).toString());
+        model.setCreated(sql.value(4).toDateTime());
+        model.setModified(sql.value(5).toDateTime());
+
+        lock.unlock();
+        model.setAccount(findAccountById(sql.value(3).toUInt()));
+        lock.relock();
+
+        result << model;
+    }
+
+    return result;
+}
+
+Model::TemplateModel MySQLDriver::findTemplateByName(QString tplName)
+{
+    QMutexLocker lock(&m_mutex);
+    Model::TemplateModel model;
+
+    QSqlQuery sql;
+    sql.prepare(QString("SELECT id, ") +
+                "name, " +
+                "version, " +
+                "account, " +
+                "created, "+
+                "modified "+
+                "FROM template " +
+                "WHERE name = :name;");
+
+    sql.bindValue(":name", tplName);
+    if(!sql.exec()) {
+        model.setLastError(sql.lastError().text());
+        m_lastError = sql.lastError().text();
+        return model;
+    }
+
+    while(sql.next()) {
+        model.setId(sql.value(0).toUInt());
+        model.setName(sql.value(1).toString());
+        model.setVersion(sql.value(2).toString());
+        model.setCreated(sql.value(4).toDateTime());
+        model.setModified(sql.value(5).toDateTime());
+
+        lock.unlock();
+        model.setAccount(findAccountById(sql.value(3).toUInt()));
+        lock.relock();
+    }
+
+    return model;
+}
+
+bool MySQLDriver::deleteTemplate(Model::TemplateModel &tpl)
+{
+    QMutexLocker lock(&m_mutex);
+
+    QSqlQuery sql;
+    sql.prepare(QString("DELETE FROM template ") +
+                "WHERE `id` = :id;");
+
+    sql.bindValue(":id", tpl.id());
+    if(!sql.exec()) {
+        m_lastError = sql.lastError().text();
+        return false;
+    }
+
+    tpl = Model::TemplateModel();
+    return true;
+}
+
+bool MySQLDriver::addTemplate(Model::TemplateModel &tpl)
+{
+    // Check if account exists
+    if(!tpl.name().isEmpty()) {
+        Model::TemplateModel model = findTemplateByName(tpl.name());
+        if(model.lastError().length()) {
+            return false;
+        }
+
+        if(model.id()) {
+            tpl.setLastError("Template already exists " + tpl.name());
+            return false;
+        }
+    } else {
+        tpl.setLastError("No template title set.");
+        return false;
+    }
+
+    // If account not exist, persist data
+    QMutexLocker lock(&m_mutex);
+    QSqlQuery sql;
+    QString sqlString = QString("INSERT INTO template (name, version, code, account) VALUES (") +
+            ":name, " +
+            ":version, " +
+            ":code, " +
+            ":account" +
+            ");";
+
+
+    sql.prepare(sqlString);
+
+    sql.bindValue(":name",      tpl.name());
+    sql.bindValue(":version",   tpl.version());
+    sql.bindValue(":account",   tpl.account().id());
+    sql.bindValue(":code",      "Type code here ...");
+
+    if(!sql.exec()) {
+        m_lastError = sql.lastError().text();
+        return false;
+    }
+
+    return true;
+}
+
+bool MySQLDriver::saveTemplate(Model::TemplateModel &tpl)
+{
+    // Check if account exists
+    if(!tpl.name().isEmpty()) {
+        Model::TemplateModel model = findTemplateByName(tpl.name());
+
+        if(!model.id()) {
+            tpl.setLastError("Template not found " + tpl.name());
+            return false;
+        }
+    } else {
+        tpl.setLastError("No template name set.");
+        return false;
+    }
+
+    // If program exist, persist data
+    QMutexLocker lock(&m_mutex);
+    QSqlQuery sql;
+    QString sqlString = QString("UPDATE template SET ") +
+                                "version = :version WHERE id = :id";
+
+
+    sql.prepare(sqlString);
+
+    sql.bindValue(":id",        tpl.id());
+    sql.bindValue(":version",   tpl.version());
+
+    if(!sql.exec()) {
+        m_lastError = sql.lastError().text();
+        return false;
+    }
+
+    return true;
+}
+
+QString MySQLDriver::getTemplateCodeById(quint32 id)
+{
+    QMutexLocker lock(&m_mutex);
+
+    QSqlQuery sql;
+    sql.prepare(QString("SELECT id, code ") +
+                "FROM template " +
+                "WHERE `id` = :id;");
+
+    sql.bindValue(":id", id);
+    if(!sql.exec()) {
+        m_lastError = sql.lastError().text();
+        return "";
+    }
+
+    while(sql.next()) {
+        return sql.value(1).toString().toLatin1();
+    }
+
+    return QString();
+}
+
+bool MySQLDriver::setTemplateCodeById(Model::TemplateModel tpl)
+{
+
+    // Check if account exists
+    if(!tpl.name().isEmpty()) {
+        Model::TemplateModel model = findTemplateByName(tpl.name());
+
+        if(!model.id()) {
+            tpl.setLastError("Template not found " + tpl.name());
+            return false;
+        }
+    } else {
+        tpl.setLastError("No template title set.");
+        return false;
+    }
+
+    // If program exist, persist data
+    QMutexLocker lock(&m_mutex);
+    QSqlQuery sql;
+    QString sqlString = QString("UPDATE template SET ") +
+                                "code = :code " +
+                                "WHERE id = :id";
+
+
+    sql.prepare(sqlString);
+
+    sql.bindValue(":code",      tpl.code());
+    sql.bindValue(":id",        tpl.id());
 
     if(!sql.exec()) {
         m_lastError = sql.lastError().text();

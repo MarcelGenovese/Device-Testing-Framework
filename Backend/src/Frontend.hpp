@@ -94,6 +94,13 @@ private:
     void requestInterfaceCode(Request::Request &request, QWebSocket *client);
     void requestInterfaceCodeSave(Request::Request &request, QWebSocket *client);
 
+    void requestTemplates(Request::Request &request, QWebSocket *client);
+    void requestTemplateDel(Request::Request &request, QWebSocket *client);
+    void requestTemplateAdd(Request::Request &request, Model::SessionModel &session);
+    void requestTemplateSav(Request::Request &request, QWebSocket *client);
+    void requestTemplateCode(Request::Request &request, QWebSocket *client);
+    void requestTemplateCodeSave(Request::Request &request, QWebSocket *client);
+
     QStateMachine m_stateProgram;
     QState m_stateProgramLoaded;
     QState m_stateProgramUnloaded;

@@ -33,7 +33,13 @@ HEADERS += \
     $$PWD/InterfaceDelRequest.hpp \
     $$PWD/InterfaceSavRequest.hpp \
     $$PWD/InterfaceCodeSaveRequest.hpp \
-    $$PWD/RenderInterfaceRequest.hpp
+    $$PWD/RenderInterfaceRequest.hpp \
+    $$PWD/TemplateAddRequest.hpp \
+    $$PWD/TemplateCodeRequest.hpp \
+    $$PWD/TemplateCodeSaveRequest.hpp \
+    $$PWD/TemplateDelRequest.hpp \
+    $$PWD/TemplateSavRequest.hpp \
+    $$PWD/TemplatesRequest.hpp
 
 SOURCES += \
     $$PWD/Request.cpp \
@@ -70,4 +76,10 @@ SOURCES += \
     $$PWD/InterfaceDelRequest.cpp \
     $$PWD/InterfaceSavRequest.cpp \
     $$PWD/InterfaceCodeSaveRequest.cpp \
-    $$PWD/RenderInterfaceRequest.cpp
+    $$PWD/RenderInterfaceRequest.cpp \
+    $$PWD/TemplateAddRequest.cpp \
+    $$PWD/TemplateCodeRequest.cpp \
+    $$PWD/TemplateCodeSaveRequest.cpp \
+    $$PWD/TemplateDelRequest.cpp \
+    $$PWD/TemplateSavRequest.cpp \
+    $$PWD/TemplatesRequest.cpp

@@ -685,6 +685,98 @@ void Frontend::requestInterfaceCodeSave(Request::Request &request, QWebSocket *c
         request.setLastError(CORE->data().lastError());
 }
 
+void Frontend::requestTemplates(Request::Request &request, QWebSocket *client)
+{
+    Q_UNUSED(client)
+    auto tpls = CORE->data().findAllTemplates();
+    QString error = CORE->data().lastError();
+    if(error.isEmpty()) {
+        request.setModels(tpls);
+        request.setSuccess();
+    } else {
+        request.setLastError(error);
+    }
+}
+
+void Frontend::requestTemplateDel(Request::Request &request, QWebSocket *client)
+{
+    Q_UNUSED(client)
+    auto tpl = request.getModel<Model::TemplateModel>();
+
+    if(!CORE->data().deleteTemplate(tpl)) {
+        if(tpl.lastError().length())
+            request.setLastError(tpl.lastError());
+        else
+            tpl.setLastError(CORE->data().lastError());
+
+        return;
+    }
+
+    request.setSuccess();
+}
+
+void Frontend::requestTemplateAdd(Request::Request &request, Model::SessionModel &session)
+{
+    auto tpl = request.getModel<Model::TemplateModel>();
+    tpl.setAccount(session.account());
+
+    if(!CORE->data().addTemplate(tpl)) {
+        QString error = CORE->data().lastError();
+        if(tpl.lastError().length())
+            request.setLastError(tpl.lastError());
+        else
+            request.setLastError(error);
+
+        return;
+    }
+
+    request.setSuccess();
+}
+
+void Frontend::requestTemplateSav(Request::Request &request, QWebSocket *client)
+{
+    auto tpl = request.getModel<Model::TemplateModel>();
+
+    if(!CORE->data().saveTemplate(tpl)) {
+        QString error = CORE->data().lastError();
+        if(tpl.lastError().length())
+            request.setLastError(tpl.lastError());
+        else
+            request.setLastError(error);
+
+        return;
+    }
+
+    request.setSuccess();
+}
+
+void Frontend::requestTemplateCode(Request::Request &request, QWebSocket *client)
+{
+    Model::TemplateModel tpl = request.getModel<Model::TemplateModel>();
+
+    QString code = CORE->data().getTemplateCodeById(tpl.id());
+    tpl.setCode(code);
+    request.setModel(tpl);
+
+    if(code.length()) {
+        request.setSuccess();
+    } else {
+        request.setLastError("Code empty.");
+    }
+}
+
+void Frontend::requestTemplateCodeSave(Request::Request &request, QWebSocket *client)
+{
+    Model::TemplateModel tpl = request.getModel<Model::TemplateModel>();
+
+    bool result = CORE->data().setTemplateCodeById(tpl);
+
+    if(result)
+        request.setSuccess();
+    else
+        request.setLastError(CORE->data().lastError());
+}
+
 void Frontend::sendProgramStatus(QWebSocket *client)
 {
     auto state = stateProgram();
@@ -921,6 +1013,25 @@ void Frontend::processBinaryMessage(QByteArray message)
 
             case Request::Request::getRequestType("InterfaceSavRequest"):
                 requestInterfaceSav(request, client); break;
+
+
+            case Request::Request::getRequestType("TemplateCodeRequest"):
+                requestTemplateCode(request, client); break;
+
+            case Request::Request::getRequestType("TemplateCodeSaveRequest"):
+                requestTemplateCodeSave(request, client); break;
+
+            case Request::Request::getRequestType("TemplatesRequest"):
+                requestTemplates(request, client); break;
+
+            case Request::Request::getRequestType("TemplateDelRequest"):
+                requestTemplateDel(request, client); break;
+
+            case Request::Request::getRequestType("TemplateAddRequest"):
+                requestTemplateAdd(request, session); break;
+
+            case Request::Request::getRequestType("TemplateSavRequest"):
+                requestTemplateSav(request, client); break;
 
             default:
     #ifdef QT_DEBUG

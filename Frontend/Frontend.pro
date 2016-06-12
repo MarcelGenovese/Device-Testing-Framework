@@ -29,7 +29,9 @@ SOURCES += \
     src/Form/DesignerForm.cpp \
     src/Form/ScriptExceptionForm.cpp \
     src/Form/ReportControlForm.cpp \
-    src/Form/InterfaceControl.cpp
+    src/Form/InterfaceControl.cpp \
+    src/Form/HtmlDesignerForm.cpp \
+    src/Form/TemplateControlForm.cpp
 
 HEADERS  += \
     src/Core.hpp \
@@ -45,7 +47,9 @@ HEADERS  += \
     src/Form/DesignerForm.hpp \
     src/Form/ScriptExceptionForm.hpp \
     src/Form/ReportControlForm.hpp \
-    src/Form/InterfaceControl.hpp
+    src/Form/InterfaceControl.hpp \
+    src/Form/HtmlDesignerForm.hpp \
+    src/Form/TemplateControlForm.hpp
 
 include(../Model/Model.pri)
 include(../Request/Request.pri)
@@ -65,7 +69,9 @@ FORMS += \
     src/Form/DesignerForm.ui \
     src/Form/ScriptExceptionForm.ui \
     src/Form/ReportControlForm.ui \
-    src/Form/InterfaceControl.ui
+    src/Form/InterfaceControl.ui \
+    src/Form/HtmlDesignerForm.ui \
+    src/Form/TemplateControlForm.ui
 
 RESOURCES += \
     img.qrc \

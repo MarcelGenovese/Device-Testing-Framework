@@ -8,7 +8,7 @@ Report::Report(QObject *parent) : QObject(parent)
 
 }
 
-quint32 Report::create(QString serial, QString title, QString description)
+quint32 Report::create(QString serial, QString title, QString description, QString tpl)
 {
     if(serial.isEmpty() || title.isEmpty()) return 0;
 
@@ -23,6 +23,7 @@ quint32 Report::create(QString serial, QString title, QString description)
     report.setTitle(title);
     report.setDescription(description);
     report.setAccount(account);
+    report.setTpl(tpl);
 
     report = CORE->data().createReport(report);
 
