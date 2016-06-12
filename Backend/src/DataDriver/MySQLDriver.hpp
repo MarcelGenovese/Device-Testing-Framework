@@ -92,6 +92,8 @@ public:
     bool deleteInterface(Model::InterfaceModel &interface);
     bool addInterface(Model::InterfaceModel &interface);
     bool saveInterface(Model::InterfaceModel &interfacel);
+    QString getInterfaceCodeById(quint32 id);
+    bool setInterfaceCodeById(Model::InterfaceModel model);
 };
 
 } // namespace DataDriver

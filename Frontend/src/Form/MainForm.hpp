@@ -7,6 +7,9 @@
 
 #include <QLabel>
 #include <QToolButton>
+#include <QQmlEngine>
+#include <QtQuickWidgets/QQuickWidget>
+#include "Model/InterfaceModel.hpp"
 
 namespace DTF {
 namespace Form {
@@ -23,6 +26,8 @@ public:
     explicit MainForm(QWidget *parent = 0);
     ~MainForm();
     MG::Qt::Overlay *overlay();
+
+    void setInterface(Model::InterfaceModel iface);
 
 public slots:
     void resizeEvent(QResizeEvent *event);
@@ -101,6 +106,9 @@ private:
     void checkProgramControls();
 
     void resetProgramControls();
+    QQmlEngine m_engine;
+    QQuickWidget *m_widget = 0;
+
 };
 
 

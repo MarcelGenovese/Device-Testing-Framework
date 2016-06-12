@@ -77,6 +77,8 @@ public:
     virtual bool deleteInterface(Model::InterfaceModel &interface) = 0;
     virtual bool addInterface(Model::InterfaceModel &interface) = 0;
     virtual bool saveInterface(Model::InterfaceModel &interfacel) = 0;
+    virtual QString getInterfaceCodeById(quint32 id) = 0;
+    virtual bool setInterfaceCodeById(Model::InterfaceModel model) = 0;
 };
 
 } // namsepace DTF

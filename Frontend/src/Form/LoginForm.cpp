@@ -35,9 +35,11 @@ LoginForm::LoginForm(QWidget *parent) :
     this->layout()->addWidget(m_bar);
     m_bar->addWidget(&m_statusInfoIcon);
     m_bar->addWidget(&m_statusLangIcon);
+    m_bar->addWidget(&m_statusStyleIcon);
     m_bar->addWidget(&m_statusIcon);
     m_bar->addWidget(&m_statusConnection);
     m_statusInfoIcon.setIcon(QIcon(":/img/info_16x16.png"));
+    m_statusStyleIcon.setIcon(QIcon(":/img/style_16x16.png"));
 
     m_ui->btnSave->setIconSize(QSize(21, 21));
 
@@ -61,6 +63,9 @@ LoginForm::LoginForm(QWidget *parent) :
 
     QObject::connect(&m_statusLangIcon, &QToolButton::clicked,
             this, &LoginForm::changeLanguage);
+
+    QObject::connect(&m_statusStyleIcon, &QToolButton::clicked,
+            this, &LoginForm::changeStyle);
 
     QObject::connect(CORE->backend(), &Backend::connecting,
             this, &LoginForm::connecting);
@@ -121,6 +126,27 @@ void LoginForm::changeLanguage()
     if(result) {
         languageChanged(lang);
         settings.setValue("lang", languages[lang]);
+        qApp->quit();
+        QProcess::startDetached(qApp->arguments()[0], qApp->arguments());
+    }
+}
+
+void LoginForm::changeStyle()
+{
+    QMap<QString, QString> styles;
+    styles[tr("Light")] = "light";
+    styles[tr("Dark")]  = "dark";
+
+    QSettings settings;
+    QList<QString> langs;
+    langs << tr("Light") << tr("Dark");
+    bool result = false;
+    QString style = QInputDialog::getItem(this, tr("Select language"),
+                                         tr("Languages:"), langs,
+                                         0, false, &result);
+
+    if(result) {
+        settings.setValue("style", styles[style]);
         qApp->quit();
         QProcess::startDetached(qApp->arguments()[0], qApp->arguments());
     }

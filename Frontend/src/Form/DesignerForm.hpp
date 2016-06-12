@@ -3,6 +3,7 @@
 
 #include <QWidget>
 #include "Model/ProgramModel.hpp"
+#include "Model/InterfaceModel.hpp"
 #include <QMap>
 #include "MG/Qt/JsHighlighter.hpp"
 #include "Request/Request.hpp"
@@ -22,6 +23,7 @@ class DesignerForm : public QWidget
 
 public:
     explicit DesignerForm(Model::ProgramModel program, QWidget *parent = 0);
+    explicit DesignerForm(Model::InterfaceModel iface, QWidget *parent = 0);
     ~DesignerForm();
 
     void onRequestFinished(Request::Request request);
@@ -52,8 +54,10 @@ private slots:
 private:
     Ui::DesignerForm *ui;
     Model::ProgramModel m_program;
+    Model::InterfaceModel m_interface;
 
     static QMap<quint32, DesignerForm*> m_instances;
+    static QMap<quint32, DesignerForm*> m_instances_iface;
 
     MG::Qt::JsHighlighter* highlighter;
     MG::Qt::CodeEditor txtCode;

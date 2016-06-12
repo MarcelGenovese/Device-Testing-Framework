@@ -8,6 +8,7 @@
 #include "Request/SessionGainMasterRequest.hpp"
 #include <QTimer>
 #include "Request/LogoutRequest.hpp"
+#include "Request/RenderInterfaceRequest.hpp"
 #include "Model/LogModel.hpp"
 #include "Model/FilterModel.hpp"
 #include "Script.hpp"
@@ -260,6 +261,9 @@ void Frontend::requestLogin(Request::Request &request, QWebSocket *client)
 
     // Send program status to frontend here!
     sendProgramStatus(client);
+
+    // Send GUI to frontend here
+    sendInterface();
 
     request.setSuccess();
 }
@@ -593,12 +597,12 @@ void Frontend::requestInterfaces(Request::Request &request, QWebSocket *client)
 {
     Q_UNUSED(client)
     auto interfaces = CORE->data().findAllInterfaces();
-
-    if(CORE->data().lastError().isEmpty()) {
+    QString error = CORE->data().lastError();
+    if(error.isEmpty()) {
         request.setModels(interfaces);
         request.setSuccess();
     } else {
-        request.setLastError(CORE->data().lastError());
+        request.setLastError(error);
     }
 }
 
@@ -625,10 +629,11 @@ void Frontend::requestInterfaceAdd(Request::Request &request, Model::SessionMode
     iface.setAccount(session.account());
 
     if(!CORE->data().addInterface(iface)) {
+        QString error = CORE->data().lastError();
         if(iface.lastError().length())
             request.setLastError(iface.lastError());
         else
-            iface.setLastError(CORE->data().lastError());
+            request.setLastError(error);
 
         return;
     }
@@ -638,12 +643,46 @@ void Frontend::requestInterfaceAdd(Request::Request &request, Model::SessionMode
 
 void Frontend::requestInterfaceSav(Request::Request &request, QWebSocket *client)
 {
+    auto iface = request.getModel<Model::InterfaceModel>();
 
+    if(!CORE->data().saveInterface(iface)) {
+        QString error = CORE->data().lastError();
+        if(iface.lastError().length())
+            request.setLastError(iface.lastError());
+        else
+            request.setLastError(error);
+
+        return;
+    }
+
+    request.setSuccess();
 }
 
 void Frontend::requestInterfaceCode(Request::Request &request, QWebSocket *client)
 {
+    Model::InterfaceModel iface = request.getModel<Model::InterfaceModel>();
 
+    QString code = CORE->data().getInterfaceCodeById(iface.id());
+    iface.setCode(code);
+    request.setModel(iface);
+
+    if(code.length()) {
+        request.setSuccess();
+    } else {
+        request.setLastError("Code empty.");
+    }
+}
+
+void Frontend::requestInterfaceCodeSave(Request::Request &request, QWebSocket *client)
+{
+    Model::InterfaceModel iface = request.getModel<Model::InterfaceModel>();
+
+    bool result = CORE->data().setInterfaceCodeById(iface);
+
+    if(result)
+        request.setSuccess();
+    else
+        request.setLastError(CORE->data().lastError());
 }
 
 void Frontend::sendProgramStatus(QWebSocket *client)
@@ -688,6 +727,15 @@ void Frontend::sendProgramStatusAll()
     foreach(auto client, CORE->frontend().clients()) {
         sendProgramStatus(client);
     }
+}
+
+void Frontend::sendInterface()
+{
+    Request::RenderInterfaceRequest request(CORE->script().currentIface());
+    if(CORE->script().currentIface().id())
+        request.setSuccess();
+
+    this->responseAll(request);
 }
 
 void Frontend::programException()
@@ -748,6 +796,9 @@ void Frontend::initStateMachine()
 
     connect(stateProgramUnloaded(), &QState::entered,
             this, &Frontend::sendProgramStatusAll);
+
+    connect(&CORE->script(), &Script::interfaceChanged,
+            this, &Frontend::sendInterface);
 }
 
 void Frontend::processBinaryMessage(QByteArray message)
@@ -847,6 +898,12 @@ void Frontend::processBinaryMessage(QByteArray message)
             case Request::Request::getRequestType("ProgramCodeSaveRequest"):
                 requestProgramCodeSave(request, client); break;
 
+            case Request::Request::getRequestType("InterfaceCodeRequest"):
+                requestInterfaceCode(request, client); break;
+
+            case Request::Request::getRequestType("InterfaceCodeSaveRequest"):
+                requestInterfaceCodeSave(request, client); break;
+
             case Request::Request::getRequestType("ReportsRequest"):
                 requestReports(request, client); break;
 
@@ -864,9 +921,6 @@ void Frontend::processBinaryMessage(QByteArray message)
 
             case Request::Request::getRequestType("InterfaceSavRequest"):
                 requestInterfaceSav(request, client); break;
-
-            case Request::Request::getRequestType("InterfaceCodeRequest"):
-                requestInterfaceCode(request, client); break;
 
             default:
     #ifdef QT_DEBUG

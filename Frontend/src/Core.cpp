@@ -40,11 +40,13 @@ void Core::bootstrap()
     QCoreApplication::setApplicationVersion("1.0");
     QCoreApplication::setApplicationName("Device Testing Framework");
 
-    //setStyleDark();
-    setStyleLight();
+    QSettings settings;
+    if(settings.value("style").toString() == "light")
+        setStyleLight();
+    else
+        setStyleDark();
 
     // I18N
-    QSettings settings;
     QString lang = settings.value("lang").toString();
     if(!lang.isEmpty() && lang != "en_GB") {
         if (m_translator.load(lang, ":/i18n")) {

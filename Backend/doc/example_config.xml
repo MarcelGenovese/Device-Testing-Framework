@@ -11,7 +11,7 @@
         <iface>0.0.0.0</iface>
 
         <!-- Port to listen to -->
-        <port>10008</port>
+        <port>10001</port>
 
         <!-- Tells if SSL used beetwen frontend and backend -->
         <ssl>false</ssl> <!-- NOT IMPLEMENTED YET -->

@@ -3,10 +3,10 @@
 namespace DTF {
 namespace Request {
 
-InterfaceCodeRequest::InterfaceCodeRequest(Model::InterfaceModel &interface)
+InterfaceCodeRequest::InterfaceCodeRequest(Model::InterfaceModel model)
     : Request(Request::getRequestType("InterfaceCodeRequest"))
 {
-    setModel(interface);
+    setModel(model);
 }
 
 } // namespace Request

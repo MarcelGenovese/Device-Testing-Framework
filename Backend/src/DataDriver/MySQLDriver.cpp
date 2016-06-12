@@ -1748,29 +1748,232 @@ QList<Model::TestModel> MySQLDriver::findTestsByReport(Model::ReportModel report
 
 QList<Model::InterfaceModel> MySQLDriver::findAllInterfaces()
 {
-    QList<Model::InterfaceModel> models;
+    QMutexLocker lock(&m_mutex);
+    QList<Model::InterfaceModel> result;
 
-    return models;
+    QSqlQuery sql;
+    sql.prepare(QString("SELECT id,") +
+                "title," +
+                "version," +
+                "account," +
+                "created," +
+                "modified "+
+                "FROM interface WHERE visible ORDER BY title;");
+
+    if(!sql.exec()) {
+        m_lastError = sql.lastError().text();
+        return result;
+    }
+
+    while(sql.next()) {
+        Model::InterfaceModel model;
+        model.setId(sql.value(0).toUInt());
+        model.setTitle(sql.value(1).toString());
+        model.setVersion(sql.value(2).toString());
+        model.setCreated(sql.value(4).toDateTime());
+        model.setModified(sql.value(5).toDateTime());
+
+        lock.unlock();
+        model.setAccount(findAccountById(sql.value(3).toUInt()));
+        lock.relock();
+
+        result << model;
+    }
+
+    return result;
 }
 
-Model::InterfaceModel MySQLDriver::findInterfaceByName(QString interfaceName)
+Model::InterfaceModel MySQLDriver::findInterfaceByName(QString name)
 {
+    QMutexLocker lock(&m_mutex);
+    Model::InterfaceModel model;
 
+    QSqlQuery sql;
+    sql.prepare(QString("SELECT id, ") +
+                "title, " +
+                "version, " +
+                "account, " +
+                "created, "+
+                "modified "+
+                "FROM interface " +
+                "WHERE title = :title;");
+
+    sql.bindValue(":title", name);
+    if(!sql.exec()) {
+        model.setLastError(sql.lastError().text());
+        m_lastError = sql.lastError().text();
+        return model;
+    }
+
+    while(sql.next()) {
+        model.setId(sql.value(0).toUInt());
+        model.setTitle(sql.value(1).toString());
+        model.setVersion(sql.value(2).toString());
+        model.setCreated(sql.value(4).toDateTime());
+        model.setModified(sql.value(5).toDateTime());
+
+        lock.unlock();
+        model.setAccount(findAccountById(sql.value(3).toUInt()));
+        lock.relock();
+    }
+
+    return model;
 }
 
-bool MySQLDriver::deleteInterface(Model::InterfaceModel &interface)
+bool MySQLDriver::deleteInterface(Model::InterfaceModel &iface)
 {
+    QMutexLocker lock(&m_mutex);
 
+    QSqlQuery sql;
+    sql.prepare(QString("DELETE FROM interface ") +
+                "WHERE `id` = :id;");
+
+    sql.bindValue(":id", iface.id());
+    if(!sql.exec()) {
+        m_lastError = sql.lastError().text();
+        return false;
+    }
+
+    iface = Model::InterfaceModel();
+    return true;
 }
 
-bool MySQLDriver::addInterface(Model::InterfaceModel &interface)
+bool MySQLDriver::addInterface(Model::InterfaceModel &iface)
 {
+    // Check if account exists
+    if(!iface.title().isEmpty()) {
+        Model::InterfaceModel model = findInterfaceByName(iface.title());
+        if(model.lastError().length()) {
+            return false;
+        }
 
+        if(model.id()) {
+            iface.setLastError("Interface already exists " + iface.title());
+            return false;
+        }
+    } else {
+        iface.setLastError("No program title set.");
+        return false;
+    }
+
+    // If account not exist, persist data
+    QMutexLocker lock(&m_mutex);
+    QSqlQuery sql;
+    QString sqlString = QString("INSERT INTO interface (title, version, code, account) VALUES (") +
+            ":title, " +
+            ":version, " +
+            ":code, " +
+            ":account" +
+            ");";
+
+
+    sql.prepare(sqlString);
+
+    sql.bindValue(":title",     iface.title());
+    sql.bindValue(":version",   iface.version());
+    sql.bindValue(":account",   iface.account().id());
+    sql.bindValue(":code",      "Type code here ...");
+
+    if(!sql.exec()) {
+        m_lastError = sql.lastError().text();
+        return false;
+    }
+
+    return true;
 }
 
-bool MySQLDriver::saveInterface(Model::InterfaceModel &interfacel)
+bool MySQLDriver::saveInterface(Model::InterfaceModel &iface)
+{
+    // Check if account exists
+    if(!iface.title().isEmpty()) {
+        Model::InterfaceModel model = findInterfaceByName(iface.title());
+
+        if(!model.id()) {
+            iface.setLastError("Interface not found " + iface.title());
+            return false;
+        }
+    } else {
+        iface.setLastError("No interface name set.");
+        return false;
+    }
+
+    // If program exist, persist data
+    QMutexLocker lock(&m_mutex);
+    QSqlQuery sql;
+    QString sqlString = QString("UPDATE interface SET ") +
+                                "version = :version WHERE id = :id";
+
+
+    sql.prepare(sqlString);
+
+    sql.bindValue(":id",        iface.id());
+    sql.bindValue(":version",   iface.version());
+
+    if(!sql.exec()) {
+        m_lastError = sql.lastError().text();
+        return false;
+    }
+
+    return true;
+}
+
+QString MySQLDriver::getInterfaceCodeById(quint32 id)
+{
+    QMutexLocker lock(&m_mutex);
+
+    QSqlQuery sql;
+    sql.prepare(QString("SELECT id, code ") +
+                "FROM interface " +
+                "WHERE `id` = :id;");
+
+    sql.bindValue(":id", id);
+    if(!sql.exec()) {
+        m_lastError = sql.lastError().text();
+        return "";
+    }
+
+    while(sql.next()) {
+        return sql.value(1).toString().toLatin1();
+    }
+
+    return QString();
+}
+
+bool MySQLDriver::setInterfaceCodeById(Model::InterfaceModel iface)
 {
 
+    // Check if account exists
+    if(!iface.title().isEmpty()) {
+        Model::InterfaceModel model = findInterfaceByName(iface.title());
+
+        if(!model.id()) {
+            iface.setLastError("Interface not found " + iface.title());
+            return false;
+        }
+    } else {
+        iface.setLastError("No interface title set.");
+        return false;
+    }
+
+    // If program exist, persist data
+    QMutexLocker lock(&m_mutex);
+    QSqlQuery sql;
+    QString sqlString = QString("UPDATE interface SET ") +
+                                "code = :code " +
+                                "WHERE id = :id";
+
+
+    sql.prepare(sqlString);
+
+    sql.bindValue(":code",      iface.code());
+    sql.bindValue(":id",        iface.id());
+
+    if(!sql.exec()) {
+        m_lastError = sql.lastError().text();
+        return false;
+    }
+
+    return true;
 }
 
 } // namespace DataDriver

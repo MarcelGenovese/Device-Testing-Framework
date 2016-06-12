@@ -19,6 +19,12 @@
 #include "Request/ProgramLoadRequest.hpp"
 #include "Request/ProgramUnloadRequest.hpp"
 #include <QInputDialog>
+#include <QPushButton>
+#include <QDir>
+#include <QTemporaryFile>
+#include <QTextStream>
+#include "Model/UncaughtExceptionModel.hpp"
+#include "ScriptExceptionForm.hpp"
 
 namespace DTF {
 namespace Form {
@@ -29,7 +35,6 @@ MainForm::MainForm(QWidget *parent) :
     m_overlay(this)
 {
     m_ui->setupUi(this);
-    m_ui->lblTestingContent->hide();
 
     connect(CORE->backend()->stateSessionValid(), &QState::entered,
             this, &MainForm::sessionValid);
@@ -132,6 +137,43 @@ MG::Qt::Overlay *MainForm::overlay()
     return &m_overlay;
 }
 
+void MainForm::setInterface(Model::InterfaceModel iface)
+{
+    QTemporaryFile file;
+    file.setAutoRemove(false);
+    if(!file.open()) {
+        qDebug() << "Error opening temp file for gui code";
+        return;
+    }
+    QTextStream stream(&file);
+    stream << iface.code().toLatin1();
+    file.flush();
+    file.close();
+
+    if(m_widget != 0) delete m_widget;
+
+    m_widget = new QQuickWidget(&m_engine, Q_NULLPTR);
+    m_widget->setClearColor(QApplication::palette().window().color());
+    m_widget->setResizeMode(QQuickWidget::SizeRootObjectToView);
+    m_widget->setSource(QUrl::fromLocalFile(file.fileName()));
+
+    auto errors = m_widget->errors();
+    foreach(auto error, errors) {
+        Model::ProgramModel program;
+        program.setName(iface.title());
+        Model::UncaughtExceptionModel exception;
+        exception.setText(error.description());
+        exception.setLine(error.line());
+        exception.setProgram(program);
+        Form::ScriptExceptionForm *form = new Form::ScriptExceptionForm(exception);
+        form->show();
+
+        break;
+    }
+    m_ui->verticalLayout->addWidget(m_widget);
+    m_widget->show();
+}
+
 void MainForm::sessionInvalid()
 {
     clearLayoutContent();
@@ -169,6 +211,8 @@ void MainForm::sessionValid()
     if(CORE->backend()->session().isMaster()) {
         checkProgramControls();
 
+        if(m_widget)
+            m_widget->setEnabled(true);
         m_statusSessionType.setText(tr("Master"));
         m_statusSessionType.setEnabled(false);
         m_statusSessionTypeIcon.setPixmap(
@@ -176,6 +220,8 @@ void MainForm::sessionValid()
     } else {
         resetProgramControls();
 
+        if(m_widget)
+            m_widget->setEnabled(false);
         m_statusSessionType.setText(tr("Slave"));
         m_statusSessionType.setEnabled(true);
         m_statusSessionTypeIcon.setPixmap(
@@ -187,11 +233,15 @@ void MainForm::sessionValid()
         m_ui->actionModules->setEnabled(false);
         m_ui->actionLog->setEnabled(false);
         m_ui->actionPrograms->setEnabled(false);
+        m_ui->actionActionInterface->setEnabled(false);
+        m_ui->actionTemplates->setEnabled(false);
     } else {
         m_ui->actionAccounts->setEnabled(true);
         m_ui->actionModules->setEnabled(true);
         m_ui->actionLog->setEnabled(true);
         m_ui->actionPrograms->setEnabled(true);
+        m_ui->actionActionInterface->setEnabled(true);
+        m_ui->actionTemplates->setEnabled(true);
     }
 }
 
@@ -354,7 +404,6 @@ void MainForm::programUnloaded()
         m_ui->actionPause->setEnabled(false);
 
         m_statusProgramName.setText(tr("No program loaded"));
-        m_ui->lblTestingContent->show();
         m_statusProgramIcon.setPixmap(
                     QPixmap::fromImage(QImage(":/img/priority_2.png")));
     }
@@ -370,7 +419,6 @@ void MainForm::programLoaded()
         m_ui->actionPause->setEnabled(false);
 
         m_statusProgramName.setText(CORE->backend()->program().name());
-        m_ui->lblTestingContent->hide();
         m_statusProgramIcon.setPixmap(
                     QPixmap::fromImage(QImage(":/img/refresh_16x16.png")));
     }
@@ -610,3 +658,4 @@ void DTF::Form::MainForm::on_actionActionInterface_triggered()
                 //this, &MainForm::showContent);
     }
 }
+

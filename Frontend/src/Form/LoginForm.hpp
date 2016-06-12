@@ -39,6 +39,7 @@ private slots:
     void on_lstHosts_currentTextChanged(const QString &arg1);
     void languageChanged(QString lang);
     void changeLanguage();
+    void changeStyle();
     void socketError(QString error);
     void requestCompleted(Request::Request request);
 
@@ -71,6 +72,7 @@ private:
     QLabel          m_statusConnection;
     QLabel          m_statusIcon;
     QToolButton     m_statusLangIcon;
+    QToolButton     m_statusStyleIcon;
     QToolButton     m_statusInfoIcon;
 
     bool            m_init = true;

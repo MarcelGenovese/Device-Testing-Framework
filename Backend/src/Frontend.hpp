@@ -45,6 +45,7 @@ public slots:
 
     void sendProgramStatus(QWebSocket *client);
     void sendProgramStatusAll();
+    void sendInterface();
 
     void programException();
 
@@ -91,6 +92,7 @@ private:
     void requestInterfaceAdd(Request::Request &request, Model::SessionModel &session);
     void requestInterfaceSav(Request::Request &request, QWebSocket *client);
     void requestInterfaceCode(Request::Request &request, QWebSocket *client);
+    void requestInterfaceCodeSave(Request::Request &request, QWebSocket *client);
 
     QStateMachine m_stateProgram;
     QState m_stateProgramLoaded;

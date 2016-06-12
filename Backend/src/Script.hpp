@@ -5,6 +5,7 @@
 #include <QList>
 #include <QThread>
 #include "Model/ProgramModel.hpp"
+#include "Model/InterfaceModel.hpp"
 #include <QtScript/QScriptEngine>
 
 namespace DTF {
@@ -27,8 +28,12 @@ public:
     Model::ProgramModel &programModel();
 
     static QScriptValue scriptInclude(QScriptContext *context, QScriptEngine *engine);
+    static QScriptValue scriptIncludeIface(QScriptContext *context, QScriptEngine *engine);
 
     static Script *instance();
+
+    Model::InterfaceModel currentIface();
+    void setCurrentIface(Model::InterfaceModel model);
 
 signals:
     void programLoaded();
@@ -37,6 +42,7 @@ signals:
     void programStopped();
     void programStarted();
     void programException();
+    void interfaceChanged();
 
 public slots:
     bool stopProgram();
@@ -59,6 +65,8 @@ private:
     QThread m_thread;
 
     void setupEngine();
+
+    Model::InterfaceModel m_currentIface;
 
 
 };

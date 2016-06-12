@@ -116,8 +116,10 @@ void ProgramControlForm::onRequestFinished(Request::Request request)
     if(request.type() == Request::Request::getRequestType("ProgramAddRequest")) {
         if(!request.success())
             CORE->frmMain()->overlay()->message("Error adding program", request.lastError(), ":/img/warning.png");
-            else
-                CORE->frmMain()->overlay()->message("Program added", "", ":/img/success.png");
+        else {
+            CORE->frmMain()->overlay()->message("Program added", "", ":/img/success.png");
+            on_lstPrograms_itemSelectionChanged();
+        }
 
         return;
     }

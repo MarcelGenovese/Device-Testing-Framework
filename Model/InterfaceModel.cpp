@@ -25,7 +25,7 @@ void InterfaceModel::setVersion(QString version)
 
 void InterfaceModel::setCode(QString code)
 {
-    setValue(CODE, code);
+    setValue(CODE, code.toLatin1());
 }
 
 void InterfaceModel::setAccount(AccountModel account)

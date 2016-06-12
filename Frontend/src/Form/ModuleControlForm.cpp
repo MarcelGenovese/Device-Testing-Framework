@@ -114,8 +114,10 @@ void ModuleControlForm::onRequestFinished(Request::Request request)
     if(request.type() == Request::Request::getRequestType("ProgramAddRequest")) {
         if(!request.success())
             CORE->frmMain()->overlay()->message("Error adding module", request.lastError(), ":/img/warning.png");
-            else
+        else {
                 CORE->frmMain()->overlay()->message("Module added", "", ":/img/success.png");
+                on_lstPrograms_itemSelectionChanged();
+        }
 
         return;
     }
@@ -280,7 +282,7 @@ void DTF::Form::ModuleControlForm::on_btnRemove_clicked()
     sendProgramDeleteRequest();
 }
 
-void DTF::Form::ModuleControlForm::on_btnEdit_clicked()
+void DTF::Form::ModuleControlForm:: on_btnEdit_clicked()
 {
     Model::ProgramModel program =
             m_ui->lstPrograms->currentItem()

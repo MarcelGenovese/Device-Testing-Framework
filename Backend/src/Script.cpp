@@ -74,6 +74,11 @@ bool Script::loadProgram(Model::ProgramModel &program)
 
         emit programLoaded();
 
+        Model::InterfaceModel iface = CORE->data().findInterfaceByName("default_not_running");
+        iface.setCode(CORE->data().getInterfaceCodeById(iface.id()));
+        setCurrentIface(iface);
+        emit interfaceChanged();
+
         return true;
     }
 
@@ -95,6 +100,11 @@ bool Script::unloadProgram()
     setupEngine();
 
     emit programUnloaded();
+
+    Model::InterfaceModel iface = CORE->data().findInterfaceByName("default_not_loaded");
+    iface.setCode(CORE->data().getInterfaceCodeById(iface.id()));
+    setCurrentIface(iface);
+    emit interfaceChanged();
 
     return true;
 }
@@ -148,16 +158,38 @@ QScriptValue Script::scriptInclude(QScriptContext *context, QScriptEngine *engin
     return QScriptValue();
 }
 
+QScriptValue Script::scriptIncludeIface(QScriptContext *context, QScriptEngine *engine)
+{
+    QString ifaceTitle = context->argument(0).toString();
+    Model::InterfaceModel iface = CORE->data().findInterfaceByName(ifaceTitle);
+    iface.setCode(CORE->data().getInterfaceCodeById(iface.id()).toLatin1());
+
+    m_instance->setCurrentIface(iface);
+
+    emit m_instance->interfaceChanged();
+
+    return QScriptValue();
+}
+
 Script *Script::instance()
 {
     return m_instance;
+}
+
+Model::InterfaceModel Script::currentIface()
+{
+    return m_currentIface;
+}
+
+void Script::setCurrentIface(Model::InterfaceModel model)
+{
+    m_currentIface = model;
 }
 
 bool Script::stopProgram()
 {
     m_engine->abortEvaluation();
     m_thread.quit();
-    m_thread.wait(3000);
 
     emit programStopped();
 
@@ -181,6 +213,11 @@ void Script::engineEval()
 {
     m_scriptResult = m_engine->evaluate(m_currentProgram.code());
     m_thread.quit();
+
+    Model::InterfaceModel iface = CORE->data().findInterfaceByName("default_not_running");
+    iface.setCode(CORE->data().getInterfaceCodeById(iface.id()));
+    setCurrentIface(iface);
+    emit interfaceChanged();
 }
 
 void Script::engineStop()
@@ -197,6 +234,9 @@ void Script::setupEngine()
 {
     QScriptValue funcInclude = m_engine->newFunction(scriptInclude, 1);
     m_engine->globalObject().setProperty("include", funcInclude);
+
+    QScriptValue funcIncludeIface = m_engine->newFunction(scriptIncludeIface, 1);
+    m_engine->globalObject().setProperty("includeIface", funcIncludeIface);
 }
 
 } /* Namespace DTF */

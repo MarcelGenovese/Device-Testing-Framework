@@ -2,6 +2,7 @@
 #include "Request/ScriptExceptionRequest.hpp"
 #include "Form/ScriptExceptionForm.hpp"
 #include "Core.hpp"
+#include "Model/InterfaceModel.hpp"
 
 namespace DTF {
 
@@ -304,6 +305,7 @@ void Backend::disconnect()
 
 void Backend::connect()
 {
+    if(currentHost()->host().isEmpty()) return;
     emit connecting();
 
     m_connectTimeout.start(CONNECTION_TIMEOUT*1000);
@@ -342,6 +344,14 @@ void Backend::onBinaryMessageReceived(QByteArray message)
                             m_session.isMaster();
                 #endif
                 emit sessionValid();
+            break;
+
+            case Request::Request::getRequestType("RenderInterfaceRequest"):
+                Model::InterfaceModel iface = request.getModel<Model::InterfaceModel>();
+                CORE->frmMain()->setInterface(iface);
+                #ifdef QT_DEBUG
+                qDebug() << "Interface requested: " + iface.title();
+                #endif
             break;
         }
 

@@ -114,8 +114,10 @@ void InterfaceControl::onRequestFinished(Request::Request request)
     if(request.type() == Request::Request::getRequestType("InterfaceAddRequest")) {
         if(!request.success())
             CORE->frmMain()->overlay()->message("Error adding Interface", request.lastError(), ":/img/warning.png");
-            else
-                CORE->frmMain()->overlay()->message("Interface added", "", ":/img/success.png");
+        else {
+            CORE->frmMain()->overlay()->message("Interface added", "", ":/img/success.png");
+            on_lstInterfaces_itemSelectionChanged();
+        }
 
         return;
     }
@@ -283,7 +285,7 @@ void DTF::Form::InterfaceControl::on_btnEdit_clicked()
             m_ui->lstInterfaces->currentItem()
             ->data(Qt::UserRole).value<Model::InterfaceModel>();
 
-    //DesignerForm *form = new DesignerForm(interface);
+    DesignerForm *form = new DesignerForm(interface);
 
     this->deleteLater();
 }

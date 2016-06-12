@@ -16,7 +16,10 @@ ScriptExceptionForm::ScriptExceptionForm(Model::UncaughtExceptionModel &model, Q
     this->move(QApplication::desktop()->availableGeometry().center()
                  - this->rect().center());
 
-    QString message =  "In script <b>" + model.program().name() + "</b><br/>" + model.text() + " on line " + QString::number(model.line()) + "<br/><br/>Backtrace:";
+    QString message =  "In script <b>" + model.program().name() + "</b><br/>" + model.text() + " on line " + QString::number(model.line());
+    if(model.backtrace().length())
+        message += "<br/><br/>Backtrace:";
+
     foreach(auto text, model.backtrace()) {
         message += "<br/>" + text;
     }
