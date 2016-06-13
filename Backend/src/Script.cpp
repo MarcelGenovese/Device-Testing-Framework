@@ -186,8 +186,14 @@ void Script::setCurrentIface(Model::InterfaceModel model)
     m_currentIface = model;
 }
 
+QMutex *Script::mutex()
+{
+    return &m_mutex;
+}
+
 bool Script::stopProgram()
 {
+    QMutexLocker lock(&m_mutex);
     m_engine->abortEvaluation();
     m_thread.quit();
 

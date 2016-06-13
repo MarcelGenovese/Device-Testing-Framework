@@ -22,17 +22,17 @@ void InterfaceControl::on_lstInterfaces_itemSelectionChanged()
         if(!current)
             return;
 
-        Model::InterfaceModel interface =
+        Model::InterfaceModel iface =
                 current->data(Qt::UserRole).value<Model::InterfaceModel>();
 
-        m_ui->txtTitle->setText(interface.title());
-        m_ui->txtAuthor->setText(interface.account().username());
-        m_ui->txtVersion->setText(interface.version());
-        m_ui->txtCreated->setText(interface.created().toString());
-        m_ui->txtModified->setText(interface.modified().toString());
+        m_ui->txtTitle->setText(iface.title());
+        m_ui->txtAuthor->setText(iface.account().username());
+        m_ui->txtVersion->setText(iface.version());
+        m_ui->txtCreated->setText(iface.created().toString());
+        m_ui->txtModified->setText(iface.modified().toString());
         m_ui->txtTitle->setEnabled(false);
 
-        if(interface.id()) {
+        if(iface.id()) {
             m_ui->btnSave->setEnabled(true);
             m_ui->btnRemove->setEnabled(true);
             m_ui->btnEdit->setEnabled(true);
@@ -64,11 +64,11 @@ void InterfaceControl::processInterfacesRequest(
     bool currentHasFocus = m_ui->lstInterfaces->hasFocus();
 
     m_ui->lstInterfaces->clear();
-    foreach(auto interface, request.getModels<Model::InterfaceModel>()) {
+    foreach(auto iface, request.getModels<Model::InterfaceModel>()) {
         QListWidgetItem *item = new QListWidgetItem();
         QVariant data;
-        data.setValue(interface);
-        item->setText(interface.title());
+        data.setValue(iface);
+        item->setText(iface.title());
         item->setData(Qt::UserRole, data);
         m_ui->lstInterfaces->addItem(item);
     }
@@ -185,22 +185,22 @@ void InterfaceControl::sendInterfaceSavRequest()
 {
     CORE->frmMain()->overlay()->show(tr("Saving Interface"));
 
-    Model::InterfaceModel interface =
+    Model::InterfaceModel iface =
             m_ui->lstInterfaces->currentItem()
             ->data(Qt::UserRole).value<Model::InterfaceModel>();
 
-    interface.setTitle(m_ui->txtTitle->text());
-    interface.setVersion(m_ui->txtVersion->text());
+    iface.setTitle(m_ui->txtTitle->text());
+    iface.setVersion(m_ui->txtVersion->text());
 
     Request::InterfaceSavRequest* request =
-            new Request::InterfaceSavRequest(interface);
+            new Request::InterfaceSavRequest(iface);
 
     CORE->backend()->request(request);
 }
 
 void InterfaceControl::sendInterfaceDelRequest()
 {
-    Model::InterfaceModel interface =
+    Model::InterfaceModel iface =
             m_ui->lstInterfaces->currentItem()
             ->data(Qt::UserRole).value<Model::InterfaceModel>();
 
@@ -210,7 +210,7 @@ void InterfaceControl::sendInterfaceDelRequest()
     CORE->frmMain()->overlay()->show(tr("Deleting Interface"));
 
     Request::InterfaceDelRequest* request =
-            new Request::InterfaceDelRequest(interface);
+            new Request::InterfaceDelRequest(iface);
     CORE->backend()->request(request);
 }
 
@@ -218,13 +218,13 @@ void InterfaceControl::sendInterfaceAddRequest()
 {
     CORE->frmMain()->overlay()->show(tr("Adding Interface"));
 
-    Model::InterfaceModel interface;
+    Model::InterfaceModel iface;
 
-    interface.setTitle(m_ui->txtTitle->text());
-    interface.setVersion(m_ui->txtVersion->text());
+    iface.setTitle(m_ui->txtTitle->text());
+    iface.setVersion(m_ui->txtVersion->text());
 
     Request::InterfaceAddRequest* request =
-            new Request::InterfaceAddRequest(interface);
+            new Request::InterfaceAddRequest(iface);
 
     CORE->backend()->request(request);
 }
@@ -284,11 +284,11 @@ void DTF::Form::InterfaceControl::on_btnRemove_clicked()
 
 void DTF::Form::InterfaceControl::on_btnEdit_clicked()
 {
-    Model::InterfaceModel interface =
+    Model::InterfaceModel iface =
             m_ui->lstInterfaces->currentItem()
             ->data(Qt::UserRole).value<Model::InterfaceModel>();
 
-    DesignerForm *form = new DesignerForm(interface);
+    DesignerForm *form = new DesignerForm(iface);
 
     this->deleteLater();
 }

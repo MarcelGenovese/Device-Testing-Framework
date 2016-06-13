@@ -10,7 +10,7 @@ namespace Request {
 class InterfaceDelRequest : public Request
 {
 public:
-    InterfaceDelRequest(Model::InterfaceModel &interface);
+    InterfaceDelRequest(Model::InterfaceModel &iface);
 };
 
 } // namespace Request

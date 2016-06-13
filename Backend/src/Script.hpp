@@ -4,6 +4,7 @@
 #include <QObject>
 #include <QList>
 #include <QThread>
+#include <QMutexLocker>
 #include "Model/ProgramModel.hpp"
 #include "Model/InterfaceModel.hpp"
 #include <QtScript/QScriptEngine>
@@ -35,6 +36,8 @@ public:
     Model::InterfaceModel currentIface();
     void setCurrentIface(Model::InterfaceModel model);
 
+    QMutex *mutex();
+
 signals:
     void programLoaded();
     void programUnloaded();
@@ -63,6 +66,7 @@ private:
     static Script *m_instance;
 
     QThread m_thread;
+    QMutex  m_mutex;
 
     void setupEngine();
 

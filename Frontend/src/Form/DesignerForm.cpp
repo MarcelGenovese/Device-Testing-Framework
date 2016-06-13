@@ -107,8 +107,8 @@ DesignerForm::~DesignerForm()
         if(m_interface.id())
             m_instances_iface.remove(m_interface.id());
     }
+
     delete ui;
-    delete highlighter;
 }
 
 void DesignerForm::onRequestFinished(Request::Request request)

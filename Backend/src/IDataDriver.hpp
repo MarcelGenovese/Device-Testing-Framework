@@ -75,17 +75,17 @@ public:
     virtual QList<Model::TestModel> findTestsByReport(Model::ReportModel report) = 0;
     virtual QList<Model::InterfaceModel> findAllInterfaces() = 0;
     virtual Model::InterfaceModel findInterfaceByName(QString interfaceName) = 0;
-    virtual bool deleteInterface(Model::InterfaceModel &interface) = 0;
-    virtual bool addInterface(Model::InterfaceModel &interface) = 0;
-    virtual bool saveInterface(Model::InterfaceModel &interfacel) = 0;
+    virtual bool deleteInterface(Model::InterfaceModel &iface) = 0;
+    virtual bool addInterface(Model::InterfaceModel &iface) = 0;
+    virtual bool saveInterface(Model::InterfaceModel &iface) = 0;
     virtual QString getInterfaceCodeById(quint32 id) = 0;
     virtual bool setInterfaceCodeById(Model::InterfaceModel model) = 0;
 
     virtual QList<Model::TemplateModel> findAllTemplates() = 0;
     virtual Model::TemplateModel findTemplateByName(QString interfaceName) = 0;
-    virtual bool deleteTemplate(Model::TemplateModel &interface) = 0;
-    virtual bool addTemplate(Model::TemplateModel &interface) = 0;
-    virtual bool saveTemplate(Model::TemplateModel &interfacel) = 0;
+    virtual bool deleteTemplate(Model::TemplateModel &iface) = 0;
+    virtual bool addTemplate(Model::TemplateModel &iface) = 0;
+    virtual bool saveTemplate(Model::TemplateModel &iface) = 0;
     virtual QString getTemplateCodeById(quint32 id) = 0;
     virtual bool setTemplateCodeById(Model::TemplateModel model) = 0;
 };

@@ -8,10 +8,10 @@
     <frontend>
         <!-- Interface to listen for connections
              requested by frontend applications -->
-        <iface>0.0.0.0</iface>
+        <iface>127.0.0.1</iface>
 
         <!-- Port to listen to -->
-        <port>10001</port>
+        <port>10008</port>
 
         <!-- Tells if SSL used beetwen frontend and backend -->
         <ssl>false</ssl> <!-- NOT IMPLEMENTED YET -->

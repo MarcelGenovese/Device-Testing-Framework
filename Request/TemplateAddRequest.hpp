@@ -10,7 +10,7 @@ namespace Request {
 class TemplateAddRequest : public Request
 {
 public:
-    TemplateAddRequest(Model::TemplateModel &interface);
+    TemplateAddRequest(Model::TemplateModel &iface);
 };
 
 } // namespace Request

@@ -10,7 +10,7 @@ namespace Request {
 class InterfaceSavRequest : public Request
 {
 public:
-    InterfaceSavRequest(Model::InterfaceModel &interface);
+    InterfaceSavRequest(Model::InterfaceModel &iface);
 };
 
 } // namespace Request

@@ -3,6 +3,8 @@
 #include <QDebug>
 #include "../Core.hpp"
 
+#include <QMutexLocker>
+
 namespace DTF {
 namespace DeviceDriver {
 
@@ -77,6 +79,7 @@ QString ModbusTcpDriver::lastError()
 
 QScriptValue ModbusTcpDriver::readHoldingRegisters(quint16 addr, quint16 count)
 {
+    QMutexLocker lock(CORE->script().mutex());
     uint16_t dest[count];
     int rc;
 
@@ -101,6 +104,7 @@ QScriptValue ModbusTcpDriver::readHoldingRegisters(quint16 addr, quint16 count)
 
 QScriptValue ModbusTcpDriver::readInputRegisters(quint16 addr, quint16 count)
 {
+    QMutexLocker lock(CORE->script().mutex());
     uint16_t dest[count];
     int rc;
 
@@ -125,6 +129,7 @@ QScriptValue ModbusTcpDriver::readInputRegisters(quint16 addr, quint16 count)
 
 QScriptValue ModbusTcpDriver::readCoilStatus(quint16 addr, quint16 count)
 {
+    QMutexLocker lock(CORE->script().mutex());
     uint8_t dest[count];
     int rc;
 
@@ -149,6 +154,7 @@ QScriptValue ModbusTcpDriver::readCoilStatus(quint16 addr, quint16 count)
 
 QScriptValue ModbusTcpDriver::readInputStatus(quint16 addr, quint16 count)
 {
+    QMutexLocker lock(CORE->script().mutex());
     uint8_t dest[count];
     int rc;
 
@@ -173,6 +179,7 @@ QScriptValue ModbusTcpDriver::readInputStatus(quint16 addr, quint16 count)
 
 bool ModbusTcpDriver::forceSingleCoil(quint16 addr, bool value)
 {
+    QMutexLocker lock(CORE->script().mutex());
     for(int i = 0; i <= m_retry; i++) {
         if(modbus_write_bit(m_mb, addr, value) != -1) {
             return true;
@@ -186,6 +193,7 @@ bool ModbusTcpDriver::forceSingleCoil(quint16 addr, bool value)
 
 bool ModbusTcpDriver::forceMultipleCoils(quint16 addr, quint16 count, QScriptValue data)
 {
+    QMutexLocker lock(CORE->script().mutex());
     QList<quint8> dataArray;
     qScriptValueToSequence(data, dataArray);
 
@@ -210,6 +218,7 @@ bool ModbusTcpDriver::forceMultipleCoils(quint16 addr, quint16 count, QScriptVal
 
 bool ModbusTcpDriver::presetSingleRegister(quint16 addr, quint16 data)
 {
+    QMutexLocker lock(CORE->script().mutex());
     for(int i = 0; i <= m_retry; i++) {
         if(modbus_write_register(m_mb, addr, data) != -1) {
             return true;
@@ -223,6 +232,7 @@ bool ModbusTcpDriver::presetSingleRegister(quint16 addr, quint16 data)
 
 bool ModbusTcpDriver::presetMultipleRegisters(quint16 addr, quint16 count, QScriptValue data)
 {
+    QMutexLocker lock(CORE->script().mutex());
     QList<quint16> dataArray;
     qScriptValueToSequence(data, dataArray);
 

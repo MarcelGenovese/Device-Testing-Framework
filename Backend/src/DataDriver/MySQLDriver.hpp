@@ -89,16 +89,16 @@ public:
 
     QList<Model::InterfaceModel> findAllInterfaces();
     Model::InterfaceModel findInterfaceByName(QString interfaceName);
-    bool deleteInterface(Model::InterfaceModel &interface);
-    bool addInterface(Model::InterfaceModel &interface);
-    bool saveInterface(Model::InterfaceModel &interfacel);
+    bool deleteInterface(Model::InterfaceModel &iface);
+    bool addInterface(Model::InterfaceModel &iface);
+    bool saveInterface(Model::InterfaceModel &iface);
     QString getInterfaceCodeById(quint32 id);
     bool setInterfaceCodeById(Model::InterfaceModel model);
 
     QList<Model::TemplateModel> findAllTemplates();
     Model::TemplateModel findTemplateByName(QString interfaceName);
-    bool deleteTemplate(Model::TemplateModel &interface);
-    bool addTemplate(Model::TemplateModel &interface);
+    bool deleteTemplate(Model::TemplateModel &iface);
+    bool addTemplate(Model::TemplateModel &iface);
     bool saveTemplate(Model::TemplateModel &interfacel);
     QString getTemplateCodeById(quint32 id);
     bool setTemplateCodeById(Model::TemplateModel model);

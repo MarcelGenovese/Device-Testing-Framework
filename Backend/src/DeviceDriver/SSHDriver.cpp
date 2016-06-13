@@ -51,6 +51,7 @@ QString SSHDriver::lastError()
 //Return also text from stderr not only stdout
 QScriptValue SSHDriver::exec(QString cmd)
 {
+    QMutexLocker scriptLock(CORE->script().mutex());
     QMutexLocker lock(&m_lock);
 
     for(int i = 0; i <= m_retry; i++) {
