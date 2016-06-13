@@ -80,6 +80,8 @@ private:
     MainForm        m_mainForm;
 
     void on_frmLogin_finished(int result);
+
+    void about();
 };
 
 

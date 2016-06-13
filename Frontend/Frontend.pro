@@ -31,7 +31,8 @@ SOURCES += \
     src/Form/ReportControlForm.cpp \
     src/Form/InterfaceControl.cpp \
     src/Form/HtmlDesignerForm.cpp \
-    src/Form/TemplateControlForm.cpp
+    src/Form/TemplateControlForm.cpp \
+    src/Form/AboutForm.cpp
 
 HEADERS  += \
     src/Core.hpp \
@@ -49,7 +50,8 @@ HEADERS  += \
     src/Form/ReportControlForm.hpp \
     src/Form/InterfaceControl.hpp \
     src/Form/HtmlDesignerForm.hpp \
-    src/Form/TemplateControlForm.hpp
+    src/Form/TemplateControlForm.hpp \
+    src/Form/AboutForm.hpp
 
 include(../Model/Model.pri)
 include(../Request/Request.pri)
@@ -71,7 +73,8 @@ FORMS += \
     src/Form/ReportControlForm.ui \
     src/Form/InterfaceControl.ui \
     src/Form/HtmlDesignerForm.ui \
-    src/Form/TemplateControlForm.ui
+    src/Form/TemplateControlForm.ui \
+    src/Form/AboutForm.ui
 
 RESOURCES += \
     img.qrc \

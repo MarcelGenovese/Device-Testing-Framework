@@ -26,6 +26,7 @@
 #include "Model/UncaughtExceptionModel.hpp"
 #include "ScriptExceptionForm.hpp"
 #include "TemplateControlForm.hpp"
+#include "AboutForm.hpp"
 
 namespace DTF {
 namespace Form {
@@ -674,4 +675,10 @@ void DTF::Form::MainForm::on_actionTemplates_triggered()
         //connect(form, &ProgramControlForm::destroyed,
                 //this, &MainForm::showContent);
     }
+}
+
+void DTF::Form::MainForm::on_actionAbout_triggered()
+{
+    AboutForm *form = new AboutForm();
+    form->show();
 }

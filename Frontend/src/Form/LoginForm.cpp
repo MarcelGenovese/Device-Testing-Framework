@@ -16,6 +16,7 @@
 #include "Model/AccountModel.hpp"
 #include "../Core.hpp"
 #include "DesignerForm.hpp"
+#include "AboutForm.hpp"
 
 namespace DTF {
 namespace Form {
@@ -66,6 +67,9 @@ LoginForm::LoginForm(QWidget *parent) :
 
     QObject::connect(&m_statusStyleIcon, &QToolButton::clicked,
             this, &LoginForm::changeStyle);
+
+    QObject::connect(&m_statusInfoIcon, &QToolButton::clicked,
+            this, &LoginForm::about);
 
     QObject::connect(CORE->backend(), &Backend::connecting,
             this, &LoginForm::connecting);
@@ -473,6 +477,12 @@ void LoginForm::on_frmLogin_finished(int result)
 {
     Q_UNUSED(result);
     m_mainForm.close();
+}
+
+void LoginForm::about()
+{
+    AboutForm *form = new AboutForm();
+    form->show();
 }
 
 } // namespace Form
