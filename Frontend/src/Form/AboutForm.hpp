@@ -15,6 +15,11 @@ public:
     explicit AboutForm(QWidget *parent = 0);
     ~AboutForm();
 
+private slots:
+    void on_label_3_linkActivated(const QString &link);
+
+    void on_label_4_linkActivated(const QString &link);
+
 private:
     Ui::AboutForm *ui;
 };

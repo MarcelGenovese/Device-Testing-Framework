@@ -45,6 +45,5 @@
         <file>img/interface.png</file>
         <file>img/template.png</file>
         <file>img/style_16x16.png</file>
-        <file>img/background_about.png</file>
     </qresource>
 </RCC>
