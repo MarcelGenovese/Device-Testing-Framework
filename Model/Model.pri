@@ -10,7 +10,8 @@ HEADERS += \
     $$PWD/ReportModel.hpp \
     $$PWD/TestModel.hpp \
     $$PWD/InterfaceModel.hpp \
-    $$PWD/TemplateModel.hpp
+    $$PWD/TemplateModel.hpp \
+    $$PWD/InterfaceSignalModel.hpp
 
 SOURCES += \
     $$PWD/Model.cpp \
@@ -24,4 +25,5 @@ SOURCES += \
     $$PWD/ReportModel.cpp \
     $$PWD/TestModel.cpp \
     $$PWD/InterfaceModel.cpp \
-    $$PWD/TemplateModel.cpp
+    $$PWD/TemplateModel.cpp \
+    $$PWD/InterfaceSignalModel.cpp

@@ -39,7 +39,8 @@ HEADERS += \
     $$PWD/TemplateCodeSaveRequest.hpp \
     $$PWD/TemplateDelRequest.hpp \
     $$PWD/TemplateSavRequest.hpp \
-    $$PWD/TemplatesRequest.hpp
+    $$PWD/TemplatesRequest.hpp \
+    $$PWD/InterfaceSignalRequest.hpp
 
 SOURCES += \
     $$PWD/Request.cpp \
@@ -82,4 +83,5 @@ SOURCES += \
     $$PWD/TemplateCodeSaveRequest.cpp \
     $$PWD/TemplateDelRequest.cpp \
     $$PWD/TemplateSavRequest.cpp \
-    $$PWD/TemplatesRequest.cpp
+    $$PWD/TemplatesRequest.cpp \
+    $$PWD/InterfaceSignalRequest.cpp
