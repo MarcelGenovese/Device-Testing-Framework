@@ -1,5 +1,6 @@
 #include "Report.hpp"
 #include "Core.hpp"
+#include <QScriptValueIterator>
 
 namespace DTF {
 
@@ -8,7 +9,7 @@ Report::Report(QObject *parent) : QObject(parent)
 
 }
 
-quint32 Report::create(QString serial, QString title, QString description, QString tpl)
+quint32 Report::create(QString serial, QString title, QString description, QScriptValue params, QString tpl)
 {
     if(serial.isEmpty() || title.isEmpty()) return 0;
 
@@ -18,12 +19,21 @@ quint32 Report::create(QString serial, QString title, QString description, QStri
     if(!session.token().isEmpty())
         account = session.account();
 
+    QMap<QString, QString> mapParams;
+    QScriptValueIterator itr(params);
+    while(itr.hasNext())
+    {
+        itr.next();
+        mapParams[itr.name()] = qscriptvalue_cast<QMap<QString, QString>::mapped_type>(itr.value());
+    }
+
     Model::ReportModel report;
     report.setSerial(serial);
     report.setTitle(title);
     report.setDescription(description);
     report.setAccount(account);
     report.setTpl(tpl);
+    report.setParams(mapParams);
 
     report = CORE->data().createReport(report);
 

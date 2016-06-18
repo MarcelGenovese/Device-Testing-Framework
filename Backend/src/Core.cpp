@@ -1,6 +1,6 @@
 #include "Core.hpp"
 #include <QDebug>
-
+#include "Model/ReportModel.hpp"
 namespace DTF
 {
 

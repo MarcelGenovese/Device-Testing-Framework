@@ -1400,8 +1400,8 @@ Model::ReportModel MySQLDriver::createReport(Model::ReportModel &report)
     QMutexLocker lock(&m_mutex);
 
     QSqlQuery sql;
-    sql.prepare(QString("INSERT INTO report (title, description, serial, account, template) ") +
-                        "VALUES (:title, :desc, :serial, :account, :template);");
+    sql.prepare(QString("INSERT INTO report (title, description, serial, account, template, params) ") +
+                        "VALUES (:title, :desc, :serial, :account, :template, :params);");
 
     if(report.tpl().isEmpty())
         report.setTpl("default");
@@ -1411,6 +1411,7 @@ Model::ReportModel MySQLDriver::createReport(Model::ReportModel &report)
     sql.bindValue(":serial",    report.serial());
     sql.bindValue(":account",   report.account().id());
     sql.bindValue(":template",  report.tpl());
+    sql.bindValue(":params",    report.paramsStr());
 
     if(!sql.exec()) {
         m_lastError = sql.lastError().text();
@@ -1555,7 +1556,9 @@ QList<Model::ReportModel> MySQLDriver::getReportsByFilter(Model::FilterModel fil
                 "account, " +
                 "locked, " +
                 "serial, " +
-                "result " +
+                "result, " +
+                "template, " +
+                "params "
                 "FROM report " + strFilter + " ORDER BY created DESC "+limit+";");
 
     if(filter.text().length()) {
@@ -1582,6 +1585,8 @@ QList<Model::ReportModel> MySQLDriver::getReportsByFilter(Model::FilterModel fil
         if(sql.value(6).toBool()) model.lock();
         model.setSerial(sql.value(7).toString());
         model.setResult(sql.value(8).toUInt());
+        model.setTpl(sql.value(9).toString());
+        model.setParamsStr(sql.value(10).toString());
 
         lock.unlock();
         model.setAccount(findAccountById(sql.value(5).toUInt()));
@@ -1634,7 +1639,9 @@ Model::ReportModel MySQLDriver::findReportById(quint32 reportId)
                 "account," +
                 "locked,"+
                 "serial,"+
-                "result "+
+                "result, "+
+                "template, " +
+                "params " +
                 "FROM report " +
                 "WHERE `id` = :id;");
 
@@ -1653,6 +1660,8 @@ Model::ReportModel MySQLDriver::findReportById(quint32 reportId)
         if(sql.value(6).toBool()) model.lock();
         model.setSerial(sql.value(7).toString());
         model.setResult(sql.value(8).toBool());
+        model.setTpl(sql.value(9).toString());
+        model.setParamsStr(sql.value(10).toString());
 
         lock.unlock();
         model.setAccount(findAccountById(sql.value(5).toUInt()));

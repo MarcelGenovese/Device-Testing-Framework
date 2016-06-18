@@ -5,6 +5,8 @@
 #include "AccountModel.hpp"
 #include <QDateTime>
 #include <QString>
+#include <QUrl>
+#include <QDebug>
 
 namespace DTF {
 namespace Model {
@@ -24,6 +26,8 @@ public:
     void setCreated(QDateTime date);
     void setFinished(QDateTime date);
     void setTpl(QString tpl);
+    void setParams(QMap<QString, QString> params);
+    void setParamsStr(QString params);
 
     quint32 id();
     QString title();
@@ -35,6 +39,8 @@ public:
     QString serial();
     quint8 result();
     QString tpl();
+    QMap<QString, QString> params();
+    QString paramsStr();
 
 
 private:
@@ -48,7 +54,8 @@ private:
         LOCKED,
         SERIAL,
         RESULT,
-        TEMPLATE
+        TEMPLATE,
+        PARAMS
     };
 };
 

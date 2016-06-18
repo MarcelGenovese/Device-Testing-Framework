@@ -4,6 +4,7 @@
 #include <QObject>
 #include <QList>
 #include <QVariant>
+#include <QScriptValue>
 #include "Model/TestModel.hpp"
 
 namespace DTF {
@@ -17,7 +18,7 @@ public:
 signals:
 
 public slots:
-    quint32 create(QString serial, QString title, QString description, QString tpl);
+    quint32 create(QString serial, QString title, QString description, QScriptValue params, QString tpl);
     bool finish(quint32 reportId);
 
     quint32 createTest(quint32 reportId, QString title, QString description, QString unit, float min, float max, float expected);

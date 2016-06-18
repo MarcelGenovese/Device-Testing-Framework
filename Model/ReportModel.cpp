@@ -58,6 +58,22 @@ void ReportModel::setTpl(QString tpl)
     setValue(TEMPLATE, tpl);
 }
 
+void ReportModel::setParams(QMap<QString, QString> params)
+{
+    QString data;
+    foreach(auto key, params.keys()) {
+        data += QUrl::toPercentEncoding(key, "", "=;") + "=" +
+                QUrl::toPercentEncoding(params[key], "", "=;") + ";";
+    }
+
+    setValue(PARAMS, data);
+}
+
+void ReportModel::setParamsStr(QString params)
+{
+    setValue(PARAMS, params);
+}
+
 quint32 ReportModel::id()
 {
     return value(ID).toUInt();
@@ -108,6 +124,30 @@ quint8 ReportModel::result()
 QString ReportModel::tpl()
 {
     return value(TEMPLATE).toString();
+}
+
+QMap<QString, QString> ReportModel::params()
+{
+    QMap<QString, QString> params;
+    QString data = value(PARAMS).toString();
+
+    auto elements = data.split(QRegExp("\\;"));
+    foreach(QString element, elements) {
+        QStringList row = element.split(QRegExp("\\="));
+        if(row.count() == 2) {
+            QString key   = QUrl::fromPercentEncoding(row[0].toStdString().c_str());
+            QString value = QUrl::fromPercentEncoding(row[1].toStdString().c_str());
+            params[key]   = value;
+        } else
+            continue;
+    }
+
+    return params;
+}
+
+QString ReportModel::paramsStr()
+{
+    return value(PARAMS).toString();
 }
 
 } // namespace Model
