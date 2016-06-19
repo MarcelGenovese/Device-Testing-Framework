@@ -46,6 +46,7 @@ public slots:
     void sendProgramStatus(QWebSocket *client);
     void sendProgramStatusAll();
     void sendInterface();
+    void updateInterface();
 
     void programException();
 

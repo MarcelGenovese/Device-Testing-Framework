@@ -9,7 +9,7 @@ namespace DTF {
 
 Script *Script::m_instance = 0;
 
-Script::Script(QObject *parent) : QObject(parent)
+Script::Script(QObject *parent) : QObject(parent), m_request(Model::InterfaceSignalModel())
 {
     // Bind import function into engine
     m_engine = new QScriptEngine();
@@ -171,6 +171,27 @@ QScriptValue Script::scriptIncludeIface(QScriptContext *context, QScriptEngine *
     return QScriptValue();
 }
 
+QScriptValue Script::send(QScriptContext *context, QScriptEngine *engine)
+{
+    QString objectName = context->argument(0).toString();
+    QString property = context->argument(1).toString();
+    QString value = context->argument(2).toString();
+
+    Model::InterfaceSignalModel signal;
+    signal.setObject(objectName);
+    signal.setType("property");
+    signal.setProperty(property);
+    signal.setParam(value);
+
+    Request::InterfaceSignalRequest request(signal);
+
+    m_instance->setCurrentSend(request);
+
+    emit m_instance->interfaceSend();
+
+    return QScriptValue();
+}
+
 Script *Script::instance()
 {
     return m_instance;
@@ -181,9 +202,19 @@ Model::InterfaceModel Script::currentIface()
     return m_currentIface;
 }
 
+Request::InterfaceSignalRequest Script::currentRequest()
+{
+    return m_request;
+}
+
 void Script::setCurrentIface(Model::InterfaceModel model)
 {
     m_currentIface = model;
+}
+
+void Script::setCurrentSend(Request::InterfaceSignalRequest request)
+{
+    m_request = request;
 }
 
 QMutex *Script::mutex()
@@ -243,6 +274,9 @@ void Script::setupEngine()
 
     QScriptValue funcIncludeIface = m_engine->newFunction(scriptIncludeIface, 1);
     m_engine->globalObject().setProperty("includeIface", funcIncludeIface);
+
+    QScriptValue funcSend = m_engine->newFunction(send, 1);
+    m_engine->globalObject().setProperty("send", funcSend);
 }
 
 } /* Namespace DTF */

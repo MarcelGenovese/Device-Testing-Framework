@@ -170,7 +170,11 @@ void Frontend::responseAll(Request::Request &req)
     request.setId(0);
 
     foreach(auto client, CORE->frontend().clients()) {
-        response(request, client);
+        if(client->property("session").isValid()) {
+            Model::SessionModel session = client->property("session").value<Model::SessionModel>();
+            if(session.isValid())
+                response(request, client);
+        }
     }
 }
 
@@ -847,6 +851,14 @@ void Frontend::sendInterface()
     this->responseAll(request);
 }
 
+void Frontend::updateInterface()
+{
+    Request::InterfaceSignalRequest request =
+            CORE->script().currentRequest();
+
+    this->responseAll(request);
+}
+
 void Frontend::programException()
 {
     Model::UncaughtExceptionModel model;
@@ -908,6 +920,9 @@ void Frontend::initStateMachine()
 
     connect(&CORE->script(), &Script::interfaceChanged,
             this, &Frontend::sendInterface);
+
+    connect(&CORE->script(), &Script::interfaceSend,
+            this, &Frontend::updateInterface);
 }
 
 void Frontend::processBinaryMessage(QByteArray message)

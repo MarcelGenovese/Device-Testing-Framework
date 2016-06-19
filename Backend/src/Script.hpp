@@ -8,6 +8,8 @@
 #include "Model/ProgramModel.hpp"
 #include "Model/InterfaceModel.hpp"
 #include <QtScript/QScriptEngine>
+#include "Request/InterfaceSignalRequest.hpp"
+#include "Model/InterfaceSignalModel.hpp"
 
 namespace DTF {
 
@@ -30,11 +32,14 @@ public:
 
     static QScriptValue scriptInclude(QScriptContext *context, QScriptEngine *engine);
     static QScriptValue scriptIncludeIface(QScriptContext *context, QScriptEngine *engine);
+    static QScriptValue send(QScriptContext *context, QScriptEngine *engine);
 
     static Script *instance();
 
     Model::InterfaceModel currentIface();
+    Request::InterfaceSignalRequest currentRequest();
     void setCurrentIface(Model::InterfaceModel model);
+    void setCurrentSend(Request::InterfaceSignalRequest request);
 
     QMutex *mutex();
 
@@ -46,6 +51,7 @@ signals:
     void programStarted();
     void programException();
     void interfaceChanged();
+    void interfaceSend();
 
 public slots:
     bool stopProgram();
@@ -71,6 +77,7 @@ private:
     void setupEngine();
 
     Model::InterfaceModel m_currentIface;
+    Request::InterfaceSignalRequest m_request;
 
 
 };
