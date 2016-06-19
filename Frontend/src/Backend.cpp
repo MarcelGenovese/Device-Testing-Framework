@@ -322,10 +322,21 @@ void Backend::onBinaryMessageReceived(QByteArray message)
 {
     emit requestProcess();
     Request::Request request(message);
+    Model::InterfaceSignalModel signal;
 
     // THIS IS A REQUEST FROM SERVER TO CLIENTS
     if(request.id() == 0) {
         switch(request.type()) {
+            case Request::Request::getRequestType("InterfaceSignalRequest"):
+                #ifdef QT_DEBUG
+                qDebug() << "Interface signal request received.";
+                #endif
+                signal = request.getModel<Model::InterfaceSignalModel>();
+
+                emit interfaceSignal(signal);
+                // Inject into qml here ....
+            break;
+
             case Request::Request::getRequestType("SessionTransformedRequest"):
                 m_session = request.getModel<Model::SessionModel>();
                 #ifdef QT_DEBUG

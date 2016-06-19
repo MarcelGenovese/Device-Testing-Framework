@@ -19,6 +19,8 @@
 #include "Request/ProgramStopRequest.hpp"
 #include "Request/ProgramPauseRequest.hpp"
 #include "Request/ScriptExceptionRequest.hpp"
+#include "Request/InterfaceSignalRequest.hpp"
+#include "Model/InterfaceSignalModel.hpp"
 
 namespace DTF {
 
@@ -162,11 +164,26 @@ void Frontend::response(Request::Request &request, QWebSocket *client)
     client->sendBinaryMessage(request.data());
 }
 
-void Frontend::responseAll(Request::Request &request)
+void Frontend::responseAll(Request::Request &req)
 {
+    Request::Request request = req;
+    request.setId(0);
+
     foreach(auto client, CORE->frontend().clients()) {
         response(request, client);
     }
+}
+
+void Frontend::requestIfaceSignal(Request::Request &request, QWebSocket *client)
+{
+    Model::InterfaceSignalModel model =
+            request.getModel<Model::InterfaceSignalModel>();
+
+    Request::InterfaceSignalRequest req(model);
+    req.setSuccess();
+    responseAll(req);
+
+    request.setSuccess();
 }
 
 void Frontend::requestModules(Request::Request &request, QWebSocket *client)
@@ -930,6 +947,9 @@ void Frontend::processBinaryMessage(QByteArray message)
 
     if(session.isValid()) {
         switch(request.type()) {
+            case Request::Request::getRequestType("InterfaceSignalRequest"):
+                requestIfaceSignal(request, client); break;
+
             case Request::Request::getRequestType("RolesRequest"):
                 requestRoles(request); break;
 

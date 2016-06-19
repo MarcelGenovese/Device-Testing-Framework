@@ -32,7 +32,8 @@ SOURCES += \
     src/Form/InterfaceControl.cpp \
     src/Form/HtmlDesignerForm.cpp \
     src/Form/TemplateControlForm.cpp \
-    src/Form/AboutForm.cpp
+    src/Form/AboutForm.cpp \
+    src/QmlProvider.cpp
 
 HEADERS  += \
     src/Core.hpp \
@@ -51,7 +52,8 @@ HEADERS  += \
     src/Form/InterfaceControl.hpp \
     src/Form/HtmlDesignerForm.hpp \
     src/Form/TemplateControlForm.hpp \
-    src/Form/AboutForm.hpp
+    src/Form/AboutForm.hpp \
+    src/QmlProvider.hpp
 
 include(../Model/Model.pri)
 include(../Request/Request.pri)

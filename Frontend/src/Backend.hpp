@@ -11,6 +11,7 @@
 #include "Model/SessionModel.hpp"
 #include "Model/AccountModel.hpp"
 #include "Model/ProgramModel.hpp"
+#include "Model/InterfaceSignalModel.hpp"
 
 #define REQUEST_WATCHDOG     1
 #define CONNECTION_TIMEOUT   5
@@ -62,6 +63,9 @@ public:
     void setProgram(const Model::ProgramModel &program);
 
 signals:
+
+    void interfaceSignal(Model::InterfaceSignalModel model);
+
     void sessionChanged();
     void sessionValid();
     void sessionInvalid();

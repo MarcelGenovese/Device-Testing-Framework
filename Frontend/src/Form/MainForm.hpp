@@ -10,6 +10,8 @@
 #include <QQmlEngine>
 #include <QtQuickWidgets/QQuickWidget>
 #include "Model/InterfaceModel.hpp"
+#include "Model/InterfaceSignalModel.hpp"
+#include <QQuickItem>
 
 namespace DTF {
 namespace Form {
@@ -45,6 +47,8 @@ public slots:
     void programStarted();
     void programStopped();
     void programPaused();
+
+    void interfaceSignal(Model::InterfaceSignalModel model);
 
 private slots:
     void sessionInvalid();

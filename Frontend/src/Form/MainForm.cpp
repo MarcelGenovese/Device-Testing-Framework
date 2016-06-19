@@ -27,6 +27,7 @@
 #include "ScriptExceptionForm.hpp"
 #include "TemplateControlForm.hpp"
 #include "AboutForm.hpp"
+#include "../QmlProvider.hpp"
 
 namespace DTF {
 namespace Form {
@@ -36,6 +37,7 @@ MainForm::MainForm(QWidget *parent) :
     m_ui(new Ui::MainForm),
     m_overlay(this)
 {
+    qmlRegisterType<QmlProvider>("DTF", 1, 0, "Backend");
     m_ui->setupUi(this);
 
     connect(CORE->backend()->stateSessionValid(), &QState::entered,
@@ -93,6 +95,9 @@ MainForm::MainForm(QWidget *parent) :
 
     connect(CORE->backend()->stateProgramStarted(), &QState::entered,
             this, &MainForm::programStarted);
+
+    connect(CORE->backend(), &Backend::interfaceSignal,
+            this, &MainForm::interfaceSignal);
 
     checkProgramControls();
 }
@@ -173,6 +178,7 @@ void MainForm::setInterface(Model::InterfaceModel iface)
         break;
     }
     m_ui->verticalLayout->addWidget(m_widget);
+    sessionChanged();
     m_widget->show();
 }
 
@@ -213,17 +219,20 @@ void MainForm::sessionValid()
     if(CORE->backend()->session().isMaster()) {
         checkProgramControls();
 
-        if(m_widget)
+        if(m_widget) {
             m_widget->setEnabled(true);
+            m_widget->rootObject()->setProperty("enabled", true);
+        }
         m_statusSessionType.setText(tr("Master"));
         m_statusSessionType.setEnabled(false);
         m_statusSessionTypeIcon.setPixmap(
                     QPixmap::fromImage(QImage(":/img/unlock_16x16.png")));
     } else {
         resetProgramControls();
-
-        if(m_widget)
+        if(m_widget) {
             m_widget->setEnabled(false);
+            m_widget->rootObject()->setProperty("enabled", false);
+        }
         m_statusSessionType.setText(tr("Slave"));
         m_statusSessionType.setEnabled(true);
         m_statusSessionTypeIcon.setPixmap(
@@ -460,6 +469,17 @@ void MainForm::programPaused()
     }
 
     // Change pause icon here to resume
+}
+
+void MainForm::interfaceSignal(Model::InterfaceSignalModel model)
+{
+    QQuickItem* item = m_widget->rootObject()->findChild<QQuickItem*>(model.object());
+    if(item) {
+        QVariant param = model.param();
+        QString property = model.property();
+        item->setProperty(property.toStdString().c_str(), param);
+        qDebug() << "Set property " << property << " to value " << param;
+    }
 }
 
 } // namespace Form
