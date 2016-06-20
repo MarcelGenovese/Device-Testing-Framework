@@ -178,7 +178,7 @@ void MainForm::setInterface(Model::InterfaceModel iface)
         break;
     }
     m_ui->verticalLayout->addWidget(m_widget);
-    sessionChanged();
+    sessionValid();
     m_widget->show();
 }
 
@@ -221,7 +221,8 @@ void MainForm::sessionValid()
 
         if(m_widget) {
             m_widget->setEnabled(true);
-            m_widget->rootObject()->setProperty("enabled", true);
+            if(m_widget->rootObject())
+                m_widget->rootObject()->setProperty("enabled", true);
         }
         m_statusSessionType.setText(tr("Master"));
         m_statusSessionType.setEnabled(false);
@@ -231,7 +232,8 @@ void MainForm::sessionValid()
         resetProgramControls();
         if(m_widget) {
             m_widget->setEnabled(false);
-            m_widget->rootObject()->setProperty("enabled", false);
+            if(m_widget->rootObject())
+                m_widget->rootObject()->setProperty("enabled", false);
         }
         m_statusSessionType.setText(tr("Slave"));
         m_statusSessionType.setEnabled(true);
