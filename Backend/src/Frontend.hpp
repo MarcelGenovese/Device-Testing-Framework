@@ -35,6 +35,8 @@ public:
 
     QList<QWebSocket*> &clients();
 
+    QList<Model::InterfaceSignalModel> *signalCache();
+
 signals:
 
 public slots:
@@ -114,9 +116,11 @@ private:
     void initStateMachine();
 
     QMap<QString, Model::InterfaceSignalModel> m_ifaceSignalCache;
+    QList<Model::InterfaceSignalModel> m_ifaceSignalUnhandled;
 
     void addModelToSignalCache(Model::InterfaceSignalModel &model);
-
+    void addModelToSignalUnhandledCache(Model::InterfaceSignalModel &model);
+    void signalUnhandledCacheRemoveLast();
 
 private slots:
     void ping();

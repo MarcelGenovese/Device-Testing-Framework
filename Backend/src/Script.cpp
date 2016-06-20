@@ -192,6 +192,31 @@ QScriptValue Script::send(QScriptContext *context, QScriptEngine *engine)
     return QScriptValue();
 }
 
+QScriptValue Script::signalCatch(QScriptContext *context, QScriptEngine *engine)
+{
+    QMutexLocker lock(Script::instance()->mutex());
+
+    QString type = "default";
+    QString objectName = context->argument(0).toString();
+    if(context->argumentCount() >= 2)
+        type = context->argument(1).toString();
+    QString value;
+
+    auto signalCache = CORE->frontend().signalCache();
+    for(int i = 0; i < signalCache->count(); i++) {
+        Model::InterfaceSignalModel model = signalCache->at(i);
+        if(model.object() == objectName &&
+                model.type() == type) {
+            value = model.param().toString();
+            signalCache->removeAt(i);
+
+            return value;
+        }
+    }
+
+    return false;
+}
+
 Script *Script::instance()
 {
     return m_instance;
@@ -277,6 +302,9 @@ void Script::setupEngine()
 
     QScriptValue funcSend = m_engine->newFunction(send, 1);
     m_engine->globalObject().setProperty("send", funcSend);
+
+    QScriptValue funcSignal = m_engine->newFunction(signalCatch, 1);
+    m_engine->globalObject().setProperty("signalCatch", funcSignal);
 }
 
 } /* Namespace DTF */

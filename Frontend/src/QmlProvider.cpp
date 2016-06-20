@@ -23,20 +23,25 @@ void QmlProvider::property(QString objectName, QString property, QString value)
     CORE->backend()->request(request);
 }
 
-void QmlProvider::signal(QString objectName, QString sig, QString parameter)
+void QmlProvider::signal(QString objectName, QString type, QString parameter)
 {
     Model::InterfaceSignalModel signal;
     signal.setObject(objectName);
-    signal.setType(sig);
+    signal.setType(type);
     signal.setParam(parameter);
 
     Request::InterfaceSignalRequest* request = new Request::InterfaceSignalRequest(signal);
     CORE->backend()->request(request);
 }
 
-void QmlProvider::signal(QString objectName, QString parameter)
+void QmlProvider::signal(QString objectName, QString type)
 {
-    signal(objectName, parameter, "default");
+    signal(objectName, type, "");
+}
+
+void QmlProvider::signal(QString objectName)
+{
+    signal(objectName, "default", "");
 }
 
 } // namespace DTF

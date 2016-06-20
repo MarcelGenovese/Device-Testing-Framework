@@ -33,6 +33,7 @@ public:
     static QScriptValue scriptInclude(QScriptContext *context, QScriptEngine *engine);
     static QScriptValue scriptIncludeIface(QScriptContext *context, QScriptEngine *engine);
     static QScriptValue send(QScriptContext *context, QScriptEngine *engine);
+    static QScriptValue signalCatch(QScriptContext *context, QScriptEngine *engine);
 
     static Script *instance();
 

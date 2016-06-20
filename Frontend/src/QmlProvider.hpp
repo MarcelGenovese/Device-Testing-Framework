@@ -14,6 +14,7 @@ public:
     Q_INVOKABLE void property(QString objectName, QString property, QString value);
     Q_INVOKABLE void signal(QString objectName, QString signal, QString parameter);
     Q_INVOKABLE void signal(QString signal, QString parameter);
+    Q_INVOKABLE void signal(QString signal);
 signals:
 
 public slots:
