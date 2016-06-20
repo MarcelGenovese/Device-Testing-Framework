@@ -20,7 +20,6 @@
 #include "Request/ProgramPauseRequest.hpp"
 #include "Request/ScriptExceptionRequest.hpp"
 #include "Request/InterfaceSignalRequest.hpp"
-#include "Model/InterfaceSignalModel.hpp"
 
 namespace DTF {
 
@@ -180,14 +179,27 @@ void Frontend::responseAll(Request::Request &req)
 
 void Frontend::requestIfaceSignal(Request::Request &request, QWebSocket *client)
 {
+    Model::SessionModel session =
+            client->property("session").value<Model::SessionModel>();
+
+    if(session.isSlave())
+        return;
+
+
     Model::InterfaceSignalModel model =
             request.getModel<Model::InterfaceSignalModel>();
 
     Request::InterfaceSignalRequest req(model);
     req.setSuccess();
-    responseAll(req);
+    foreach(auto target, m_clients) {
+        if(target != client) {
+            target->sendBinaryMessage(req.data());
+        }
+    }
 
     request.setSuccess();
+
+    addModelToSignalCache(model);
 }
 
 void Frontend::requestModules(Request::Request &request, QWebSocket *client)
@@ -284,7 +296,13 @@ void Frontend::requestLogin(Request::Request &request, QWebSocket *client)
     sendProgramStatus(client);
 
     // Send GUI to frontend here
-    sendInterface();
+    sendInterfaceClient(client);
+
+    // Send interface cache to client
+    foreach(auto signal, m_ifaceSignalCache) {
+        Request::InterfaceSignalRequest req(signal);
+        client->sendBinaryMessage(req.data());
+    }
 
     request.setSuccess();
 }
@@ -844,11 +862,22 @@ void Frontend::sendProgramStatusAll()
 
 void Frontend::sendInterface()
 {
+    m_ifaceSignalCache.clear();
+
     Request::RenderInterfaceRequest request(CORE->script().currentIface());
     if(CORE->script().currentIface().id())
         request.setSuccess();
 
     this->responseAll(request);
+}
+
+void Frontend::sendInterfaceClient(QWebSocket* client)
+{
+    Request::RenderInterfaceRequest request(CORE->script().currentIface());
+    if(CORE->script().currentIface().id())
+        request.setSuccess();
+
+    client->sendBinaryMessage(request.data());
 }
 
 void Frontend::updateInterface()
@@ -857,6 +886,11 @@ void Frontend::updateInterface()
             CORE->script().currentRequest();
 
     this->responseAll(request);
+
+    Model::InterfaceSignalModel model =
+            request.getModel<Model::InterfaceSignalModel>();
+
+    addModelToSignalCache(model);
 }
 
 void Frontend::programException()
@@ -923,6 +957,14 @@ void Frontend::initStateMachine()
 
     connect(&CORE->script(), &Script::interfaceSend,
             this, &Frontend::updateInterface);
+}
+
+void Frontend::addModelToSignalCache(Model::InterfaceSignalModel &model)
+{
+    QString key = model.object() + model.property();
+    m_ifaceSignalCache[key] = model;
+
+    qDebug() << "Adding to cache: " << key << " value: " << model.param();
 }
 
 void Frontend::processBinaryMessage(QByteArray message)

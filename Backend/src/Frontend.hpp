@@ -12,7 +12,7 @@
 
 #include "Request/Request.hpp"
 #include "Model/SessionModel.hpp"
-
+#include "Model/InterfaceSignalModel.hpp"
 
 namespace DTF {
 
@@ -46,6 +46,7 @@ public slots:
     void sendProgramStatus(QWebSocket *client);
     void sendProgramStatusAll();
     void sendInterface();
+    void sendInterfaceClient(QWebSocket* client);
     void updateInterface();
 
     void programException();
@@ -111,6 +112,10 @@ private:
     QState m_stateProgramPaused;
 
     void initStateMachine();
+
+    QMap<QString, Model::InterfaceSignalModel> m_ifaceSignalCache;
+
+    void addModelToSignalCache(Model::InterfaceSignalModel &model);
 
 
 private slots:
