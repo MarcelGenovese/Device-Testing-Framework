@@ -7,6 +7,7 @@
 #include <QList>
 #include <QByteArray>
 #include <QTimer>
+#include <QList>
 #include <QStateMachine>
 #include "ConfigChild.hpp"
 

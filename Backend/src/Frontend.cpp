@@ -884,15 +884,19 @@ void Frontend::sendInterfaceClient(QWebSocket* client)
 
 void Frontend::updateInterface()
 {
-    Request::InterfaceSignalRequest request =
-            CORE->script().currentRequest();
+    QMutexLocker lock(CORE->script().mutex());
 
-    this->responseAll(request);
+    QList<Request::InterfaceSignalRequest>& requests =
+            CORE->script().currentRequests();
 
-    Model::InterfaceSignalModel model =
-            request.getModel<Model::InterfaceSignalModel>();
+    foreach(auto request, requests) {
+        this->responseAll(request);
+        Model::InterfaceSignalModel model =
+                request.getModel<Model::InterfaceSignalModel>();
+        addModelToSignalCache(model);
+    }
 
-    addModelToSignalCache(model);
+    CORE->script().currentRequests().clear();
 }
 
 void Frontend::programException()
@@ -955,10 +959,10 @@ void Frontend::initStateMachine()
             this, &Frontend::sendProgramStatusAll);
 
     connect(&CORE->script(), &Script::interfaceChanged,
-            this, &Frontend::sendInterface);
+            this, &Frontend::sendInterface, Qt::QueuedConnection);
 
     connect(&CORE->script(), &Script::interfaceSend,
-            this, &Frontend::updateInterface);
+            this, &Frontend::updateInterface, Qt::QueuedConnection);
 
     QTimer::singleShot(100, this, &Frontend::signalUnhandledCacheRemoveLast);
 }

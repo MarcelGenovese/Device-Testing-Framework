@@ -9,7 +9,7 @@ namespace DTF {
 
 Script *Script::m_instance = 0;
 
-Script::Script(QObject *parent) : QObject(parent), m_request(Model::InterfaceSignalModel())
+Script::Script(QObject *parent) : QObject(parent)
 {
     // Bind import function into engine
     m_engine = new QScriptEngine();
@@ -185,8 +185,9 @@ QScriptValue Script::send(QScriptContext *context, QScriptEngine *engine)
 
     Request::InterfaceSignalRequest request(signal);
 
-    m_instance->setCurrentSend(request);
-
+    QMutexLocker lock(m_instance->mutex());
+    m_instance->addCurrentSend(request);
+    lock.unlock();
     emit m_instance->interfaceSend();
 
     return QScriptValue();
@@ -227,7 +228,7 @@ Model::InterfaceModel Script::currentIface()
     return m_currentIface;
 }
 
-Request::InterfaceSignalRequest Script::currentRequest()
+QList<Request::InterfaceSignalRequest>& Script::currentRequests()
 {
     return m_request;
 }
@@ -237,9 +238,9 @@ void Script::setCurrentIface(Model::InterfaceModel model)
     m_currentIface = model;
 }
 
-void Script::setCurrentSend(Request::InterfaceSignalRequest request)
+void Script::addCurrentSend(Request::InterfaceSignalRequest request)
 {
-    m_request = request;
+    m_request << request;
 }
 
 QMutex *Script::mutex()

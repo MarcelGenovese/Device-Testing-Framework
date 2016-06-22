@@ -38,9 +38,9 @@ public:
     static Script *instance();
 
     Model::InterfaceModel currentIface();
-    Request::InterfaceSignalRequest currentRequest();
+    QList<Request::InterfaceSignalRequest> &currentRequests();
     void setCurrentIface(Model::InterfaceModel model);
-    void setCurrentSend(Request::InterfaceSignalRequest request);
+    void addCurrentSend(Request::InterfaceSignalRequest request);
 
     QMutex *mutex();
 
@@ -78,7 +78,7 @@ private:
     void setupEngine();
 
     Model::InterfaceModel m_currentIface;
-    Request::InterfaceSignalRequest m_request;
+    QList<Request::InterfaceSignalRequest> m_request;
 
 
 };
