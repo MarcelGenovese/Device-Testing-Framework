@@ -43,6 +43,7 @@ public:
     void addCurrentSend(Request::InterfaceSignalRequest request);
 
     QMutex *mutex();
+    QMutex *signalMutex();
 
 signals:
     void programLoaded();
@@ -74,6 +75,7 @@ private:
 
     QThread m_thread;
     QMutex  m_mutex;
+    QMutex  m_signalMutex;
 
     void setupEngine();
 

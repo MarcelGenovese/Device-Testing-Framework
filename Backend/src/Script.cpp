@@ -185,7 +185,7 @@ QScriptValue Script::send(QScriptContext *context, QScriptEngine *engine)
 
     Request::InterfaceSignalRequest request(signal);
 
-    QMutexLocker lock(m_instance->mutex());
+    QMutexLocker lock(m_instance->signalMutex());
     m_instance->addCurrentSend(request);
     lock.unlock();
     emit m_instance->interfaceSend();
@@ -195,7 +195,7 @@ QScriptValue Script::send(QScriptContext *context, QScriptEngine *engine)
 
 QScriptValue Script::signalCatch(QScriptContext *context, QScriptEngine *engine)
 {
-    QMutexLocker lock(Script::instance()->mutex());
+    QMutexLocker lock(Script::instance()->signalMutex());
 
     QString type = "default";
     QString objectName = context->argument(0).toString();
@@ -248,9 +248,15 @@ QMutex *Script::mutex()
     return &m_mutex;
 }
 
+QMutex *Script::signalMutex()
+{
+    return &m_signalMutex;
+}
+
 bool Script::stopProgram()
 {
     QMutexLocker lock(&m_mutex);
+    QMutexLocker lock2(&m_signalMutex);
     m_engine->abortEvaluation();
     m_thread.quit();
 

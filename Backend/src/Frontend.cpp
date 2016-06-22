@@ -884,7 +884,7 @@ void Frontend::sendInterfaceClient(QWebSocket* client)
 
 void Frontend::updateInterface()
 {
-    QMutexLocker lock(CORE->script().mutex());
+    QMutexLocker lock(CORE->script().signalMutex());
 
     QList<Request::InterfaceSignalRequest>& requests =
             CORE->script().currentRequests();
@@ -964,7 +964,7 @@ void Frontend::initStateMachine()
     connect(&CORE->script(), &Script::interfaceSend,
             this, &Frontend::updateInterface, Qt::QueuedConnection);
 
-    QTimer::singleShot(100, this, &Frontend::signalUnhandledCacheRemoveLast);
+    QTimer::singleShot(250, this, &Frontend::signalUnhandledCacheRemoveLast);
 }
 
 void Frontend::addModelToSignalCache(Model::InterfaceSignalModel &model)
@@ -975,7 +975,7 @@ void Frontend::addModelToSignalCache(Model::InterfaceSignalModel &model)
 
 void Frontend::addModelToSignalUnhandledCache(Model::InterfaceSignalModel &model)
 {
-    QMutexLocker lock(CORE->script().mutex());
+    QMutexLocker lock(CORE->script().signalMutex());
     m_ifaceSignalUnhandled << model;
 
     while(m_ifaceSignalUnhandled.count() > 255) {
@@ -985,11 +985,11 @@ void Frontend::addModelToSignalUnhandledCache(Model::InterfaceSignalModel &model
 
 void Frontend::signalUnhandledCacheRemoveLast()
 {
-    QMutexLocker lock(CORE->script().mutex());
+    QMutexLocker lock(CORE->script().signalMutex());
     if(!m_ifaceSignalUnhandled.isEmpty())
         m_ifaceSignalUnhandled.removeLast();
 
-    QTimer::singleShot(100, this, &Frontend::signalUnhandledCacheRemoveLast);
+    QTimer::singleShot(250, this, &Frontend::signalUnhandledCacheRemoveLast);
 }
 
 QList<Model::InterfaceSignalModel> *Frontend::signalCache()
