@@ -28,6 +28,11 @@ void InterfaceSignalModel::setProperty(QString value)
     setValue(PROPERTY, value);
 }
 
+void InterfaceSignalModel::setTime(QDateTime time)
+{
+    setValue(DATETIME, time);
+}
+
 QString InterfaceSignalModel::type()
 {
     return value(TYPE).toString();
@@ -46,6 +51,11 @@ QVariant InterfaceSignalModel::param()
 QString InterfaceSignalModel::property()
 {
     return value(PROPERTY).toString();
+}
+
+QDateTime InterfaceSignalModel::time()
+{
+    return value(DATETIME).toDateTime();
 }
 
 } // namespace Model

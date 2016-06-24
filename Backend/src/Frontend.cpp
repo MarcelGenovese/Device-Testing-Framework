@@ -964,7 +964,7 @@ void Frontend::initStateMachine()
     connect(&CORE->script(), &Script::interfaceSend,
             this, &Frontend::updateInterface, Qt::QueuedConnection);
 
-    QTimer::singleShot(250, this, &Frontend::signalUnhandledCacheRemoveLast);
+    QTimer::singleShot(1000, this, &Frontend::signalUnhandledCacheClear);
 }
 
 void Frontend::addModelToSignalCache(Model::InterfaceSignalModel &model)
@@ -975,6 +975,7 @@ void Frontend::addModelToSignalCache(Model::InterfaceSignalModel &model)
 
 void Frontend::addModelToSignalUnhandledCache(Model::InterfaceSignalModel &model)
 {
+    model.setTime(QDateTime::currentDateTime().addSecs(5));
     QMutexLocker lock(CORE->script().signalMutex());
     m_ifaceSignalUnhandled << model;
 
@@ -983,13 +984,19 @@ void Frontend::addModelToSignalUnhandledCache(Model::InterfaceSignalModel &model
     }
 }
 
-void Frontend::signalUnhandledCacheRemoveLast()
+void Frontend::signalUnhandledCacheClear()
 {
     QMutexLocker lock(CORE->script().signalMutex());
-    if(!m_ifaceSignalUnhandled.isEmpty())
-        m_ifaceSignalUnhandled.removeLast();
+    if(!m_ifaceSignalUnhandled.count()) return;
+    QDateTime current = QDateTime::currentDateTime();
 
-    QTimer::singleShot(250, this, &Frontend::signalUnhandledCacheRemoveLast);
+    for(int i = 0; i < m_ifaceSignalUnhandled.count(); i++) {
+        if(m_ifaceSignalUnhandled[i].time() <= current) {
+            m_ifaceSignalUnhandled.removeAt(i);
+        }
+    }
+
+    QTimer::singleShot(1000, this, &Frontend::signalUnhandledCacheClear);
 }
 
 QList<Model::InterfaceSignalModel> *Frontend::signalCache()

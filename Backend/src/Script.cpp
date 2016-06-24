@@ -218,6 +218,22 @@ QScriptValue Script::signalCatch(QScriptContext *context, QScriptEngine *engine)
     return false;
 }
 
+QScriptValue Script::scriptSleep(QScriptContext *context, QScriptEngine *engine)
+{
+    quint32 timeout = context->argument(0).toUInt32();
+    m_instance->thread()->sleep(timeout);
+
+    return true;
+}
+
+QScriptValue Script::scriptSleepMs(QScriptContext *context, QScriptEngine *engine)
+{
+    quint32 timeout = context->argument(0).toUInt32();
+    m_instance->thread()->msleep(timeout);
+
+    return true;
+}
+
 Script *Script::instance()
 {
     return m_instance;
@@ -312,6 +328,12 @@ void Script::setupEngine()
 
     QScriptValue funcSignal = m_engine->newFunction(signalCatch, 1);
     m_engine->globalObject().setProperty("signalCatch", funcSignal);
+
+    QScriptValue funcSleep = m_engine->newFunction(scriptSleep, 1);
+    m_engine->globalObject().setProperty("scriptSleep", funcSleep);
+
+    QScriptValue funcMSleep = m_engine->newFunction(scriptSleepMs, 1);
+    m_engine->globalObject().setProperty("scriptSleepMs", funcMSleep);
 }
 
 } /* Namespace DTF */

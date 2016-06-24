@@ -35,6 +35,9 @@ public:
     static QScriptValue send(QScriptContext *context, QScriptEngine *engine);
     static QScriptValue signalCatch(QScriptContext *context, QScriptEngine *engine);
 
+    static QScriptValue scriptSleep(QScriptContext *context, QScriptEngine *engine);
+    static QScriptValue scriptSleepMs(QScriptContext *context, QScriptEngine *engine);
+
     static Script *instance();
 
     Model::InterfaceModel currentIface();

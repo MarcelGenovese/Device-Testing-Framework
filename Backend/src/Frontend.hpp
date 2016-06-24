@@ -121,7 +121,7 @@ private:
 
     void addModelToSignalCache(Model::InterfaceSignalModel &model);
     void addModelToSignalUnhandledCache(Model::InterfaceSignalModel &model);
-    void signalUnhandledCacheRemoveLast();
+    void signalUnhandledCacheClear();
 
 private slots:
     void ping();

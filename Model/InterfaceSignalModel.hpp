@@ -4,6 +4,7 @@
 #include "Model.hpp"
 #include <QString>
 #include <QVariant>
+#include <QDateTime>
 
 namespace DTF {
 namespace Model {
@@ -17,18 +18,21 @@ public:
     void setObject(QString object);
     void setParam(QVariant param);
     void setProperty(QString property);
+    void setTime(QDateTime time);
 
     QString type();
     QString object();
     QVariant param();
     QString property();
+    QDateTime time();
 
 private:
     enum {
         TYPE,
         OBJECT,
         PARAM,
-        PROPERTY
+        PROPERTY,
+        DATETIME
     };
 };
 
