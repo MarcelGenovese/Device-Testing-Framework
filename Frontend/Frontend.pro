@@ -85,3 +85,6 @@ RESOURCES += \
 
 DISTFILES += \
     i18n/de_DE.ts
+
+target.path += /home/willich/
+INSTALLS += target

@@ -175,7 +175,8 @@ void SSHDriver::timedout()
 
 bool SSHDriver::connect()
 {
-    /*int rc;
+    /*int rc; // Only uncomment if you want to use libSSH <= 0.6.3
+              // Timeout is working correctly in 0.7.x
     startTimer();
     while(!m_timedout) {qDebug() << "connect loop";
         rc = ssh_connect(m_ssh);

@@ -11,7 +11,7 @@
         <iface>0.0.0.0</iface>
 
         <!-- Port to listen to -->
-        <port>10008</port>
+        <port>10001</port>
 
         <!-- Tells if SSL used beetwen frontend and backend -->
         <ssl>false</ssl> <!-- NOT IMPLEMENTED YET -->
@@ -25,7 +25,7 @@
 
     <devices>
         <!-- Device 1 - Used to control DCU4 Units -->
-        <ssh><!-- NOT IMPLEMENTED YET -->
+        <ssh>
             <!-- Hostname or IP-Adress of DCU4 Unit -->
             <host>192.168.137.186</host>
             <!-- Port of DCU4 Unit -->
@@ -44,7 +44,7 @@
         </ssh>
 
         <!-- Device 2 - Used to evaluate signals of DCU4 Interfaces -->
-        <mb><!-- NOT IMPLEMENTED YET -->
+        <mb>
             <!-- Hostname or IP-Address of ModbusTCP Slave device -->
             <host>10.1.254.10</host>
             <!-- Port of ModbusTCP Slave device -->
@@ -58,6 +58,14 @@
             <!-- Time in seconds it will wait if an error ocured -->
             <wait>3</wait>
         </mb>
+
+        <!-- Control files on loal filesystem -->
+        <file>
+            <!-- Hostname or IP-Adress of DCU4 Unit -->
+            <path>/home/willich/data</path>
+            <!-- Driver used to communicate to device -->
+            <driver>file</driver>
+        </file>
     </devices>
 
     <!-- Database connection parameters -->

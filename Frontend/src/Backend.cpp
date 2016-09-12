@@ -125,12 +125,6 @@ Backend::Backend(QObject *parent)
     QObject::connect(this, &Backend::requestCompleted,
             this, &Backend::requestProcessRequest);
 
-#ifdef QT_DEBUG
-    QTimer *timer = new QTimer(this);
-    QObject::connect(timer, &QTimer::timeout, this, &Backend::showState);
-    QObject::connect(timer, &QTimer::timeout, this, &Backend::showStateProgram);
-    timer->start(1000);
-#endif
 
     // Start Request watchdog
     m_requestWatchdog.start(REQUEST_WATCHDOG*1000);

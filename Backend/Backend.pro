@@ -38,7 +38,8 @@ SOURCES += \
     src/LogDriver/DataDriver.cpp \
     src/Script.cpp \
     src/DeviceDriver/SSHDriver.cpp \
-    src/Report.cpp
+    src/Report.cpp \
+    src/DeviceDriver/FileDriver.cpp
 
 HEADERS += \
     src/Core.hpp \
@@ -61,7 +62,8 @@ HEADERS += \
     src/LogDriver/DataDriver.hpp \
     src/Script.hpp \
     src/DeviceDriver/SSHDriver.hpp \
-    src/Report.hpp
+    src/Report.hpp \
+    src/DeviceDriver/FileDriver.hpp
 
 DISTFILES += \
     doc/example_config.xml \

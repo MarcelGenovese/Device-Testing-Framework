@@ -2,6 +2,7 @@
 #include "Core.hpp"
 #include "DeviceDriver/SSHDriver.hpp"
 #include "DeviceDriver/ModbusTcpDriver.hpp"
+#include "DeviceDriver/FileDriver.hpp"
 
 #include <QTimer>
 
@@ -14,6 +15,7 @@ Devices::Devices(QObject *parent) : QObject(parent)
 {
     registerDriver("ssh",       DeviceDriver::SSHDriver::create);
     registerDriver("modbustcp", DeviceDriver::ModbusTcpDriver::create);
+    registerDriver("file",      DeviceDriver::FileDriver::create);
 }
 
 

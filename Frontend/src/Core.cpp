@@ -27,8 +27,8 @@ Core::~Core()
 void Core::bootstrap()
 {
     // Show splashscreen
-    m_frmSplash   = new Form::SplashForm(QPixmap(":/img/splash.png"));
-    m_frmSplash->show(); /* Show splasscreen */
+    //m_frmSplash   = new Form::SplashForm(QPixmap(":/img/splash.png"));
+    //m_frmSplash->show(); /* Show splasscreen */
 
     // Set application font
     QFontDatabase::addApplicationFont(":/bin/Cantarell-Regular.ttf");
@@ -61,8 +61,8 @@ void Core::bootstrap()
         settings.setValue("lang", "en_GB");
 
     m_frmLogin = new Form::LoginForm();
-    m_frmSplash->finish(frmLogin());
-    m_frmSplash->deleteLater();
+    //m_frmSplash->finish(frmLogin());
+    //m_frmSplash->deleteLater();
     m_frmLogin->show();
 }
 

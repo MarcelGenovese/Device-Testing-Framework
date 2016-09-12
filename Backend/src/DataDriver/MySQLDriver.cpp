@@ -1530,7 +1530,7 @@ QList<Model::ReportModel> MySQLDriver::getReportsByFilter(Model::FilterModel fil
     }
 
     if(filter.text().length()) {
-        conditions.append("title LIKE :text");
+        conditions.append("title LIKE :text OR serial LIKE :text OR account LIKE :text");
     }
 
     if(conditions.count()) {

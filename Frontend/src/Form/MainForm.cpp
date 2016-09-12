@@ -147,11 +147,13 @@ MG::Qt::Overlay *MainForm::overlay()
 void MainForm::setInterface(Model::InterfaceModel iface)
 {
     QTemporaryFile file;
-    file.setAutoRemove(false);
+    file.setAutoRemove(true);
     if(!file.open()) {
         qDebug() << "Error opening temp file for gui code";
         return;
     }
+
+    iface.setCode(iface.code().replace("[HOSTNAME]", CORE->backend()->currentHost()->host()));
     QTextStream stream(&file);
     stream << iface.code().toLatin1();
     file.flush();
