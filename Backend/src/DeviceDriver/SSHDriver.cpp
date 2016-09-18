@@ -36,7 +36,7 @@ QObject *SSHDriver::getQObject()
 
 void SSHDriver::mainLoop()
 {
-    QMutexLocker lock(&m_lock);
+    //QMutexLocker lock(&m_lock);
     QThread::sleep(1);
 }
 
@@ -175,6 +175,7 @@ void SSHDriver::timedout()
 
 bool SSHDriver::connect()
 {
+    disconnect();
     /*int rc; // Only uncomment if you want to use libSSH <= 0.6.3
               // Timeout is working correctly in 0.7.x
     startTimer();
