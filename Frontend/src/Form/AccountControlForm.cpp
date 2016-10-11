@@ -125,7 +125,7 @@ void AccountControlForm::processAccountsRequest(
         m_ui->lstAccounts->setFocus();
     }
 
-    QTimer::singleShot(250, this, &AccountControlForm::sendAccountsRequest);
+    QTimer::singleShot(1000, this, &AccountControlForm::sendAccountsRequest);
 
     m_lockEdit = false;
 

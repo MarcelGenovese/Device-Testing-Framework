@@ -103,7 +103,7 @@ LoginForm::LoginForm(QWidget *parent) :
 
     //if(m_ui->chkAutoLoad->isChecked())
       //  on_btnLoadAccounts_clicked();
-    on_lstHosts_currentTextChanged(m_ui->lstHosts->currentText());
+    QTimer::singleShot(250, this, LoginForm::init);
 }
 
 void LoginForm::languageChanged(QString lang)
@@ -461,6 +461,11 @@ void LoginForm::disconnect()
             this, &LoginForm::socketError);
 
     CORE->backend()->socket()->close();
+}
+
+void LoginForm::init()
+{
+    //on_lstHosts_currentTextChanged(m_ui->lstHosts->currentText());
 }
 
 void LoginForm::connect()

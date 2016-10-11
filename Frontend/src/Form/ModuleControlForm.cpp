@@ -93,7 +93,7 @@ void ModuleControlForm::processModulesRequest(
         m_ui->lstPrograms->setFocus();
     }
 
-    QTimer::singleShot(250, this, &ModuleControlForm::sendModulesRequest);
+    QTimer::singleShot(1000, this, &ModuleControlForm::sendModulesRequest);
 
     m_lockEdit = false;
 

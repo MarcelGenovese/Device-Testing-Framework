@@ -30,6 +30,7 @@ public slots:
 
 private slots:
 
+    void init();
     void on_btnSave_clicked();
     void loadHosts();
     void saveHosts();

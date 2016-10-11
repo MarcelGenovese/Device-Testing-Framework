@@ -93,7 +93,7 @@ void TemplateControlForm::processTemplatesRequest(
         m_ui->lstTemplates->setFocus();
     }
 
-    QTimer::singleShot(250, this, &TemplateControlForm::sendTemplatesRequest);
+    QTimer::singleShot(1000, this, &TemplateControlForm::sendTemplatesRequest);
 
     m_lockEdit = false;
 

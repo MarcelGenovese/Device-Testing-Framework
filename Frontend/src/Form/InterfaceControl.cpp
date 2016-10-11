@@ -93,7 +93,7 @@ void InterfaceControl::processInterfacesRequest(
         m_ui->lstInterfaces->setFocus();
     }
 
-    QTimer::singleShot(250, this, &InterfaceControl::sendInterfacesRequest);
+    QTimer::singleShot(1000, this, &InterfaceControl::sendInterfacesRequest);
 
     m_lockEdit = false;
 

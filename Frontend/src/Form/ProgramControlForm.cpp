@@ -95,7 +95,7 @@ void ProgramControlForm::processProgramsRequest(
         m_ui->lstPrograms->setFocus();
     }
 
-    QTimer::singleShot(250, this, &ProgramControlForm::sendProgramsRequest);
+    QTimer::singleShot(1000, this, &ProgramControlForm::sendProgramsRequest);
 
     m_lockEdit = false;
 
