@@ -62,6 +62,10 @@ LoginForm::LoginForm(QWidget *parent) :
     m_ui->lstHosts->setCurrentText(
                 settings.value("connection/last").toString());
 
+    if(m_ui->lstHosts->count() == 1) {
+        on_lstHosts_currentTextChanged(m_ui->lstHosts->currentText());
+    }
+
     QObject::connect(&m_statusLangIcon, &QToolButton::clicked,
             this, &LoginForm::changeLanguage);
 
@@ -261,6 +265,7 @@ void LoginForm::loadHosts()
         data.setValue(model);
         m_ui->lstHosts->addItem(model.name(), data);
     }
+
     m_init = false;
 }
 
