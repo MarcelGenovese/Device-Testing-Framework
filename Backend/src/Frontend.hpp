@@ -39,6 +39,8 @@ public:
 
     QList<Model::InterfaceSignalModel> *signalCache();
 
+    Model::AccountModel getAccountByClient(QWebSocket *client);
+
 signals:
 
 public slots:
@@ -80,7 +82,7 @@ private:
     void requestAccountDelete(Request::Request &request, QWebSocket *client);
     void requestSalt(Request::Request &request);
     void requestProgramSave(Request::Request &request, QWebSocket *client);
-    void requestProgramAdd(Request::Request &request, Model::SessionModel &session);
+    void requestProgramAdd(Request::Request &request, Model::SessionModel &session, QWebSocket *client);
     void requestProgramDelete(Request::Request &request, QWebSocket *client);
     void requestLogs(Request::Request &request, QWebSocket *client);
     void requestLogClear(Request::Request &request, QWebSocket *client);
@@ -97,14 +99,14 @@ private:
 
     void requestInterfaces(Request::Request &request, QWebSocket *client);
     void requestInterfaceDel(Request::Request &request, QWebSocket *client);
-    void requestInterfaceAdd(Request::Request &request, Model::SessionModel &session);
+    void requestInterfaceAdd(Request::Request &request, Model::SessionModel &session, QWebSocket *client);
     void requestInterfaceSav(Request::Request &request, QWebSocket *client);
     void requestInterfaceCode(Request::Request &request, QWebSocket *client);
     void requestInterfaceCodeSave(Request::Request &request, QWebSocket *client);
 
     void requestTemplates(Request::Request &request, QWebSocket *client);
     void requestTemplateDel(Request::Request &request, QWebSocket *client);
-    void requestTemplateAdd(Request::Request &request, Model::SessionModel &session);
+    void requestTemplateAdd(Request::Request &request, Model::SessionModel &session, QWebSocket *client);
     void requestTemplateSav(Request::Request &request, QWebSocket *client);
     void requestTemplateCode(Request::Request &request, QWebSocket *client);
     void requestTemplateCodeSave(Request::Request &request, QWebSocket *client);

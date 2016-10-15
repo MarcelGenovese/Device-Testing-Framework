@@ -263,10 +263,12 @@ void Frontend::requestLogin(Request::Request &request, QWebSocket *client)
     account = CORE->data().findAccountByUsername(username);
     if(account.isEmpty()) {
         request.setLastError(tr("Account not found"));
+        CORE->log().info(QString("[IFACE] Account not found " + username + " [") + client->peerAddress().toString() + "]");
         return;
     }
 
     if(!account.hashMatchPassword(hash)) {
+        CORE->log().info(QString("[IFACE] Login invalid for " + username + " [") + client->peerAddress().toString() + "]");
         request.setLastError(tr("Login invalid"));
         return;
     }
@@ -316,10 +318,11 @@ void Frontend::requestLogout(Request::Request &request, QWebSocket *client)
     QVariant sessionObj;
     client->setProperty("session", sessionObj);
 
+    QString username = session.account().username();
     if(CORE->data().deleteSessionByToken(session.token())) {
         QMap<QString, QVariant> params;
         params["account"].setValue(session.account());
-        CORE->log().info(QString("[IFACE] Logout [") + client->peerAddress().toString() + "]", &params);
+        CORE->log().info(QString("[IFACE] Logout " + username + " [") + client->peerAddress().toString() + "]", &params);
 
         request.setSuccess();
 
@@ -360,6 +363,9 @@ void Frontend::requestAccountSave(Request::Request &request, QWebSocket *client)
 {
     Q_UNUSED(client)
 
+    QMap<QString, QVariant> params;
+    params["account"].setValue(getAccountByClient(client));
+
     auto account = request.getModel<Model::AccountModel>();
 
     if(!CORE->data().saveAccount(account)) {
@@ -368,15 +374,20 @@ void Frontend::requestAccountSave(Request::Request &request, QWebSocket *client)
         else
             account.setLastError(CORE->data().lastError());
 
+        CORE->log().info("[USER] Cannot save account " + account.username() +  "(" + account.lastError() + request.lastError() + ")", &params);
+
         return;
     }
+
+    CORE->log().info("[USER] Account saved " + account.username(), &params);
 
     request.setSuccess();
 }
 
 void Frontend::requestAccountAdd(Request::Request &request, QWebSocket *client)
 {
-    Q_UNUSED(client)
+    QMap<QString, QVariant> params;
+    params["account"].setValue(getAccountByClient(client));
 
     auto account = request.getModel<Model::AccountModel>();
 
@@ -386,32 +397,41 @@ void Frontend::requestAccountAdd(Request::Request &request, QWebSocket *client)
         else
             account.setLastError(CORE->data().lastError());
 
+        CORE->log().error("[USER] Cannot create account " + account.username() +  "(" + account.lastError() + request.lastError() + ")", &params);
+
         return;
     }
+
+    CORE->log().info("[USER] Account created " + account.username(), &params);
 
     request.setSuccess();
 }
 
 void Frontend::requestAccountDelete(Request::Request &request, QWebSocket *client)
 {
-    Q_UNUSED(client)
-    auto account = request.getModel<Model::AccountModel>();
+    QMap<QString, QVariant> params;
+    params["account"].setValue(getAccountByClient(client));
 
+    auto account = request.getModel<Model::AccountModel>();
+    QString accountName = account.username();
     if(!CORE->data().deleteAccount(account)) {
         if(account.lastError().length())
             request.setLastError(account.lastError());
         else
             account.setLastError(CORE->data().lastError());
 
+        CORE->log().error("[USER] Cannot delete account " + accountName +  "(" + account.lastError() + request.lastError() + ")", &params);
         return;
     }
 
+    CORE->log().info("[USER] Account deleted " + accountName, &params);
     request.setSuccess();
 }
 
 void Frontend::requestProgramSave(Request::Request &request, QWebSocket *client)
 {
-    Q_UNUSED(client)
+    QMap<QString, QVariant> params;
+    params["account"].setValue(getAccountByClient(client));
 
     auto program = request.getModel<Model::ProgramModel>();
 
@@ -421,14 +441,19 @@ void Frontend::requestProgramSave(Request::Request &request, QWebSocket *client)
         else
             program.setLastError(CORE->data().lastError());
 
+        CORE->log().error("[USER] Cannot save program code " + program.name() + QString(" (") + request.lastError() + ")", &params);
         return;
     }
 
+    CORE->log().info("[USER] Program saved " + program.name(), &params);
     request.setSuccess();
 }
 
-void Frontend::requestProgramAdd(Request::Request &request, Model::SessionModel &session)
+void Frontend::requestProgramAdd(Request::Request &request, Model::SessionModel &session, QWebSocket *client)
 {
+    QMap<QString, QVariant> params;
+    params["account"].setValue(getAccountByClient(client));
+
     auto program = request.getModel<Model::ProgramModel>();
     program.setAccount(session.account());
 
@@ -438,26 +463,33 @@ void Frontend::requestProgramAdd(Request::Request &request, Model::SessionModel 
         else
             program.setLastError(CORE->data().lastError());
 
+        CORE->log().error("[USER] Cannot create program " + program.name() +  "(" + request.lastError() + program.lastError() + ")", &params);
         return;
     }
 
+    CORE->log().info("[USER] Program saved " + program.name(), &params);
     request.setSuccess();
 }
 
 void Frontend::requestProgramDelete(Request::Request &request, QWebSocket *client)
 {
-    Q_UNUSED(client)
+    QMap<QString, QVariant> params;
+    params["account"].setValue(getAccountByClient(client));
+
     auto program = request.getModel<Model::ProgramModel>();
 
+    QString programName = program.name();
     if(!CORE->data().deleteProgram(program)) {
         if(program.lastError().length())
             request.setLastError(program.lastError());
         else
             program.setLastError(CORE->data().lastError());
 
+        CORE->log().error("[USER] Cannot delete program " + programName +  "(" + request.lastError() + program.lastError() + ")", &params);
         return;
     }
 
+    CORE->log().info("[USER] Program deleted " + programName, &params);
     request.setSuccess();
 }
 
@@ -478,15 +510,23 @@ void Frontend::requestLogs(Request::Request &request, QWebSocket *client)
 
 void Frontend::requestLogClear(Request::Request &request, QWebSocket *client)
 {
+    QMap<QString, QVariant> params;
+    params["account"].setValue(getAccountByClient(client));
+
     if(!CORE->data().clearLog()) {
         request.setLastError(CORE->data().lastError());
+        CORE->log().error("[USER] Cannot clear log " + QString(" (") + request.lastError() + ")", &params);
     } else {
+        CORE->log().info("[USER] Log cleared ", &params);
         request.setSuccess();
     }
 }
 
 void Frontend::requestSessionGainMaster(Request::Request &request, QWebSocket *client)
 {
+    QMap<QString, QVariant> params;
+    params["account"].setValue(getAccountByClient(client));
+
     QVariant sessionObj = client->property("session");
     Model::SessionModel sessionSlave = sessionObj.value<Model::SessionModel>();
 
@@ -510,6 +550,7 @@ void Frontend::requestSessionGainMaster(Request::Request &request, QWebSocket *c
         }
     } else {
         request.setLastError("Error transforming current master to slave session");
+        CORE->log().error("[USER] Cannot gain master privileges " + QString(" (") + request.lastError() + ")", &params);
         return;
     }
 
@@ -526,60 +567,97 @@ void Frontend::requestSessionGainMaster(Request::Request &request, QWebSocket *c
             sessionObj.setValue(sessionMaster);
             client->setProperty("session", sessionObj);
 
+            CORE->log().info("[USER] Session transformed into master ", &params);
+
             return;
         }
     }
 
     request.setLastError("Error transforming slave to master session");
+    CORE->log().error("[USER] Cannot gain master privileges " + QString(" (") + request.lastError() + ")", &params);
 }
 
 void Frontend::requestProgramStart(Request::Request &request, QWebSocket *client)
 {
+    QMap<QString, QVariant> params;
+    params["account"].setValue(getAccountByClient(client));
+
     if(CORE->script().startProgram()) {
+        CORE->log().info("[USER] Program started " + QString(" (") + CORE->script().programModel().name() + ")", &params);
         request.setSuccess();
-    } else
+    } else {
         request.setLastError(CORE->script().lastError());
+        CORE->log().error("[USER] Cannot start program " + CORE->script().programModel().name() + QString(" (") + request.lastError() + ")", &params);
+    }
 }
 
 void Frontend::requestProgramStop(Request::Request &request, QWebSocket *client)
 {
+    QMap<QString, QVariant> params;
+    params["account"].setValue(getAccountByClient(client));
+
     if(CORE->script().stopProgram()) {
         if(CORE->script().result().toString().isEmpty())
+        CORE->log().info("[USER] Program stopped " + QString(" (") + CORE->script().programModel().name() + ")", &params);
         request.setSuccess();
-    } else
+    } else {
         request.setLastError(CORE->script().lastError());
+        CORE->log().error("[USER] Cannot stop program " + CORE->script().programModel().name() + QString(" (") + request.lastError() + ")", &params);
+    }
 }
 
 void Frontend::requestProgramPause(Request::Request &request, QWebSocket *client)
 {
+    QMap<QString, QVariant> params;
+    params["account"].setValue(getAccountByClient(client));
+
     if(CORE->script().pauseProgram()) {
+        CORE->log().info("[USER] Program paused " + QString(" (") + CORE->script().programModel().name() + ")", &params);
         request.setSuccess();
-    } else
+    } else {
+        CORE->log().error("[USER] Cannot pause program " + CORE->script().programModel().name() + QString(" (") + request.lastError() + ")", &params);
         request.setLastError(CORE->script().lastError());
+    }
 }
 
 void Frontend::requestProgramLoad(Request::Request &request, QWebSocket *client)
 {
+    QMap<QString, QVariant> params;
+    params["account"].setValue(getAccountByClient(client));
+
     Model::ProgramModel program = request.getModel<Model::ProgramModel>();
 
     if(CORE->script().loadProgram(program)) {
         program = CORE->script().programModel();
         request.setModel(program);
         request.setSuccess();
-    } else
+        CORE->log().info("[USER] Program loaded " + QString(" (") + program.name() + ")", &params);
+    } else {
         request.setLastError(CORE->script().lastError());
+        CORE->log().error("[USER] Cannot load program " + program.name() + QString(" (") + request.lastError() + ")", &params);
+    }
 }
 
 void Frontend::requestProgramUnload(Request::Request &request, QWebSocket *client)
 {
+    QMap<QString, QVariant> params;
+    params["account"].setValue(getAccountByClient(client));
+
+    QString programName = CORE->script().programModel().name();
     if(CORE->script().unloadProgram()) {
         request.setSuccess();
-    } else
+        CORE->log().info("[USER] Program unloaded " + QString(" (") + programName + ")", &params);
+    } else {
         request.setLastError(CORE->script().lastError());
+        CORE->log().error("[USER] Cannot unload program " + programName + QString(" (") + request.lastError() + ")", &params);
+    }
 }
 
 void Frontend::requestProgramCode(Request::Request &request, QWebSocket *client)
 {
+    QMap<QString, QVariant> params;
+    params["account"].setValue(getAccountByClient(client));
+
     Model::ProgramModel program = request.getModel<Model::ProgramModel>();
 
     QString code = CORE->data().getProgramCodeById(program.id());
@@ -595,14 +673,20 @@ void Frontend::requestProgramCode(Request::Request &request, QWebSocket *client)
 
 void Frontend::requestProgramCodeSave(Request::Request &request, QWebSocket *client)
 {
+    QMap<QString, QVariant> params;
+    params["account"].setValue(getAccountByClient(client));
+
     Model::ProgramModel program = request.getModel<Model::ProgramModel>();
 
     bool result = CORE->data().setProgramCodeById(program);
 
-    if(result)
+    if(result) {
         request.setSuccess();
-    else
+        CORE->log().info("[USER] Program code saved " + program.name(), &params);
+    } else {
         request.setLastError(CORE->data().lastError());
+        CORE->log().error("[USER] Cannot save program code " + program.name() + QString(" (") + request.lastError() + ")", &params);
+    }
 }
 
 void Frontend::requestReports(Request::Request &request, QWebSocket *client)
@@ -622,14 +706,19 @@ void Frontend::requestReports(Request::Request &request, QWebSocket *client)
 
 void Frontend::requestReportDelete(Request::Request &request, QWebSocket *client)
 {
+    QMap<QString, QVariant> params;
+    params["account"].setValue(getAccountByClient(client));
+
     Model::ReportModel report = request.getModel<Model::ReportModel>();
 
+    quint32 reportId = report.id();
     bool result = CORE->data().deleteReport(report);
-
     if(!result) {
         request.setLastError(CORE->data().lastError());
+        CORE->log().error("[USER] Cannot delete report " + reportId + QString(" (") + request.lastError() + ")", &params);
     } else {
         request.setSuccess();
+        CORE->log().info("[USER] Report deleted " + reportId + QString(" (") + request.lastError() + ") " + "[" + report.title() + "]", &params);
     }
 }
 
@@ -648,23 +737,31 @@ void Frontend::requestInterfaces(Request::Request &request, QWebSocket *client)
 
 void Frontend::requestInterfaceDel(Request::Request &request, QWebSocket *client)
 {
-    Q_UNUSED(client)
-    auto iface = request.getModel<Model::InterfaceModel>();
+    QMap<QString, QVariant> params;
+    params["account"].setValue(getAccountByClient(client));
 
+    auto iface = request.getModel<Model::InterfaceModel>();
+    QString ifaceName = iface.title();
     if(!CORE->data().deleteInterface(iface)) {
         if(iface.lastError().length())
             request.setLastError(iface.lastError());
         else
             iface.setLastError(CORE->data().lastError());
 
+        CORE->log().error("[USER] Cannot delete interface " + ifaceName +  "(" + request.lastError() + iface.lastError() + ")", &params);
+
         return;
     }
 
+    CORE->log().info("[USER] Interface deleted " + ifaceName +  "(" + request.lastError() + ")", &params);
     request.setSuccess();
 }
 
-void Frontend::requestInterfaceAdd(Request::Request &request, Model::SessionModel &session)
+void Frontend::requestInterfaceAdd(Request::Request &request, Model::SessionModel &session, QWebSocket *client)
 {
+    QMap<QString, QVariant> params;
+    params["account"].setValue(getAccountByClient(client));
+
     auto iface = request.getModel<Model::InterfaceModel>();
     iface.setAccount(session.account());
 
@@ -675,14 +772,20 @@ void Frontend::requestInterfaceAdd(Request::Request &request, Model::SessionMode
         else
             request.setLastError(error);
 
+        CORE->log().error("[USER] Cannot create interface " + iface.title() +  "(" + request.lastError() + ")", &params);
+
         return;
     }
 
+    CORE->log().info("[USER] Interface created " + iface.title() +  "(" + request.lastError() + ")", &params);
     request.setSuccess();
 }
 
 void Frontend::requestInterfaceSav(Request::Request &request, QWebSocket *client)
 {
+    QMap<QString, QVariant> params;
+    params["account"].setValue(getAccountByClient(client));
+
     auto iface = request.getModel<Model::InterfaceModel>();
 
     if(!CORE->data().saveInterface(iface)) {
@@ -692,9 +795,12 @@ void Frontend::requestInterfaceSav(Request::Request &request, QWebSocket *client
         else
             request.setLastError(error);
 
+        CORE->log().error("[USER] Cannot save interface " + iface.title() +  "(" + request.lastError() + ")", &params);
+
         return;
     }
 
+    CORE->log().info("[USER] Interface saved " + iface.title(), &params);
     request.setSuccess();
 }
 
@@ -715,14 +821,20 @@ void Frontend::requestInterfaceCode(Request::Request &request, QWebSocket *clien
 
 void Frontend::requestInterfaceCodeSave(Request::Request &request, QWebSocket *client)
 {
+    QMap<QString, QVariant> params;
+    params["account"].setValue(getAccountByClient(client));
+
     Model::InterfaceModel iface = request.getModel<Model::InterfaceModel>();
 
     bool result = CORE->data().setInterfaceCodeById(iface);
 
-    if(result)
+    if(result) {
         request.setSuccess();
-    else
+        CORE->log().info("[USER] Interface code saved " + iface.title(), &params);
+    } else {
         request.setLastError(CORE->data().lastError());
+        CORE->log().error("[USER] Cannot save interface code " + iface.title() +  "(" + request.lastError() + ")", &params);
+    }
 }
 
 void Frontend::requestTemplates(Request::Request &request, QWebSocket *client)
@@ -740,23 +852,31 @@ void Frontend::requestTemplates(Request::Request &request, QWebSocket *client)
 
 void Frontend::requestTemplateDel(Request::Request &request, QWebSocket *client)
 {
-    Q_UNUSED(client)
-    auto tpl = request.getModel<Model::TemplateModel>();
+    QMap<QString, QVariant> params;
+    params["account"].setValue(getAccountByClient(client));
 
+    auto tpl = request.getModel<Model::TemplateModel>();
+    QString tplName = tpl.name();
     if(!CORE->data().deleteTemplate(tpl)) {
         if(tpl.lastError().length())
             request.setLastError(tpl.lastError());
         else
             tpl.setLastError(CORE->data().lastError());
 
+        CORE->log().error("[USER] Cannot delete template " + tplName +  "(" + request.lastError() + tpl.lastError() + ")", &params);
+
         return;
     }
 
+    CORE->log().info("[USER] Template deleted " + tplName, &params);
     request.setSuccess();
 }
 
-void Frontend::requestTemplateAdd(Request::Request &request, Model::SessionModel &session)
+void Frontend::requestTemplateAdd(Request::Request &request, Model::SessionModel &session, QWebSocket* client)
 {
+    QMap<QString, QVariant> params;
+    params["account"].setValue(getAccountByClient(client));
+
     auto tpl = request.getModel<Model::TemplateModel>();
     tpl.setAccount(session.account());
 
@@ -767,14 +887,20 @@ void Frontend::requestTemplateAdd(Request::Request &request, Model::SessionModel
         else
             request.setLastError(error);
 
+        CORE->log().error("[USER] Cannot create template " + tpl.name() +  "(" + request.lastError() + tpl.lastError() + ")", &params);
+
         return;
     }
 
+    CORE->log().info("[USER] Template created " + tpl.name(), &params);
     request.setSuccess();
 }
 
 void Frontend::requestTemplateSav(Request::Request &request, QWebSocket *client)
 {
+    QMap<QString, QVariant> params;
+    params["account"].setValue(getAccountByClient(client));
+
     auto tpl = request.getModel<Model::TemplateModel>();
 
     if(!CORE->data().saveTemplate(tpl)) {
@@ -784,9 +910,12 @@ void Frontend::requestTemplateSav(Request::Request &request, QWebSocket *client)
         else
             request.setLastError(error);
 
+        CORE->log().error("[USER] Cannot save template " + tpl.name() +  "(" + request.lastError() + tpl.lastError() + ")", &params);
+
         return;
     }
 
+    CORE->log().info("[USER] Template saved " + tpl.name(), &params);
     request.setSuccess();
 }
 
@@ -807,14 +936,20 @@ void Frontend::requestTemplateCode(Request::Request &request, QWebSocket *client
 
 void Frontend::requestTemplateCodeSave(Request::Request &request, QWebSocket *client)
 {
+    QMap<QString, QVariant> params;
+    params["account"].setValue(getAccountByClient(client));
+
     Model::TemplateModel tpl = request.getModel<Model::TemplateModel>();
 
     bool result = CORE->data().setTemplateCodeById(tpl);
 
-    if(result)
+    if(result) {
         request.setSuccess();
-    else
+        CORE->log().info("[USER] Template code saved" + tpl.name(), &params);
+    } else {
         request.setLastError(CORE->data().lastError());
+        CORE->log().error("[USER] Cannot save template code " + tpl.name() +  "(" + request.lastError() + ")", &params);
+    }
 }
 
 void Frontend::sendProgramStatus(QWebSocket *client)
@@ -912,6 +1047,8 @@ void Frontend::programException()
     model.setBacktrace(CORE->script().engine()->uncaughtExceptionBacktrace());
     model.setProgram(CORE->script().programModel());
     Request::ScriptExceptionRequest request(model);
+
+    CORE->log().error("[USER] Program exception " + model.program().name() + ":" + QString::number(model.line()) + " (" + model.text() + ")");
     responseAll(request);
 }
 
@@ -1009,6 +1146,14 @@ QList<Model::InterfaceSignalModel> *Frontend::signalCache()
     return &m_ifaceSignalUnhandled;
 }
 
+Model::AccountModel Frontend::getAccountByClient(QWebSocket *client)
+{
+    QVariant sessionObj = client->property("session");
+    Model::SessionModel sessionSlave = sessionObj.value<Model::SessionModel>();
+
+    return sessionSlave.account();
+}
+
 void Frontend::processBinaryMessage(QByteArray message)
 {
 #ifdef QT_DEBUG
@@ -1071,7 +1216,7 @@ void Frontend::processBinaryMessage(QByteArray message)
                 requestPrograms(request, client); break;
 
             case Request::Request::getRequestType("AddProgramRequest"):
-                requestProgramAdd(request, session); break;
+                requestProgramAdd(request, session, client); break;
 
             case Request::Request::getRequestType("DeleteProgramRequest"):
                 requestProgramDelete(request, client); break;
@@ -1128,7 +1273,7 @@ void Frontend::processBinaryMessage(QByteArray message)
                 requestInterfaceDel(request, client); break;
 
             case Request::Request::getRequestType("InterfaceAddRequest"):
-                requestInterfaceAdd(request, session); break;
+                requestInterfaceAdd(request, session, client); break;
 
             case Request::Request::getRequestType("InterfaceSavRequest"):
                 requestInterfaceSav(request, client); break;
@@ -1147,7 +1292,7 @@ void Frontend::processBinaryMessage(QByteArray message)
                 requestTemplateDel(request, client); break;
 
             case Request::Request::getRequestType("TemplateAddRequest"):
-                requestTemplateAdd(request, session); break;
+                requestTemplateAdd(request, session, client); break;
 
             case Request::Request::getRequestType("TemplateSavRequest"):
                 requestTemplateSav(request, client); break;
