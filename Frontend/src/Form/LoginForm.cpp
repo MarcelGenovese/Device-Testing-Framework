@@ -107,7 +107,7 @@ LoginForm::LoginForm(QWidget *parent) :
 
     //if(m_ui->chkAutoLoad->isChecked())
       //  on_btnLoadAccounts_clicked();
-    QTimer::singleShot(250, this, LoginForm::init);
+    QTimer::singleShot(250, this, &LoginForm::init);
 }
 
 void LoginForm::languageChanged(QString lang)
