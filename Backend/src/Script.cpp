@@ -72,6 +72,9 @@ bool Script::loadProgram(Model::ProgramModel &program)
         QScriptValue reportObj = m_engine->newQObject(&CORE->report());
         m_engine->globalObject().setProperty("REPORT", reportObj);
 
+        // Install script print redirection function
+        m_engine->globalObject().setProperty("print", m_engine->newFunction(&Script::printRedirection));
+
         emit programLoaded();
 
         Model::InterfaceModel iface = CORE->data().findInterfaceByName("default_not_running");
@@ -232,6 +235,16 @@ QScriptValue Script::scriptSleepMs(QScriptContext *context, QScriptEngine *engin
     m_instance->thread()->msleep(timeout);
 
     return true;
+}
+
+QScriptValue Script::printRedirection(QScriptContext *context, QScriptEngine *engine)
+{
+    QMutexLocker lock(Script::instance()->signalMutex());
+    QString text = context->argument(0).toString();
+
+    emit Script::instance()->scriptPrint(text);
+
+    return QScriptValue();
 }
 
 Script *Script::instance()

@@ -13,9 +13,12 @@ Net::Net(const ConfigChild& config)
 
 bool Net::log(const QString &msg, ILogDriver::MessagePriority priority, const QMap<QString, QVariant> &params)
 {
+    QString date;
+    date = QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss");
+
     Model::LogModel log;
 
-    log.setText(msg);
+    log.setText(QString("[") + date + "] " + msg);
     log.setPriority(priority);
 
     Request::DebugLogRequest request(log);

@@ -37,6 +37,7 @@ public:
 
     static QScriptValue scriptSleep(QScriptContext *context, QScriptEngine *engine);
     static QScriptValue scriptSleepMs(QScriptContext *context, QScriptEngine *engine);
+    static QScriptValue printRedirection(QScriptContext *context, QScriptEngine *engine);
 
     static Script *instance();
 
@@ -57,6 +58,7 @@ signals:
     void programException();
     void interfaceChanged();
     void interfaceSend();
+    void scriptPrint(QString text);
 
 public slots:
     bool stopProgram();

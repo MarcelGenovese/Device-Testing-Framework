@@ -125,6 +125,9 @@ bool Frontend::load(ConfigChild config)
     connect(&m_ping, &QTimer::timeout,
             this, &Frontend::ping);
 
+    connect(&CORE->script(), &Script::scriptPrint,
+            this, &Frontend::scriptPrintToLog);
+
     m_ping.start();
 
     return true;
@@ -1037,6 +1040,11 @@ void Frontend::updateInterface()
 void Frontend::sendLog(Request::DebugLogRequest &request)
 {
     this->responseAll(request);
+}
+
+void Frontend::scriptPrintToLog(QString text)
+{
+    CORE->log().info("[SCRIPT] " + text);
 }
 
 void Frontend::programException()

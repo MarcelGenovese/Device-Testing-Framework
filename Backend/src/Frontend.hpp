@@ -55,6 +55,7 @@ public slots:
     void sendInterfaceClient(QWebSocket* client);
     void updateInterface();
     void sendLog(Request::DebugLogRequest &request);
+    void scriptPrintToLog(QString text);
 
     void programException();
 
