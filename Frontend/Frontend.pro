@@ -33,7 +33,8 @@ SOURCES += \
     src/Form/HtmlDesignerForm.cpp \
     src/Form/TemplateControlForm.cpp \
     src/Form/AboutForm.cpp \
-    src/QmlProvider.cpp
+    src/QmlProvider.cpp \
+    src/Form/DebugLogForm.cpp
 
 HEADERS  += \
     src/Core.hpp \
@@ -53,7 +54,8 @@ HEADERS  += \
     src/Form/HtmlDesignerForm.hpp \
     src/Form/TemplateControlForm.hpp \
     src/Form/AboutForm.hpp \
-    src/QmlProvider.hpp
+    src/QmlProvider.hpp \
+    src/Form/DebugLogForm.hpp
 
 include(../Model/Model.pri)
 include(../Request/Request.pri)
@@ -76,7 +78,8 @@ FORMS += \
     src/Form/InterfaceControl.ui \
     src/Form/HtmlDesignerForm.ui \
     src/Form/TemplateControlForm.ui \
-    src/Form/AboutForm.ui
+    src/Form/AboutForm.ui \
+    src/Form/DebugLogForm.ui
 
 RESOURCES += \
     img.qrc \

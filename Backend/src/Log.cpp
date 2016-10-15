@@ -1,6 +1,7 @@
 #include "Log.hpp"
 #include "LogDriver/ConsoleDriver.hpp"
 #include "LogDriver/DataDriver.hpp"
+#include "LogDriver/Net.hpp"
 
 #include <QMutexLocker>
 #include "ConfigChild.hpp"
@@ -14,6 +15,7 @@ Log::Log(QObject *parent)
 {
     registerDriver("console",  LogDriver::ConsoleDriver::create);
     registerDriver("data",     LogDriver::DataDriver::create);
+    registerDriver("net",      LogDriver::Net::create);
 
     loadDriver("console", ConfigChild());
 }

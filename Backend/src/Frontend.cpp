@@ -899,6 +899,11 @@ void Frontend::updateInterface()
     CORE->script().currentRequests().clear();
 }
 
+void Frontend::sendLog(Request::DebugLogRequest &request)
+{
+    this->responseAll(request);
+}
+
 void Frontend::programException()
 {
     Model::UncaughtExceptionModel model;

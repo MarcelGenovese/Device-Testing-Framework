@@ -14,6 +14,7 @@
 #include "Request/Request.hpp"
 #include "Model/SessionModel.hpp"
 #include "Model/InterfaceSignalModel.hpp"
+#include "Request/DebugLogRequest.hpp"
 
 namespace DTF {
 
@@ -51,6 +52,7 @@ public slots:
     void sendInterface();
     void sendInterfaceClient(QWebSocket* client);
     void updateInterface();
+    void sendLog(Request::DebugLogRequest &request);
 
     void programException();
 

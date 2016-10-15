@@ -28,6 +28,7 @@
 #include "TemplateControlForm.hpp"
 #include "AboutForm.hpp"
 #include "../QmlProvider.hpp"
+#include "DebugLogForm.hpp"
 
 namespace DTF {
 namespace Form {
@@ -704,5 +705,11 @@ void DTF::Form::MainForm::on_actionTemplates_triggered()
 void DTF::Form::MainForm::on_actionAbout_triggered()
 {
     AboutForm *form = new AboutForm();
+    form->show();
+}
+
+void DTF::Form::MainForm::on_actionDebug_Log_triggered()
+{
+    DebugLogForm *form = new DebugLogForm();
     form->show();
 }

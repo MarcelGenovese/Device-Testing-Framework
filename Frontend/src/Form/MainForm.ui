@@ -138,7 +138,7 @@
      <x>0</x>
      <y>0</y>
      <width>1024</width>
-     <height>25</height>
+     <height>18</height>
     </rect>
    </property>
    <widget class="QMenu" name="menuFile">
@@ -185,6 +185,7 @@
      <string>Help</string>
     </property>
     <addaction name="actionAbout"/>
+    <addaction name="actionDebug_Log"/>
    </widget>
    <addaction name="menuFile"/>
    <addaction name="menuTools"/>
@@ -387,6 +388,15 @@
    </property>
    <property name="shortcut">
     <string>Ctrl+T</string>
+   </property>
+  </action>
+  <action name="actionDebug_Log">
+   <property name="icon">
+    <iconset resource="../../img.qrc">
+     <normaloff>:/img/term_16x16.png</normaloff>:/img/term_16x16.png</iconset>
+   </property>
+   <property name="text">
+    <string>Debug Log</string>
    </property>
   </action>
  </widget>
