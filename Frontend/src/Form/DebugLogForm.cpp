@@ -25,7 +25,9 @@ void DebugLogForm::requestCompleted(Request::Request request)
     if(request.type() == Request::Request::getRequestType("DebugLogRequest")) {
         Model::LogModel log = request.getModel<Model::LogModel>();
 
-        ui->txtDebugLog->appendPlainText(log.text());
+        QString prefix = log.text().left(log.text().lastIndexOf("]")+1);
+        QString postfix = log.text().right(log.text().length() - log.text().lastIndexOf("]")-1);
+        ui->txtDebugLog->appendHtml("<span style=\"color:#666\">" + prefix + "</span>" + postfix);
     }
 }
 

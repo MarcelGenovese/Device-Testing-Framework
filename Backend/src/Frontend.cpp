@@ -325,7 +325,7 @@ void Frontend::requestLogout(Request::Request &request, QWebSocket *client)
     if(CORE->data().deleteSessionByToken(session.token())) {
         QMap<QString, QVariant> params;
         params["account"].setValue(session.account());
-        CORE->log().info(QString("[IFACE] Logout " + username + " [") + client->peerAddress().toString() + "]", &params);
+        CORE->log().info(QString("[IFACE] Logout ") + " [" + client->peerAddress().toString() + "]", &params);
 
         request.setSuccess();
 
@@ -586,7 +586,7 @@ void Frontend::requestProgramStart(Request::Request &request, QWebSocket *client
     params["account"].setValue(getAccountByClient(client));
 
     if(CORE->script().startProgram()) {
-        CORE->log().info("[USER] Program started " + QString(" (") + CORE->script().programModel().name() + ")", &params);
+        CORE->log().info("[USER] Program start requested " + QString(" (") + CORE->script().programModel().name() + ")", &params);
         request.setSuccess();
     } else {
         request.setLastError(CORE->script().lastError());
@@ -601,7 +601,7 @@ void Frontend::requestProgramStop(Request::Request &request, QWebSocket *client)
 
     if(CORE->script().stopProgram()) {
         if(CORE->script().result().toString().isEmpty())
-        CORE->log().info("[USER] Program stopped " + QString(" (") + CORE->script().programModel().name() + ")", &params);
+        CORE->log().info("[USER] Program stop requested " + QString(" (") + CORE->script().programModel().name() + ")", &params);
         request.setSuccess();
     } else {
         request.setLastError(CORE->script().lastError());
@@ -615,7 +615,7 @@ void Frontend::requestProgramPause(Request::Request &request, QWebSocket *client
     params["account"].setValue(getAccountByClient(client));
 
     if(CORE->script().pauseProgram()) {
-        CORE->log().info("[USER] Program paused " + QString(" (") + CORE->script().programModel().name() + ")", &params);
+        CORE->log().info("[USER] Program pause requested " + QString(" (") + CORE->script().programModel().name() + ")", &params);
         request.setSuccess();
     } else {
         CORE->log().error("[USER] Cannot pause program " + CORE->script().programModel().name() + QString(" (") + request.lastError() + ")", &params);
@@ -634,7 +634,7 @@ void Frontend::requestProgramLoad(Request::Request &request, QWebSocket *client)
         program = CORE->script().programModel();
         request.setModel(program);
         request.setSuccess();
-        CORE->log().info("[USER] Program loaded " + QString(" (") + program.name() + ")", &params);
+        CORE->log().info("[USER] Program load requested " + QString(" (") + program.name() + ")", &params);
     } else {
         request.setLastError(CORE->script().lastError());
         CORE->log().error("[USER] Cannot load program " + program.name() + QString(" (") + request.lastError() + ")", &params);
@@ -649,7 +649,7 @@ void Frontend::requestProgramUnload(Request::Request &request, QWebSocket *clien
     QString programName = CORE->script().programModel().name();
     if(CORE->script().unloadProgram()) {
         request.setSuccess();
-        CORE->log().info("[USER] Program unloaded " + QString(" (") + programName + ")", &params);
+        CORE->log().info("[USER] Program unload requested " + QString(" (") + programName + ")", &params);
     } else {
         request.setLastError(CORE->script().lastError());
         CORE->log().error("[USER] Cannot unload program " + programName + QString(" (") + request.lastError() + ")", &params);
@@ -1170,7 +1170,7 @@ void Frontend::processBinaryMessage(QByteArray message)
 
 
     QWebSocket *clientId = qobject_cast<QWebSocket *>(sender());
-    QWebSocket* client;
+    QWebSocket* client = 0;
 
     foreach(client, m_clients) {
         if(client == clientId)
