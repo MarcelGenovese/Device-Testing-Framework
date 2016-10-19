@@ -23,7 +23,7 @@
    <bool>false</bool>
   </property>
   <property name="windowTitle">
-   <string>Login</string>
+   <string>DTF - Login</string>
   </property>
   <property name="sizeGripEnabled">
    <bool>false</bool>

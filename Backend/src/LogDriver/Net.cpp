@@ -12,7 +12,7 @@ Net::Net(const ConfigChild& config)
 }
 
 bool Net::log(const QString &msg, ILogDriver::MessagePriority priority, const QMap<QString, QVariant> &params)
-{
+{qDebug() << "Log in LogDriver";
     QString date;
     date = QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss");
 

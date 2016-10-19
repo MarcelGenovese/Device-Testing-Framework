@@ -20,7 +20,7 @@
    </sizepolicy>
   </property>
   <property name="windowTitle">
-   <string>Form</string>
+   <string>DTF - About</string>
   </property>
   <property name="styleSheet">
    <string notr="true"/>
