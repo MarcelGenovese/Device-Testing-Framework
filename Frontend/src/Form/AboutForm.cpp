@@ -14,6 +14,8 @@ AboutForm::AboutForm(QWidget *parent) :
     // Center window to desktop
     this->move(QApplication::desktop()->availableGeometry().center()
                  - this->rect().center());
+
+    ui->txtVersion->setText(GIT_VERSION);
 }
 
 AboutForm::~AboutForm()

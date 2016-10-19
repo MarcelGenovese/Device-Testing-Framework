@@ -1,6 +1,6 @@
 #include "Console.hpp"
 #include <QObject>
-
+#include <QDebug>
 namespace DTF {
 
 
@@ -24,7 +24,7 @@ Console::ParseReturnType Console::init()
     return error(ERR, "Unknown error");
 
   if (m_parser.isSet(versionOption)) {
-    m_parser.showVersion();
+    //m_parser.showVersion();
     return error(VERSION_REQUESTED);
   }
 

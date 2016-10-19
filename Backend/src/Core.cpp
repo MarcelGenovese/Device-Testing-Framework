@@ -21,8 +21,6 @@ Core::Core(QObject *parent)
 
 bool Core::bootstrap()
 {
-    log() << "[CORE] Starting application";
-
     // Initialize console object
     switch(m_console.init()) {
     case Console::ERR:
@@ -33,11 +31,15 @@ bool Core::bootstrap()
 
     case Console::HELP_REQUESTED:
     case Console::VERSION_REQUESTED:
-        quit();
+       qDebug() << "Git version: " << GIT_VERSION;
+       quit();
+       return false;
 
     case Console::OK:
         ;
     }
+
+    log() << "[CORE] Starting application";
 
     // Load initial configuration
     log() << "[CORE] Loading configuration file";

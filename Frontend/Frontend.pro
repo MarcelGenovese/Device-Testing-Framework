@@ -4,6 +4,9 @@
 #
 #-------------------------------------------------
 
+GIT_VERSION = $$system(git --git-dir $$PWD/../.git --work-tree $$PWD describe --always --tags)
+DEFINES += GIT_VERSION=\\\"$$GIT_VERSION\\\"
+
 QT       += core gui websockets script quickwidgets
 
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
@@ -11,7 +14,7 @@ greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 TARGET = Frontend
 TEMPLATE = app
 CONFIG += c++11
-
+ICON = img/logo.ico
 DEFINES += FRONTEND
 
 SOURCES += \
@@ -84,7 +87,8 @@ FORMS += \
 RESOURCES += \
     img.qrc \
     bin.qrc \
-    i18n.qrc
+    i18n.qrc \
+    icon.rc
 
 DISTFILES += \
     i18n/de_DE.ts

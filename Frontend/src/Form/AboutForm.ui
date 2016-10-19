@@ -95,7 +95,7 @@
     <rect>
      <x>20</x>
      <y>360</y>
-     <width>101</width>
+     <width>59</width>
      <height>20</height>
     </rect>
    </property>
@@ -103,7 +103,20 @@
     <string notr="true">color:white;</string>
    </property>
    <property name="text">
-    <string>Version: 1.0.0</string>
+    <string>Version:</string>
+   </property>
+  </widget>
+  <widget class="QLabel" name="txtVersion">
+   <property name="geometry">
+    <rect>
+     <x>80</x>
+     <y>360</y>
+     <width>131</width>
+     <height>20</height>
+    </rect>
+   </property>
+   <property name="text">
+    <string>XXXXXXXXXX</string>
    </property>
   </widget>
  </widget>
