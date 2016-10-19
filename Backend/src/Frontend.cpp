@@ -1038,7 +1038,7 @@ void Frontend::updateInterface()
 }
 
 void Frontend::sendLog(Request::DebugLogRequest &request)
-{qDebug() << "Send log with type: " << request.type();
+{
     this->responseAll(request);
 }
 
