@@ -4,10 +4,7 @@
 namespace DTF
 {
 
-
 Core *Core::instance = 0;
-
-
 
 Core::Core(QObject *parent)
     : QObject(parent)
