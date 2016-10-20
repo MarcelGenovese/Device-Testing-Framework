@@ -115,6 +115,9 @@
         <iconset resource="../../img.qrc">
          <normaloff>:/img/save_16x16.png</normaloff>:/img/save_16x16.png</iconset>
        </property>
+       <property name="shortcut">
+        <string>Ctrl+S</string>
+       </property>
       </widget>
      </item>
      <item row="0" column="6">
