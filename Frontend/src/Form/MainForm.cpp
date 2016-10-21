@@ -147,9 +147,11 @@ MG::Qt::Overlay *MainForm::overlay()
 
 void MainForm::setInterface(Model::InterfaceModel iface)
 {
-    QTemporaryFile file;
-    file.setAutoRemove(true);
-    if(!file.open()) {
+    QFile file("/tmp/dtf." + QString::number(iface.id()) + ".gui");
+
+    //QTemporaryFile file;
+    //file.setAutoRemove(true);
+    if(!file.open(QIODevice::WriteOnly)) {
         qDebug() << "Error opening temp file for gui code";
         return;
     }
@@ -157,10 +159,15 @@ void MainForm::setInterface(Model::InterfaceModel iface)
     iface.setCode(iface.code().replace("[HOSTNAME]", CORE->backend()->currentHost()->host()));
     QTextStream stream(&file);
     stream << iface.code().toLatin1();
+    stream.flush();
     file.flush();
     file.close();
 
-    if(m_widget != 0) delete m_widget;
+    if(m_widget != 0)
+        delete m_widget;
+
+    if(m_ui->actionDevel_Mode->isChecked())
+        m_engine.clearComponentCache();
 
     m_widget = new QQuickWidget(&m_engine, Q_NULLPTR);
     m_widget->setClearColor(QApplication::palette().window().color());
@@ -175,8 +182,14 @@ void MainForm::setInterface(Model::InterfaceModel iface)
         exception.setText(error.description());
         exception.setLine(error.line());
         exception.setProgram(program);
-        Form::ScriptExceptionForm *form = new Form::ScriptExceptionForm(exception);
-        form->show();
+
+        if(m_ui->actionDevel_Mode->isChecked()) {
+            qDebug() << exception.text() + " on line: " + QString::number(exception.line());
+        } else {
+            Form::ScriptExceptionForm *form = new Form::ScriptExceptionForm(exception);
+            form->show();
+            on_actionStop_triggered();
+        }
 
         break;
     }

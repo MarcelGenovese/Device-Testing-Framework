@@ -204,6 +204,7 @@
     </property>
     <addaction name="actionAbout"/>
     <addaction name="actionDebug_Log"/>
+    <addaction name="actionDevel_Mode"/>
    </widget>
    <addaction name="menuFile"/>
    <addaction name="menuTools"/>
@@ -415,6 +416,14 @@
    </property>
    <property name="text">
     <string>Debug Log</string>
+   </property>
+  </action>
+  <action name="actionDevel_Mode">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Devel Mode</string>
    </property>
   </action>
  </widget>
