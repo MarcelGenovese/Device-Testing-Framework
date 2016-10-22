@@ -24,6 +24,8 @@ MySQLDriver::MySQLDriver(ConfigChild &config)
 
 bool MySQLDriver::getConnection()
 {
+  QMutexLocker lock(&m_mutex);
+
   if(m_db.isOpen() && !QSqlQuery("SELECT null;").exec()) {
     CORE->log().warning("[DATA] Connection to mysql database lost");
     m_db.close();

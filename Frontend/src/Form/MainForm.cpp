@@ -163,8 +163,10 @@ void MainForm::setInterface(Model::InterfaceModel iface)
     file.flush();
     file.close();
 
-    if(m_widget != 0)
-        delete m_widget;
+    if(m_widget != 0) {
+        m_ui->verticalLayout->removeWidget(m_widget);
+        m_widget->deleteLater();
+    }
 
     if(m_ui->actionDevel_Mode->isChecked())
         m_engine.clearComponentCache();
@@ -195,7 +197,7 @@ void MainForm::setInterface(Model::InterfaceModel iface)
     }
     m_ui->verticalLayout->addWidget(m_widget);
     sessionValid();
-    m_widget->show();
+    //m_widget->show();
 }
 
 void MainForm::sessionInvalid()
