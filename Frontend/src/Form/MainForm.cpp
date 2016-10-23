@@ -494,6 +494,7 @@ void MainForm::programPaused()
 void MainForm::interfaceSignal(Model::InterfaceSignalModel model)
 {
     QQuickItem* item = m_widget->rootObject()->findChild<QQuickItem*>(model.object());
+
     if(item) {
         QVariant param = model.param();
         QString property = model.property();
