@@ -64,7 +64,7 @@ bool Report::finish(quint32 reportId)
 
 quint32 Report::createTest(quint32 reportId, QString title, QString description, QString unit, float min, float max, float expected)
 {
-    if(!reportId || title.isEmpty() || unit.isEmpty() || !min || !max) return 0; // BUG wont work with 0 as min
+    if(!reportId || title.isEmpty()) return 0;
 
     Model::TestModel test;
     test.setReport(CORE->data().findReportById(reportId));
