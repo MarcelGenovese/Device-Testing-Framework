@@ -147,7 +147,7 @@ MG::Qt::Overlay *MainForm::overlay()
 
 void MainForm::setInterface(Model::InterfaceModel iface)
 {
-    QFile file("/tmp/dtf." + QString::number(iface.id()) + ".gui");
+    QFile file(QDir::tempPath() + "/dtf." + QString::number(iface.id()) + ".gui");
 
     //QTemporaryFile file;
     //file.setAutoRemove(true);
