@@ -71,7 +71,7 @@
     <!-- Database connection parameters -->
     <data>
         <driver>mysql</driver>
-        <host>127.0.0.1</host>
+        <host>pruefgeraet</host>
         <port>3306</port>
         <user>dtf</user>
         <pass>dtf</pass>
