@@ -39,6 +39,10 @@ public:
     static QScriptValue scriptSleepMs(QScriptContext *context, QScriptEngine *engine);
     static QScriptValue printRedirection(QScriptContext *context, QScriptEngine *engine);
 
+    static QScriptValue initials(QScriptContext *context, QScriptEngine *engine);
+    static QScriptValue firstName(QScriptContext *context, QScriptEngine *engine);
+    static QScriptValue lastName(QScriptContext *context, QScriptEngine *engine);
+
     static Script *instance();
 
     Model::InterfaceModel currentIface();

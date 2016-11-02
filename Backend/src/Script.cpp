@@ -247,6 +247,24 @@ QScriptValue Script::printRedirection(QScriptContext *context, QScriptEngine *en
     return QScriptValue();
 }
 
+QScriptValue Script::initials(QScriptContext *context, QScriptEngine *engine)
+{
+    auto session = CORE->data().findValidMasterSession();
+    return session.account().initials();
+}
+
+QScriptValue Script::firstName(QScriptContext *context, QScriptEngine *engine)
+{
+    auto session = CORE->data().findValidMasterSession();
+    return session.account().firstName();
+}
+
+QScriptValue Script::lastName(QScriptContext *context, QScriptEngine *engine)
+{
+    auto session = CORE->data().findValidMasterSession();
+    return session.account().lastName();
+}
+
 Script *Script::instance()
 {
     return m_instance;
@@ -347,6 +365,15 @@ void Script::setupEngine()
 
     QScriptValue funcMSleep = m_engine->newFunction(scriptSleepMs, 1);
     m_engine->globalObject().setProperty("scriptSleepMs", funcMSleep);
+
+    QScriptValue funcInitials = m_engine->newFunction(initials, 1);
+    m_engine->globalObject().setProperty("initials", funcInitials);
+
+    QScriptValue funcLastName = m_engine->newFunction(lastName, 1);
+    m_engine->globalObject().setProperty("lastName", funcLastName);
+
+    QScriptValue funcFirstName = m_engine->newFunction(firstName, 1);
+    m_engine->globalObject().setProperty("firstName", funcFirstName);
 }
 
 } /* Namespace DTF */
