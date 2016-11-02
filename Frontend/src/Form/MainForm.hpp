@@ -116,7 +116,7 @@ private:
     void checkProgramControls();
 
     void resetProgramControls();
-    QQmlEngine m_engine;
+    QQmlEngine *m_engine;
     QQuickWidget *m_widget = 0;
 
 };

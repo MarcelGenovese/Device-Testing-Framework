@@ -34,6 +34,7 @@ namespace DTF {
 namespace Form {
 
 MainForm::MainForm(QWidget *parent) :
+    m_engine(new QQmlEngine),
     QMainWindow(parent),
     m_ui(new Ui::MainForm),
     m_overlay(this)
@@ -101,6 +102,11 @@ MainForm::MainForm(QWidget *parent) :
             this, &MainForm::interfaceSignal);
 
     checkProgramControls();
+
+    m_widget = new QQuickWidget(m_engine, Q_NULLPTR);
+    m_widget->setClearColor(QApplication::palette().window().color());
+    m_widget->setResizeMode(QQuickWidget::SizeRootObjectToView);
+    m_ui->verticalLayout->addWidget(m_widget);
 }
 
 void MainForm::connected()
@@ -136,7 +142,7 @@ MainForm::~MainForm()
                    &AccountControlForm::destroyed,
                     this, &MainForm::showContent);
     }
-
+    delete m_engine;
     delete m_ui;
 }
 
@@ -147,6 +153,8 @@ MG::Qt::Overlay *MainForm::overlay()
 
 void MainForm::setInterface(Model::InterfaceModel iface)
 {
+    //delete m_engine;
+    //m_engine = new QQmlEngine;
     QFile file(QDir::tempPath() + "/dtf." + QString::number(iface.id()) + ".gui");
 
     //QTemporaryFile file;
@@ -163,17 +171,15 @@ void MainForm::setInterface(Model::InterfaceModel iface)
     file.flush();
     file.close();
 
-    if(m_widget != 0) {
-        m_ui->verticalLayout->removeWidget(m_widget);
-        m_widget->deleteLater();
-    }
+    //if(m_widget != 0) {
+        //m_ui->verticalLayout->removeWidget(m_widget);
+        //m_widget->deleteLater(); // Possible Memoryleak!
+        //delete m_widget;
+    //}
 
     if(m_ui->actionDevel_Mode->isChecked())
-        m_engine.clearComponentCache();
+        m_engine->clearComponentCache();
 
-    m_widget = new QQuickWidget(&m_engine, Q_NULLPTR);
-    m_widget->setClearColor(QApplication::palette().window().color());
-    m_widget->setResizeMode(QQuickWidget::SizeRootObjectToView);
     m_widget->setSource(QUrl::fromLocalFile(file.fileName()));
 
     auto errors = m_widget->errors();
@@ -195,8 +201,10 @@ void MainForm::setInterface(Model::InterfaceModel iface)
 
         break;
     }
-    m_ui->verticalLayout->addWidget(m_widget);
+    //m_engine.setObjectOwnership(m_widget, QQmlEngine::CppOwnership);
+    m_engine->collectGarbage();
     sessionValid();
+
     //m_widget->show();
 }
 
