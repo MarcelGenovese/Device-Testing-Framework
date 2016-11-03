@@ -43,7 +43,7 @@ void TestModel::setMax(double max)
     setValue(MAX, max);
 }
 
-void TestModel::setResult(double result)
+void TestModel::setResult(QVariant result)
 {
     setValue(RESULT, result);
 }
@@ -103,9 +103,9 @@ double TestModel::max()
     return value(MAX).toDouble();
 }
 
-double TestModel::result()
+QVariant TestModel::result()
 {
-    return value(RESULT).toDouble();
+    return value(RESULT);
 }
 
 QDateTime TestModel::created()
@@ -126,6 +126,11 @@ QString TestModel::serial()
 double TestModel::expected()
 {
     return value(EXPECTED).toDouble();
+}
+
+bool TestModel::isNullResult()
+{
+    return (value(RESULT).isNull()) ? true : false;
 }
 
 } // namespace Model

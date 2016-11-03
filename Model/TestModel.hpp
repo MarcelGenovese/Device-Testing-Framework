@@ -19,7 +19,7 @@ public:
     void setUnit(QString unit);
     void setMin(double min);
     void setMax(double max);
-    void setResult(double result);
+    void setResult(QVariant result);
     void setSerial(QString serial);
     void setCreated(QDateTime time);
     void setFinished(QDateTime time);
@@ -32,11 +32,12 @@ public:
     QString unit();
     double min();
     double max();
-    double result();
+    QVariant result();
     QDateTime created();
     QDateTime finished();
     QString serial();
     double expected();
+    bool isNullResult();
 
 private:
     enum {
