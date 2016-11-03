@@ -50,6 +50,9 @@ private:
     bool connect();
     quint8 m_retry;
     quint8 m_wait;
+    QString m_host;
+    quint16 m_port;
+    quint32 m_timeout;
 
     // IDeviceDriver interface
 public:

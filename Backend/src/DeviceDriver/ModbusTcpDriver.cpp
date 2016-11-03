@@ -11,18 +11,18 @@ namespace DeviceDriver {
 ModbusTcpDriver::ModbusTcpDriver(ConfigChild config, QObject *parent)
     :QObject(parent), m_config(config)
 {
-    QString host = config["host"].value().toString();
-    quint16 port = config["port"].value().toUInt();
-    quint32 timeout = config["timeout"].value().toUInt();
+    QString m_host = config["host"].value().toString();
+    quint16 m_port = config["port"].value().toUInt();
+    quint32 m_timeout = config["timeout"].value().toUInt();
     m_wait = config["wait"].value().toUInt();
     m_retry = config["retry"].value().toUInt();
 
     // Default values
     if(!m_wait) m_wait = 3;
     if(!m_retry) m_retry = 3;
-    if(!timeout) timeout = 3000;
-    if(!host.length()) host = "localhost";
-    if(!port) port = 22;
+    if(!m_timeout) m_timeout = 3000;
+    if(!m_host.length()) host = "localhost";
+    if(!m_port) m_port = 502;
 
     m_mb = modbus_new_tcp(host.toStdString().c_str(), port);
 #ifdef QT_DEBUG
