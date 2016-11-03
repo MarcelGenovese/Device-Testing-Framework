@@ -258,6 +258,7 @@ bool ModbusTcpDriver::presetMultipleRegisters(quint16 addr, quint16 count, QScri
 bool ModbusTcpDriver::connect()
 {
     if(m_mb) {
+        modbus_close(m_mb);
         if(modbus_connect(m_mb) == 0) {
             return true;
         } else {
