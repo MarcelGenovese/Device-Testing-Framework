@@ -1439,9 +1439,8 @@ bool MySQLDriver::finishReport(Model::ReportModel &report)
     /// Then set result to 1 (fail) or 2 (pass)
     QList<Model::TestModel> tests = findTestsByReport(report);
     foreach(auto test, tests) {
-        if((test.result() < test.min() || test.result() > test.max()) && !test.isNullResult()) {
+        if((test.result() < test.min() || test.result() > test.max()) || test.result().isNull()) {
             report.setResult(1);
-            qDebug() << test.min() << test.max() << test.result();
             break;
         }
     }
@@ -1704,7 +1703,7 @@ Model::TestModel MySQLDriver::findTestById(quint32 testId)
         model.setUnit(sql.value(4).toString());
         model.setMin(sql.value(5).toDouble());
         model.setMax(sql.value(6).toDouble());
-        model.setResult(sql.value(7).toDouble());
+        model.setResult(sql.value(7));
         model.setCreated(sql.value(8).toDateTime());
         model.setFinished(sql.value(9).toDateTime());
 
