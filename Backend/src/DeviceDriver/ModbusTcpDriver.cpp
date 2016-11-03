@@ -251,6 +251,10 @@ bool ModbusTcpDriver::connect()
         return false;
     }
 
+#ifdef QT_DEBUG
+    modbus_set_debug(m_mb, 1);
+#endif
+
     modbus_set_response_timeout(m_mb, 0, m_timeout*1000);
     if(modbus_connect(m_mb) == 0) {
         return true;
