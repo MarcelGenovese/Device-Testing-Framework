@@ -11,9 +11,9 @@ namespace DeviceDriver {
 ModbusTcpDriver::ModbusTcpDriver(ConfigChild config, QObject *parent)
     :QObject(parent), m_config(config)
 {
-    QString m_host = config["host"].value().toString();
-    quint16 m_port = config["port"].value().toUInt();
-    quint32 m_timeout = config["timeout"].value().toUInt();
+    m_host = config["host"].value().toString();
+    m_port = config["port"].value().toUInt();
+    m_timeout = config["timeout"].value().toUInt();
     m_wait = config["wait"].value().toUInt();
     m_retry = config["retry"].value().toUInt();
 
@@ -21,27 +21,11 @@ ModbusTcpDriver::ModbusTcpDriver(ConfigChild config, QObject *parent)
     if(!m_wait) m_wait = 3;
     if(!m_retry) m_retry = 3;
     if(!m_timeout) m_timeout = 3000;
-    if(!m_host.length()) host = "localhost";
+    if(!m_host.length()) m_host = "localhost";
     if(!m_port) m_port = 502;
 
-    m_mb = modbus_new_tcp(host.toStdString().c_str(), port);
-#ifdef QT_DEBUG
-    modbus_set_debug(m_mb, 1);
-#endif
-
-    if(m_mb == NULL) {
-        m_lastError = "Error allocating modbus context";
-    }
-
-    //modbus_error_recovery_mode rcMode =
-    //        (modbus_error_recovery_mode)(MODBUS_ERROR_RECOVERY_LINK |
-    //                                     MODBUS_ERROR_RECOVERY_PROTOCOL);
-
-    //modbus_set_error_recovery(m_mb, rcMode); // Disabled because of loop in write functions
-    modbus_set_response_timeout(m_mb, 0, timeout*1000);
-
     if(!connect()) {
-        CORE->log().error("Cannot connect to " + host + ":" + QString::number(port));
+        CORE->log().error("Cannot connect to " + m_host + ":" + QString::number(m_port));
     }
 }
 
@@ -259,11 +243,19 @@ bool ModbusTcpDriver::connect()
 {
     if(m_mb) {
         modbus_close(m_mb);
-        if(modbus_connect(m_mb) == 0) {
-            return true;
-        } else {
-            m_lastError = modbus_strerror(errno);
-        }
+        modbus_free(m_mb);
+    }
+    m_mb = modbus_new_tcp(m_host.toStdString().c_str(), m_port);
+    if(m_mb == NULL) {
+        m_lastError = "Error allocating modbus context";
+        return false;
+    }
+
+    modbus_set_response_timeout(m_mb, 0, m_timeout*1000);
+    if(modbus_connect(m_mb) == 0) {
+        return true;
+    } else {
+        m_lastError = modbus_strerror(errno);
     }
 
     return false;

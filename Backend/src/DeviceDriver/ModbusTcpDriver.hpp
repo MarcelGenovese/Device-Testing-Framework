@@ -45,7 +45,7 @@ public slots:
 private:
     ConfigChild m_config;
     QMutex m_lock;
-    modbus_t *m_mb;
+    modbus_t *m_mb = 0;
     QString m_lastError;
     bool connect();
     quint8 m_retry;
