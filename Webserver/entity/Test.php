@@ -212,7 +212,7 @@ class Test
     public function getResult()
     {
 	if($this->getRequirement() == "Ok") {
-            return ($this->result == 1) ? "Ok" : "Fail";
+            return ($this->result === $this->getExpected()) ? "Ok" : "Fail";
         }
 
         return $this->result;
@@ -319,10 +319,10 @@ class Test
         if($this->getMin() == $this->getExpected() && $this->getMax() == $this->getExpected())
             return("Ok");
 
-        if(($this->getExpected() - $this->getMin()) == ($this->getMax() - $this->getExpected()))
-            return $this->getExpected() . $this->getUnit() . ' (+/-' . ($this->getExpected() - $this->getMin()) . $this->getUnit() . ')';
+        if(round($this->getExpected() - $this->getMin(), 2) == round($this->getMax() - $this->getExpected(), 2))
+            return $this->getExpected() . $this->getUnit() . ' (+/-' . number_format(($this->getExpected() - $this->getMin()), 2, ",", ".") . $this->getUnit() . ')';
 
-	return $this->getExpected() . $this->getUnit() . ' (' . ($this->getMin()) . $this->getUnit() . '-' . ($this->getMax()) . $this->getUnit() . ')';
+	return $this->getExpected() . $this->getUnit() . ' (' . (round($this->getMin(), 2)) . $this->getUnit() . '-' . (round($this->getMax(), 2)) . $this->getUnit() . ')';
     }
 
     public function isInRange()

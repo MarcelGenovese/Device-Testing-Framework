@@ -60,7 +60,6 @@ HtmlDesignerForm::~HtmlDesignerForm()
         m_instances.remove(m_tpl.id());
     }
     delete ui;
-    delete highlighter;
 }
 
 void HtmlDesignerForm::onRequestFinished(Request::Request request)
