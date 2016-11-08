@@ -50,24 +50,38 @@ foreach($result->getTests() as $test)
 
 */
 
-ob_clean();
-ob_start();
-eval('?>' . $template->getCode() . '<?php');
-$html = ob_get_clean();
+$bodyHtml = '--PLEASE FILL $bodyHtml IN TEMPLATE--';
+$footerHtml = '--PLEASE FILL $footerHtml IN TEMPLATE--';
+$headerHtml = '--PLEASE FILL $hesderHtml IN TEMPLATE--';
+eval($template->getCode());
 
-$file = tempnam("/tmp", "dtf_").".html";
-if(file_put_contents($file, $html) === FALSE)
+$body = tempnam("/tmp", "dtf_")."_body.html";
+if(file_put_contents($body, $bodyHtml) === FALSE)
+{
+    echo "Error writing to temp file $file";
+    exit(1);
+}
+
+$header = tempnam("/tmp", "dtf_")."_header.html";
+if(file_put_contents($header, $headerHtml) === FALSE)
+{
+    echo "Error writing to temp file $file";
+    exit(1);
+}
+
+$footer = tempnam("/tmp", "dtf_")."_footer.html";
+if(file_put_contents($footer, $footerHtml) === FALSE)
 {
     echo "Error writing to temp file $file";
     exit(1);
 }
 
 if(!$report->getFinished()) {
-    echo file_get_contents($file);
+    echo "Report not finished yet!";//file_get_contents($body);
     exit(0);
 }
 
-system("html2pdf $file $fileName");
+system("html2pdf --header-html $header --footer-html $footer $body $fileName");
 if(file_exists($fileName)) {
     header("Content-type:application/pdf");
     header("Content-Disposition:inline;filename='{$report->getUid()}.pdf'");
