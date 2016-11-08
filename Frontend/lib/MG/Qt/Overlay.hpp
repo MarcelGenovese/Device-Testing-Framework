@@ -35,6 +35,7 @@ public:
 
     void onAnimationFinished();
     void setSvgSize(int width, int height);
+    void setMargin(quint32 margin);
 
 signals:
 
@@ -52,6 +53,7 @@ private:
     QLabel *m_text2;
     SvgAnimation *m_svg;
     Image *m_image;
+    quint32 m_margin = 0;
 };
 
 } // namespace Qt

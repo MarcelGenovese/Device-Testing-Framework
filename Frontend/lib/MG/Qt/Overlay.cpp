@@ -106,7 +106,15 @@ void Overlay::resizeEvent(QResizeEvent *event)
 {
     Q_UNUSED(event);
 
-    resize(QSize(parentWidget()->size()));
+    QSize size;
+    if(m_margin) {
+
+    } else {
+        size.setHeight(parentWidget()->height()-m_margin*2);
+        size.setWidth(parentWidget()->width()-m_margin*2);
+        resize(size);
+        this->move(m_margin, m_margin);
+    }
 }
 
 void Overlay::onAnimationFinished()
@@ -126,6 +134,11 @@ void Overlay::onAnimationFinished()
 void Overlay::setSvgSize(int width, int height)
 {
     m_svg->setFixedSize(width, height);
+}
+
+void Overlay::setMargin(quint32 margin)
+{
+    m_margin = margin;
 }
 
 void Overlay::generateUi()

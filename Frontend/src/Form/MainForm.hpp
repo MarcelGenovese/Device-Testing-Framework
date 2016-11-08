@@ -118,6 +118,7 @@ private:
     void resetProgramControls();
     QQmlEngine *m_engine;
     QQuickWidget *m_widget = 0;
+    MG::Qt::Overlay *m_quickOverlay = 0;
 
 };
 

@@ -107,6 +107,9 @@ MainForm::MainForm(QWidget *parent) :
     m_widget->setClearColor(QApplication::palette().window().color());
     m_widget->setResizeMode(QQuickWidget::SizeRootObjectToView);
     m_ui->verticalLayout->addWidget(m_widget);
+
+    m_quickOverlay = new MG::Qt::Overlay(m_widget);
+    m_quickOverlay->show("xfdfsd");
 }
 
 void MainForm::connected()
@@ -305,6 +308,9 @@ void MainForm::resizeEvent(QResizeEvent *event)
 {
     QMainWindow::resizeEvent(event);
     m_overlay.resizeEvent(event);
+
+    if(m_quickOverlay)
+        m_quickOverlay->resizeEvent(event);
 }
 
 void MainForm::requestCompleted(Request::Request request)
