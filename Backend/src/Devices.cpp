@@ -3,6 +3,8 @@
 #include "DeviceDriver/SSHDriver.hpp"
 #include "DeviceDriver/ModbusTcpDriver.hpp"
 #include "DeviceDriver/FileDriver.hpp"
+#include "DeviceDriver/JsonDriver.hpp"
+#include "DeviceDriver/PiFaceDriver.hpp"
 
 #include <QTimer>
 
@@ -16,6 +18,8 @@ Devices::Devices(QObject *parent) : QObject(parent)
     registerDriver("ssh",       DeviceDriver::SSHDriver::create);
     registerDriver("modbustcp", DeviceDriver::ModbusTcpDriver::create);
     registerDriver("file",      DeviceDriver::FileDriver::create);
+    registerDriver("json",      DeviceDriver::JsonDriver::create);
+    registerDriver("piface",    DeviceDriver::PiFaceDriver::create);
 }
 
 

@@ -43,7 +43,9 @@ SOURCES += \
     src/DeviceDriver/SSHDriver.cpp \
     src/Report.cpp \
     src/DeviceDriver/FileDriver.cpp \
-    src/LogDriver/Net.cpp
+    src/LogDriver/Net.cpp \
+    src/DeviceDriver/JsonDriver.cpp \
+    src/DeviceDriver/PiFaceDriver.cpp
 
 HEADERS += \
     src/Core.hpp \
@@ -68,7 +70,9 @@ HEADERS += \
     src/DeviceDriver/SSHDriver.hpp \
     src/Report.hpp \
     src/DeviceDriver/FileDriver.hpp \
-    src/LogDriver/Net.hpp
+    src/LogDriver/Net.hpp \
+    src/DeviceDriver/JsonDriver.hpp \
+    src/DeviceDriver/PiFaceDriver.hpp
 
 DISTFILES += \
     doc/example_config.xml \

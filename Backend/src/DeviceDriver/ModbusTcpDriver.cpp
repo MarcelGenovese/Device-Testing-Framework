@@ -49,7 +49,7 @@ QObject *ModbusTcpDriver::getQObject()
 }
 
 void ModbusTcpDriver::mainLoop()
-{
+{qDebug() << "ModbusTcpDriver Main Loop";
     QMutexLocker lock(&m_lock);
     QThread::sleep(1);
 }
