@@ -6,6 +6,7 @@
 #include <QScriptValue>
 #include <QMutex>
 #include <QMutexLocker>
+#include <QScriptEngine>
 #include <QString>
 #include "../IDeviceDriver.hpp"
 #include "../ConfigChild.hpp"
@@ -24,11 +25,11 @@ public:
         return new JsonDriver(config);
     }
 
-    QScriptValue getUrl(QString url);
-
 signals:
 
 public slots:
+    QScriptValue getUrl(QString url);
+    QScriptValue lastError();
 
     // IDeviceDriver interface
 public:
@@ -36,8 +37,6 @@ public:
     void destroy();
     QObject *getQObject();
     void mainLoop();
-
-    QScriptValue lastError();
 
 private:
     QMutex m_lock;

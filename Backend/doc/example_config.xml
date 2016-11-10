@@ -66,6 +66,10 @@
             <!-- Driver used to communicate to device -->
             <driver>file</driver>
         </file>
+
+        <json>
+            <driver>json</driver>
+        </json>
     </devices>
 
     <!-- Database connection parameters -->

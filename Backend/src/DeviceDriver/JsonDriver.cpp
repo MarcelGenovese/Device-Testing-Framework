@@ -3,6 +3,7 @@
 #include <QNetworkAccessManager>
 #include <QEventLoop>
 #include <QNetworkReply>
+#include "../Core.hpp"
 
 namespace DTF {
 namespace DeviceDriver {
@@ -30,8 +31,7 @@ QScriptValue JsonDriver::getUrl(QString url)
     event.exec();
 
     if(response->error() == QNetworkReply::NetworkError::NoError) {
-        QString json = response->readAll();
-        return json;
+        return QString(response->readAll());
     }
 
     m_lastError = response->errorString();

@@ -109,7 +109,7 @@ MainForm::MainForm(QWidget *parent) :
     m_ui->verticalLayout->addWidget(m_widget);
 
     m_quickOverlay = new MG::Qt::Overlay(m_widget);
-    m_quickOverlay->show("xfdfsd");
+    //m_quickOverlay->show("xfdfsd");
 }
 
 void MainForm::connected()
