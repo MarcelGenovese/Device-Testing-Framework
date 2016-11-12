@@ -1,3 +1,4 @@
+#ifdef __arm__
 #ifndef DTF_DEVICEDRIVER_PIFACEDRIVER_H
 #define DTF_DEVICEDRIVER_PIFACEDRIVER_H
 
@@ -9,6 +10,7 @@
 #include <QThread>
 #include "../IDeviceDriver.hpp"
 #include "../ConfigChild.hpp"
+#include <libpiface-1.0/pfio.h>
 
 namespace DTF {
 namespace DeviceDriver {
@@ -44,3 +46,4 @@ private:
 } // namespace DTF
 
 #endif // DTF_DEVICEDRIVER_PIFACEDRIVER_H
+#endif

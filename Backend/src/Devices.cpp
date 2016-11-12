@@ -4,8 +4,9 @@
 #include "DeviceDriver/ModbusTcpDriver.hpp"
 #include "DeviceDriver/FileDriver.hpp"
 #include "DeviceDriver/JsonDriver.hpp"
+#ifdef __arm__
 #include "DeviceDriver/PiFaceDriver.hpp"
-
+#endif
 #include <QTimer>
 
 namespace DTF
@@ -19,7 +20,9 @@ Devices::Devices(QObject *parent) : QObject(parent)
     registerDriver("modbustcp", DeviceDriver::ModbusTcpDriver::create);
     registerDriver("file",      DeviceDriver::FileDriver::create);
     registerDriver("json",      DeviceDriver::JsonDriver::create);
+#ifdef __arm__
     registerDriver("piface",    DeviceDriver::PiFaceDriver::create);
+#endif
 }
 
 

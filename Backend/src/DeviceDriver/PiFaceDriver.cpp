@@ -1,3 +1,4 @@
+#ifdef __arm__
 #include "PiFaceDriver.hpp"
 
 namespace DTF {
@@ -5,6 +6,7 @@ namespace DeviceDriver {
 
 PiFaceDriver::PiFaceDriver(ConfigChild config, QObject *parent) : QObject(parent)
 {
+    pfio_init();
     m_config = config;
 }
 
@@ -15,6 +17,7 @@ ConfigChild &PiFaceDriver::getConfig()
 
 void PiFaceDriver::destroy()
 {
+    pfio_deinit();
     delete this;
 }
 
@@ -31,3 +34,4 @@ void PiFaceDriver::mainLoop()
 
 } // namespace DeviceDriver
 } // namespace DTF
+#endif
