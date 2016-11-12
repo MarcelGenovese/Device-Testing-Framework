@@ -29,6 +29,7 @@ signals:
 
 public slots:
     QScriptValue getUrl(QString url);
+    QScriptValue postUrl(QString url, QScriptValue postData);
     QScriptValue lastError();
 
     // IDeviceDriver interface

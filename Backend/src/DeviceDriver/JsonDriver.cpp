@@ -2,8 +2,10 @@
 #include <QJsonDocument>
 #include <QNetworkAccessManager>
 #include <QEventLoop>
+#include <QNetworkRequest>
 #include <QNetworkReply>
 #include "../Core.hpp"
+#include <QScriptValueIterator>
 
 namespace DTF {
 namespace DeviceDriver {
@@ -26,6 +28,48 @@ QScriptValue JsonDriver::getUrl(QString url)
 {
     QNetworkAccessManager manager;
     QNetworkReply *response = manager.get(QNetworkRequest(QUrl(url)));
+    QEventLoop event;
+    connect(response, &QNetworkReply::finished, &event, &QEventLoop::quit);
+    event.exec();
+
+    if(response->error() == QNetworkReply::NetworkError::NoError) {
+        return QString(response->readAll());
+    }
+
+    m_lastError = response->errorString();
+    return false;
+}
+
+QScriptValue JsonDriver::postUrl(QString url, QScriptValue postData)
+{
+    QByteArray postByte;
+#ifdef QT_DEBUG
+    QString postString = "";
+    QScriptValueIterator itrd(postData);
+    while(itrd.hasNext())
+    {
+        itrd.next();
+        postString += itrd.name().toLatin1() + "=" + QString(qscriptvalue_cast<QString>(itrd.value())).toLatin1();
+
+        if(itrd.hasNext()) postString += "&";
+    }
+    qDebug() << "POST STRING: " << postString;
+#endif
+    QScriptValueIterator itr(postData);
+    while(itr.hasNext())
+    {
+        itr.next();
+        postByte.append(itr.name().toLatin1());
+        postByte.append("=");
+        postByte.append(QString(qscriptvalue_cast<QString>(itr.value())).toLatin1());
+
+        if(itr.hasNext()) postByte.append("&");
+    }
+    QNetworkAccessManager manager;
+    QNetworkRequest request;
+    request.setUrl((QUrl(url)));
+    request.setHeader(QNetworkRequest::KnownHeaders::ContentTypeHeader, "application/x-www-form-urlencoded");
+    QNetworkReply *response = manager.post(request, postByte);
     QEventLoop event;
     connect(response, &QNetworkReply::finished, &event, &QEventLoop::quit);
     event.exec();
