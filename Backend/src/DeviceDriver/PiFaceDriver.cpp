@@ -1,13 +1,26 @@
-#ifdef __arm__
+//#ifdef __arm__
 #include "PiFaceDriver.hpp"
 
 namespace DTF {
 namespace DeviceDriver {
 
-PiFaceDriver::PiFaceDriver(ConfigChild config, QObject *parent) : QObject(parent)
+
+PiFaceDriver::PiFaceDriver(ConfigChild config, QObject *parent)
+    : QObject(parent)
 {
     pfio_init();
     m_config = config;
+}
+
+QScriptValue PiFaceDriver::read(quint8 index)
+{
+    return pfio_digital_read(index);
+}
+
+QScriptValue PiFaceDriver::write(quint8 index, quint8 value)
+{
+    pfio_digital_write(index, value);
+    return QScriptValue();
 }
 
 ConfigChild &PiFaceDriver::getConfig()
@@ -34,4 +47,4 @@ void PiFaceDriver::mainLoop()
 
 } // namespace DeviceDriver
 } // namespace DTF
-#endif
+//#endif

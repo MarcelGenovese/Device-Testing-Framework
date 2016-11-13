@@ -85,9 +85,9 @@ include(../Request/Request.pri)
 unix: LIBS += -lmodbus
 unix: LIBS += -lssh
 
-linux-arm-gnueabi-g++ {
+#linux-arm-gnueabi-g++ {
     unix: LIBS += -lpiface-1.0
-}
+#}
 
 INCLUDEPATH += ../
 

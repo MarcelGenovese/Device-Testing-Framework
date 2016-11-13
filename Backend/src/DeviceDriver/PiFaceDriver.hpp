@@ -1,4 +1,4 @@
-#ifdef __arm__
+//#ifdef __arm__
 #ifndef DTF_DEVICEDRIVER_PIFACEDRIVER_H
 #define DTF_DEVICEDRIVER_PIFACEDRIVER_H
 
@@ -19,7 +19,7 @@ class PiFaceDriver : public QObject, public IDeviceDriver
 {
     Q_OBJECT
 public:
-    explicit PiFaceDriver(ConfigChild config, QObject *parent = 0);
+    PiFaceDriver(ConfigChild config, QObject *parent = 0);
     virtual ~PiFaceDriver() {}
     static IDeviceDriver* create(ConfigChild config)
     {
@@ -29,6 +29,8 @@ public:
 signals:
 
 public slots:
+    QScriptValue read(quint8 index);
+    QScriptValue write(quint8 index, quint8 value);
 
     // IDeviceDriver interface
 public:
@@ -46,4 +48,4 @@ private:
 } // namespace DTF
 
 #endif // DTF_DEVICEDRIVER_PIFACEDRIVER_H
-#endif
+//#endif
