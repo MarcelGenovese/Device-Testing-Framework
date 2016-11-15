@@ -29,8 +29,9 @@ signals:
 
 public slots:
     QScriptValue get(QString url);
-    QScriptValue post(QString url, QScriptValue postData);
-    QScriptValue put(QString url, QScriptValue postData);
+    QScriptValue del(QString url);
+    QScriptValue post(QString url, QString postData);
+    QScriptValue put(QString url, QString putData);
     QScriptValue lastError();
 
     // IDeviceDriver interface
@@ -44,6 +45,7 @@ private:
     QMutex m_lock;
     ConfigChild m_config;
     QString m_lastError;
+    quint32 m_timeout;
 };
 
 } // namespace DeviceDriver

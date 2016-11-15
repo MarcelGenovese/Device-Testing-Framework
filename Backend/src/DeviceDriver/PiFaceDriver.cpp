@@ -1,6 +1,5 @@
-//#ifdef __arm__
 #include "PiFaceDriver.hpp"
-
+//#ifdef __arm__
 namespace DTF {
 namespace DeviceDriver {
 

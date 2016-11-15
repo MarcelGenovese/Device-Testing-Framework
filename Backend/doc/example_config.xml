@@ -69,6 +69,7 @@
 
         <json>
             <driver>json</driver>
+            <timeout>1000</timeout>
         </json>
     </devices>
 
