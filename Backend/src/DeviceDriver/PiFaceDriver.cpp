@@ -1,4 +1,4 @@
-#include "PiFaceDriver.hpp"
+/*#include "PiFaceDriver.hpp"
 //#ifdef __arm__
 namespace DTF {
 namespace DeviceDriver {
@@ -46,4 +46,4 @@ void PiFaceDriver::mainLoop()
 
 } // namespace DeviceDriver
 } // namespace DTF
-//#endif
+//#endif*/

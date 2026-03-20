@@ -5,7 +5,7 @@
 #include "DeviceDriver/FileDriver.hpp"
 #include "DeviceDriver/JsonDriver.hpp"
 #ifdef __arm__
-#include "DeviceDriver/PiFaceDriver.hpp"
+//#include "DeviceDriver/PiFaceDriver.hpp"
 #endif
 #include <QTimer>
 
@@ -21,7 +21,7 @@ Devices::Devices(QObject *parent) : QObject(parent)
     registerDriver("file",      DeviceDriver::FileDriver::create);
     registerDriver("json",      DeviceDriver::JsonDriver::create);
 #ifdef __arm__
-    registerDriver("piface",    DeviceDriver::PiFaceDriver::create);
+    //registerDriver("piface",    DeviceDriver::PiFaceDriver::create);
 #endif
 }
 
